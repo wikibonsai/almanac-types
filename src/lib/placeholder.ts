@@ -1,0 +1,63 @@
+import type { PlaceholderData } from './types';
+
+
+// default ID format
+const DEFAULT_ID_ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';
+const DEFAULT_ID_SIZE = 6;
+
+/**
+ * Pad a number with a leading zero if < 10.
+ */
+export function padZero(num: number): string {
+  return (num < 10) ? '0' + num.toString() : num.toString();
+}
+
+/**
+ * Convert a placeholder string to a regex pattern.
+ * Replaces :id, :date, :year, :month, :day, :hour, :minute with patterns.
+ */
+export function convertPlaceholderToRegex(
+  str: string,
+  kind: 'prefix' | 'suffix',
+  idAlphabet: string = DEFAULT_ID_ALPHABET,
+  idSize: number = DEFAULT_ID_SIZE,
+): RegExp {
+  const idPattern = '[' + idAlphabet + ']' + '{' + String(idSize) + '}';
+  let replacements: string = str
+    .replace('.', '\\.')
+    .replace(/(?::id)/, idPattern)
+    .replace(/(?::date)/, '\\d{4}-\\d{2}-\\d{2}')
+    .replace(/(?::year)/, '\\d{4}')
+    .replace(/(?::month)/, '\\d{2}')
+    .replace(/(?::day)/, '\\d{2}')
+    .replace(/(?::hour)/, '\\d{2}')
+    .replace(/(?::minute)/, '\\d{2}');
+  replacements = kind === 'prefix' ? '^' + replacements : replacements;
+  replacements = kind === 'suffix' ? replacements + '$' : replacements;
+  return new RegExp(replacements);
+}
+
+/**
+ * Fill placeholder data in a string.
+ * Replaces :id, :date, :year, :month, :day, :hour, :minute with actual values.
+ *
+ * @param str - string with placeholders
+ * @param data - data object with id and/or date
+ */
+export function fillPlaceholderData(str: string, data: PlaceholderData = {}): string {
+  const now: Date = data.date || new Date();
+  const id: string = data.id || '';
+  const year = now.getFullYear();
+  const month = now.getMonth() + 1;
+  const day = now.getDate();
+  const hour = now.getHours();
+  const minute = now.getMinutes();
+  return str
+    .replace(/(?::id)/, id)
+    .replace(/(?::date)/, year.toString() + '-' + padZero(month) + '-' + padZero(day))
+    .replace(/(?::year)/, year.toString())
+    .replace(/(?::month)/, padZero(month))
+    .replace(/(?::day)/, padZero(day))
+    .replace(/(?::hour)/, padZero(hour))
+    .replace(/(?::minute)/, padZero(minute));
+}
