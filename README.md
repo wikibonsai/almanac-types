@@ -1,91 +1,196 @@
-# almanac-types
+# almanac
 
 [![A WikiBonsai Project](https://img.shields.io/badge/%F0%9F%8E%8B-A%20WikiBonsai%20Project-brightgreen)](https://github.com/wikibonsai/wikibonsai)
-[![NPM package](https://img.shields.io/npm/v/almanac-types)](https://npmjs.org/package/almanac-types)
+[![NPM package](https://img.shields.io/npm/v/almanac)](https://npmjs.org/package/almanac)
 
-Type system (doctypes + reftypes) for [wikibonsai](https://github.com/wikibonsai) projects.
-
-Reads doctypes (`t.doc.toml` or `t.doc.yaml`) and defines the type system with support for type resolution, affixes, and placeholders.
+Type system (doctypes + reltypes) that reads doctypes (`t.doc.toml`) and reltypes (`t.rel.toml`) and defines the type system. Supports type resolution, affixes, placeholders, and validation.
 
 Supports both TOML and YAML formats.
 
 📔 Check your types in your [🎋 WikiBonsai](https://github.com/wikibonsai/wikibonsai) digital garden.
 
-
 ## Install
 
 ```bash
-npm install almanac-types
+npm install almanac
 ```
 
 ## Usage
 
+### Load
+
+Load doctype and reltype definitions from TOML or YAML manifest files. Both loaders return an empty object if the file doesn't exist, so you can fall back to built-in defaults.
+
 ```typescript
-import {
-  loadDocTypes,
-  resolve,
-  hasAffix,
-  addAffixes,
-  stripAffixes,
-  fillPlaceholderData,
-  convertPlaceholderToRegex,
-  DEFAULT_KIND_OPTS,
-} from 'almanac-types';
-import type { DocOpts, DocOptsIndex, DocTypeData } from 'almanac-types';
+import { loadDocTypes, loadRelTypes, DEFAULT_DOCTYPES, DEFAULT_RELTYPES } from 'almanac';
+import type { DocTypeData, RelTypeData, RelTypeEntry } from 'almanac';
 
-// load doctypes from file
-const data: DocTypeData = loadDocTypes('./t.doc.toml');
+const docData: DocTypeData = loadDocTypes('./t.doc.toml');
+const relData: RelTypeData = loadRelTypes('./t.rel.toml');
 
-// separate kinds from types
-const kindOpts = data.kind || DEFAULT_KIND_OPTS;
-delete data.kind;
-const typeOpts: DocOptsIndex = data as DocOptsIndex;
+// filter types by kind
+const attrTypes: RelTypeEntry[] = relData.types?.filter((t: RelTypeEntry) => t.kind === 'attr') || [];
+const linkTypes: RelTypeEntry[] = relData.types?.filter((t: RelTypeEntry) => t.kind === 'link') || [];
+```
 
-// resolve a filename to a type (precedence: prefix > attr > path)
-const type = resolve(typeOpts, 'e.my-entry');
+### Checks
+
+`check()` validates doctype and reltype data for internal consistency. It returns a `CheckResult` with `errors` (broken invariants) and `warnings` (suspicious but not broken).
+
+```typescript
+import { check } from 'almanac';
+import type { CheckResult } from 'almanac';
+
+const result: CheckResult = check(docData, relData);
+```
+
+| Skip name | Level | Description |
+|-----------|-------|-------------|
+| `sync-pairs` | error | Sync targets must exist and sync back reciprocally |
+| `type-overrides` | warning | Named sections should match a type in the `types` array |
+| `type-tree` | warning | Tree nodes and flat sections should match; skips HTML comments |
+| `doctype-attrs` | warning | Attrs in doctype definitions should exist in reltype types |
+
+Skip specific validators with the `skip` option:
+
+```typescript
+const result: CheckResult = check(docData, relData, { skip: ['sync-pairs'] });
+```
+
+### Resolve
+
+Resolve a filename to its doctype. Resolution follows a precedence order: prefix > attr > path. Returns the default type when no match is found.
+
+```typescript
+import { resolve } from 'almanac';
+import type { DocOptsIndex } from 'almanac';
+
+const typeOpts: DocOptsIndex = docData as DocOptsIndex;
+const type: string = resolve(typeOpts, 'e.my-entry');
 // => 'entry' (if entry type has prefix 'e.')
+```
 
-// affix utilities
-const [unfixed, affixed] = hasAffix(typeOpts, 'e.my-entry');
-const withPrefix = addAffixes('my-entry', 'e.', undefined);
-const stripped = stripAffixes('e.my-entry', 'e.', undefined);
+### Affixes
 
-// placeholder utilities
-const filled = fillPlaceholderData(':date.daily', {
+Inspect and manipulate type prefixes and suffixes. These handle both literal strings and placeholder-based patterns (like `:date.`).
+
+```typescript
+import { prefixes, suffixes, hasAffix, addAffixes, stripAffixes } from 'almanac';
+
+const allPrefixes: string[] = prefixes(typeOpts);   // ['e.', 'bk.', ...]
+const allSuffixes: string[] = suffixes(typeOpts);   // ['.rev', ...]
+
+const [unfixed, affixed]: [string, string] = hasAffix(typeOpts, 'e.my-entry');
+const withPrefix: string = addAffixes('my-entry', 'e.', undefined);
+const stripped: string = stripAffixes('e.my-entry', 'e.', undefined);
+```
+
+### Placeholders
+
+Prefix and suffix strings can contain placeholders that are filled at runtime or matched via regex:
+
+| Placeholder | Description         | Example Output |
+|-------------|---------------------|----------------|
+| `:id`       | Generated ID        | `abc123`       |
+| `:date`     | ISO date            | `2024-01-15`   |
+| `:year`     | 4-digit year        | `2024`         |
+| `:month`    | 2-digit month       | `01`           |
+| `:day`      | 2-digit day         | `15`           |
+| `:hour`     | 2-digit hour        | `09`           |
+| `:minute`   | 2-digit minute      | `05`           |
+
+```typescript
+import { fillPlaceholderData, convertPlaceholderToRegex } from 'almanac';
+
+const filled: string = fillPlaceholderData(':date.daily', {
   date: new Date(2024, 0, 15),
 });
 // => '2024-01-15.daily'
 
-const regex = convertPlaceholderToRegex(':date.', 'prefix');
-// matches '2024-01-15.'
+const regex: RegExp = convertPlaceholderToRegex(':date.', 'prefix');
+// => /^\d{4}-\d{2}-\d{2}\./
 ```
 
-## Doctype File Structure
+## DocType File Structure
 
 ```toml
 # t.doc.toml
 
-# kind overrides (optional)
-[kind.doc]
-color = "#31AF31"
+# type hierarchy defined as a semtree string
+type_tree = """
+default
+    entry
+    book
+        scifi
+        non-fiction
+    person
+"""
 
-# type definitions
+# type definitions (flat sections)
 [entry]
 prefix = "e."
 color = "#FF0000"
+
+[book]
+path = "/books/"
+prefix = "bk."
+attrs = ['title', 'subtitle', 'author']
+
+[scifi]
+path = "/books/sci-fi"
 
 [daily]
 prefix = ":date."
 path = "/daily"
 ```
 
-## Type Resolution
+### Type Resolution
 
-Types are resolved with the following precedence:
-1. **Prefix** — filename starts with the type's prefix
-2. **Attr** — file attributes contain the type key
-3. **Path** — file is in the type's directory
+Doctypes are resolved with the following precedence:
 
-## License
+1. **`prefix`** — filename starts with the type's prefix
+2. **`attrs`** — file attributes contain the type key
+3. **`path`** — file is in the type's directory
 
-GPL-3.0
+### Why `type_tree` instead of TOML or YAML nesting?
+
+Type hierarchy is defined as a semtree string rather than TOML or YAML nesting to avoid namespace collisions between type names and property names. With nested sections, `book.color` could mean "book's color property" or "a child type called color under book." With a semtree string for hierarchy and flat sections for properties, there is no ambiguity.
+
+### Doc kind/status defaults
+
+Doc kind categories (default, template, media) and status categories (orphan, isolate, zombie) are config-level concerns —- see [trug](https://github.com/wikibonsai/trug)'s `[doc]` section.
+
+## RelType File Structure
+
+```toml
+# t.rel.toml
+
+types = [
+  # name                 kind           computed        sync
+  { name = "antonym"   , kind = "attr",                  sync = "antonym"  },
+  { name = "author"    , kind = "attr"                                     },
+  { name = "hypernym"  , kind = "attr",                  sync = "hyponym"  },
+  { name = "hyponym"   , kind = "attr",                  sync = "hypernym" },
+  { name = "id"        , kind = "attr", computed = true                    },
+  { name = "synonym"   , kind = "attr",                  sync = "synonym"  },
+  { name = "title"     , kind = "attr"                                     },
+]
+
+# types with extra properties pulled out into their own sections:
+# [author]
+# target = "person"
+# color  = "#FF0000"
+#
+# [hypernym]
+# target = "entry"
+# color  = "#FF0000"
+```
+
+Each type has:
+
+- **`name`** — the type identifier
+- **`kind`** — `"attr"` (CAML attribute / wikiattr), `"link"` (typed wikilink), or `"ref"` (`attr` + `link` — appears as both an attribute and a wikilink)
+- **`computed`** — (optional) system-managed attribute; see `[attr]` in config for details
+- **`sync`** — (optional) bidirectional sync partner. Symmetric when self-referencing (e.g. `synonym` syncs with `synonym`). Asymmetric when cross-referencing (e.g. `hypernym` syncs with `hyponym` and vice versa) — editing one side auto-updates the other.
+- **`target`** — (optional) constrains which doctype this reltype can point to (e.g. `author` targets `person`)
+
