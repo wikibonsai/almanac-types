@@ -1,4 +1,4 @@
-import type { DocOpts, DocOptsIndex, PlaceholderData } from './types';
+import type { DocOptsIndex } from './types';
 import { NODE_TYPE_DEFAULT } from './types';
 import { convertPlaceholderToRegex } from './placeholder';
 
@@ -39,10 +39,9 @@ export function resolve(
     }
     // attr check (second precedence)
     if (attrs && opts.attr) {
-      for (const key of Object.keys(attrs)) {
-        if (key === attrKey) {
-          return type;
-        }
+      const value: unknown = attrs[attrKey];
+      if (value === type) {
+        return type;
       }
     }
     // path check (lowest precedence)

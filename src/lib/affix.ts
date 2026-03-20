@@ -27,13 +27,17 @@ export function hasAffix(typeOpts: DocOptsIndex, filename: string): [string, str
   const affixedFilename: string = filename;
   let unfixedFilename: string = filename;
   for (const prefix of prefixes(typeOpts)) {
-    if (filename.indexOf(prefix) === 0) {
+    const hasLiteralPrefix: boolean = filename.indexOf(prefix) === 0;
+    const placeholderRegex: RegExp = convertPlaceholderToRegex(prefix, 'prefix');
+    if (hasLiteralPrefix || placeholderRegex.test(filename)) {
       unfixedFilename = stripAffixes(filename, prefix, undefined);
       return [unfixedFilename, affixedFilename];
     }
   }
   for (const suffix of suffixes(typeOpts)) {
-    if (filename.indexOf(suffix) === (filename.length - suffix.length)) {
+    const hasLiteralSuffix: boolean = filename.indexOf(suffix) === (filename.length - suffix.length);
+    const placeholderRegex: RegExp = convertPlaceholderToRegex(suffix, 'suffix');
+    if (hasLiteralSuffix || placeholderRegex.test(filename)) {
       unfixedFilename = stripAffixes(filename, undefined, suffix);
       return [unfixedFilename, affixedFilename];
     }
@@ -49,8 +53,15 @@ export function addAffixes(
   prefix: string | undefined,
   suffix: string | undefined,
 ): string {
-  const hasPrefix: boolean = ((prefix !== undefined) && (filename.indexOf(prefix) === 0));
-  const hasSuffix: boolean = ((suffix !== undefined) && (filename.indexOf(suffix) > 0) && (filename.indexOf(suffix) === (filename.length - suffix.length)));
+  const rgxPrefix: RegExp | undefined = prefix ? convertPlaceholderToRegex(prefix, 'prefix') : undefined;
+  const rgxSuffix: RegExp | undefined = suffix ? convertPlaceholderToRegex(suffix, 'suffix') : undefined;
+  const hasPrefix: boolean = ((prefix !== undefined) && (
+    filename.indexOf(prefix) === 0 || (rgxPrefix !== undefined && rgxPrefix.test(filename))
+  ));
+  const hasSuffix: boolean = ((suffix !== undefined) && (
+    (filename.indexOf(suffix) > 0 && filename.indexOf(suffix) === (filename.length - suffix.length))
+    || (rgxSuffix !== undefined && rgxSuffix.test(filename))
+  ));
   let affixedFilename: string = filename;
   if ((prefix !== undefined) && !hasPrefix) {
     affixedFilename = prefix + affixedFilename;
@@ -73,8 +84,13 @@ export function stripAffixes(
   let rgxSuffix: RegExp | undefined;
   if (prefix) { rgxPrefix = convertPlaceholderToRegex(prefix, 'prefix'); }
   if (suffix) { rgxSuffix = convertPlaceholderToRegex(suffix, 'suffix'); }
-  const hasPrefix: boolean = ((prefix !== undefined) && (filename.indexOf(prefix) === 0));
-  const hasSuffix: boolean = ((suffix !== undefined) && (filename.indexOf(suffix) > 0) && (filename.indexOf(suffix) === (filename.length - suffix.length)));
+  const hasPrefix: boolean = ((prefix !== undefined) && (
+    filename.indexOf(prefix) === 0 || (rgxPrefix !== undefined && rgxPrefix.test(filename))
+  ));
+  const hasSuffix: boolean = ((suffix !== undefined) && (
+    (filename.indexOf(suffix) > 0 && filename.indexOf(suffix) === (filename.length - suffix.length))
+    || (rgxSuffix !== undefined && rgxSuffix.test(filename))
+  ));
   let unfixedFilename: string = filename;
   if (rgxPrefix !== undefined && hasPrefix) {
     unfixedFilename = unfixedFilename.replace(rgxPrefix, '');

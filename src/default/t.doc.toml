@@ -1,0 +1,49 @@
+# semtree-style type tree
+type_tree = """
+default
+	<!-- tree -->
+		index
+		entry
+	<!-- source -->
+		book
+		person
+"""
+
+[default]
+path   = "/"
+color  = "#31AF31"
+attrs  = ['id', 'ctime', 'mtime', 'vtime']
+
+[index]
+path   = "/bonsai/index/"
+prefix = "i."
+emoji  = "🗄"
+# emoji = "🪵" ; bonsai.trunk
+color  = "#F0C61F"
+attrs  = []
+
+[entry]
+path   = "/bonsai/entries/"
+emoji  = "🏷"
+color  = "#31AF31"
+# emoji  = "🍃"; bonsai.leaf
+attrs = ['hypernym', 'hyponym', 'synonym', 'antonym']
+
+# todo: should example types be added by default?
+
+[book]
+path   = "/books/"
+prefix = "bk."
+emoji  = "📚"
+attrs  = ['title', 'subtitle', 'author', 'pdate']
+# source   = "calibre" # not sure what the format is here... (corresponds to 'open' attr which is the file url)
+	[book.scifi]
+		path = "/books/sci-fi"
+	[book.non-fiction]
+		path = "/books/non-fiction"
+
+[person]
+path   = "/people/"
+prefix = "p."
+emoji  = "👤"
+attrs  = ['born', 'died', 'occupation']

@@ -1,11 +1,15 @@
 export {
   loadDocTypes,
   loadDocTypesFromString,
+  loadRelTypes,
+  loadRelTypesFromString,
 } from './lib/load';
 
 export {
   DEFAULT_DOCTYPE_PATH,
-  DEFAULT_KIND_OPTS,
+  DEFAULT_RELTYPE_PATH,
+  DEFAULT_DOCTYPES,
+  DEFAULT_RELTYPES,
 } from './lib/defaults';
 
 export {
@@ -29,10 +33,29 @@ export {
 export type {
   DocOpts,
   DocOptsIndex,
+  DocStatusOpts,
+  DocStatusIndex,
   DocTypeData,
+  RelTypeEntry,
+  RelTypeOpts,
+  RelTypeData,
   PlaceholderData,
 } from './lib/types';
 
 export {
   NODE_TYPE_DEFAULT,
 } from './lib/types';
+
+export {
+  check,
+  validateSyncPairs,
+  validateTypeOverrides,
+  validateTypeTree,
+  validateDoctypeAttrs,
+} from './lib/validate';
+
+export type {
+  CheckResult,
+  CheckMessage,
+  CheckOpts,
+} from './lib/validate';

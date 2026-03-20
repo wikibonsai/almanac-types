@@ -24,7 +24,7 @@ export function convertPlaceholderToRegex(
 ): RegExp {
   const idPattern = '[' + idAlphabet + ']' + '{' + String(idSize) + '}';
   let replacements: string = str
-    .replace('.', '\\.')
+    .replace(/\./g, '\\.')
     .replace(/(?::id)/, idPattern)
     .replace(/(?::date)/, '\\d{4}-\\d{2}-\\d{2}')
     .replace(/(?::year)/, '\\d{4}')
