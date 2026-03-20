@@ -158,7 +158,7 @@ Type hierarchy is defined as a semtree string rather than TOML or YAML nesting t
 
 ### Doc kind/status defaults
 
-Doc kind categories (default, template, media) and status categories (orphan, isolate, zombie) are config-level concerns —- see [trug](https://github.com/wikibonsai/trug)'s `[doc]` section.
+Doc kind categories (default, template, media, zombie) and status categories (orphan, isolate) are config-level concerns —- see [trug](https://github.com/wikibonsai/trug)'s `[doc]` section.
 
 ## RelType File Structure
 

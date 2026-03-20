@@ -7,7 +7,7 @@ import type { DocTypeData, RelTypeData } from './types';
 export const DEFAULT_DOCTYPE_PATH: string = './t.doc.toml';
 export const DEFAULT_RELTYPE_PATH: string = './t.rel.toml';
 
-// Doc kind/status defaults (default/template/media, orphan/isolate/zombie)
+// Doc kind/status defaults (default/template/media/zombie, orphan/isolate)
 // live in trug's [doc] config section, not here. almanac owns the doctype
 // manifest (t.doc.toml) which defines type properties like path, prefix,
 // attrs, etc. — not the kind/status categories themselves.

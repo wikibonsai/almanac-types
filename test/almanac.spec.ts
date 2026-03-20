@@ -35,7 +35,7 @@ describe('almanac', () => {
       assert.strictEqual(DEFAULT_DOCTYPE_PATH, './t.doc.toml');
     });
 
-    // Doc kind/status defaults (default/template/media, orphan/isolate/zombie)
+    // Doc kind/status defaults (default/template/media/zombie, orphan/isolate)
     // live in trug's [doc] config section — see trug/test/load.spec.ts
 
     it('DEFAULT_DOCTYPES loaded from t.doc.toml', () => {
