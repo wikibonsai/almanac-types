@@ -222,15 +222,15 @@ path = "/daily"
 
 ### DocType Type Properties
 
-- **`attr`** — attribute name used to identify this type in file metadata
-- **`attrs`** — polymorphic: array of inline attribute names (e.g. `['title', 'author']`) or a string template reference (e.g. `"t.book"`)
-- **`color`** — display color (hex string)
-- **`emoji`** — display emoji
-- **`template`** — template file reference
-- **`root`** — root path override
-- **`suffix`** — filename suffix
-- **`path`** — directory path for this type (e.g. `"/books/"`)
-- **`prefix`** — filename prefix (e.g. `"e."`, `"bk."`, or placeholder `":date."`)
+- **`attr`** — attribute name used to identify this type in file metadata. String.
+- **`attrs`** — polymorphic: array of inline attribute names (e.g. `['title', 'author']`) or a string template reference (e.g. `"t.book"`). Template takes precedence at runtime if both exist.
+- **`color`** — display color. Hex string, e.g. `"#FF0000"`.
+- **`emoji`** — display emoji. String, e.g. `"🏷"`.
+- **`template`** — template file reference. String.
+- **`root`** — root path override. String.
+- **`suffix`** — filename suffix. String.
+- **`path`** — directory path for this type. String, e.g. `"/books/"`.
+- **`prefix`** — filename prefix. String, e.g. `"e."`, `"bk."`, or placeholder `":date."`.
 
 ### Type Resolution
 
@@ -276,9 +276,8 @@ types = [
 
 ### RelType Type Properties
 
-- **`name`** — the type identifier
-- **`kind`** — `"attr"` (CAML attribute / wikiattr), `"link"` (typed wikilink), or `"ref"` (`attr` + `link` — appears as both an attribute and a wikilink)
-- **`computed`** — (optional) system-managed attribute; see `[attr]` in config for details
-- **`sync`** — (optional) bidirectional sync partner. Symmetric when self-referencing (e.g. `synonym` syncs with `synonym`). Asymmetric when cross-referencing (e.g. `hypernym` syncs with `hyponym` and vice versa) — editing one side auto-updates the other.
-- **`target`** — (optional) constrains which doctype this reltype can point to (e.g. `author` targets `person`)
-
+- **`computed`** — (optional) system-managed attribute. Boolean. See `[attr]` in [trug](https://github.com/wikibonsai/trug)'s config for details.
+- **`kind`** — relationship kind. `"attr"` (CAML attribute / wikiattr), `"link"` (typed wikilink), or `"ref"` (`attr` + `link` — appears as both an attribute and a wikilink).
+- **`name`** — the type identifier. String.
+- **`sync`** — (optional) bidirectional sync partner. String. Symmetric when self-referencing (e.g. `synonym` syncs with `synonym`). Asymmetric when cross-referencing (e.g. `hypernym` syncs with `hyponym` and vice versa) — editing one side auto-updates the other.
+- **`target`** — (optional) constrains which doctype this reltype can point to. String, e.g. `author` targets `person`.
