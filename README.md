@@ -22,39 +22,23 @@ npm install almanac
 Load doctype and reltype definitions from TOML or YAML manifest files. Both loaders return an empty object if the file doesn't exist, so you can fall back to built-in defaults.
 
 ```typescript
-import { loadDocTypes, loadRelTypes, DEFAULT_DOCTYPES, DEFAULT_RELTYPES } from 'almanac';
-import type { DocTypeData, RelTypeData, RelTypeEntry } from 'almanac';
+import { loadDocTypes, loadRelTypes } from 'almanac';
+import type { DocTypeData, RelTypeData } from 'almanac';
 
 const docData: DocTypeData = loadDocTypes('./t.doc.toml');
 const relData: RelTypeData = loadRelTypes('./t.rel.toml');
+```
+
+### Filtering
+
+Specific types can be filtered for targeting types by relationship kind:
+
+```typescript
+import type { RelTypeEntry } from 'almanac';
 
 // filter types by kind
 const attrTypes: RelTypeEntry[] = relData.types?.filter((t: RelTypeEntry) => t.kind === 'attr') || [];
 const linkTypes: RelTypeEntry[] = relData.types?.filter((t: RelTypeEntry) => t.kind === 'link') || [];
-```
-
-### Checks
-
-`check()` validates doctype and reltype data for internal consistency. It returns a `CheckResult` with `errors` (broken invariants) and `warnings` (suspicious but not broken).
-
-```typescript
-import { check } from 'almanac';
-import type { CheckResult } from 'almanac';
-
-const result: CheckResult = check(docData, relData);
-```
-
-| Skip name | Level | Description |
-|-----------|-------|-------------|
-| `sync-pairs` | error | Sync targets must exist and sync back reciprocally |
-| `type-overrides` | warning | Named sections should match a type in the `types` array |
-| `type-tree` | warning | Tree nodes and flat sections should match; skips HTML comments |
-| `doctype-attrs` | warning | Attrs in doctype definitions should exist in reltype types |
-
-Skip specific validators with the `skip` option:
-
-```typescript
-const result: CheckResult = check(docData, relData, { skip: ['sync-pairs'] });
 ```
 
 ### Resolve
@@ -109,6 +93,30 @@ const filled: string = fillPlaceholderData(':date.daily', {
 
 const regex: RegExp = convertPlaceholderToRegex(':date.', 'prefix');
 // => /^\d{4}-\d{2}-\d{2}\./
+```
+
+### Checks
+
+`check()` validates doctype and reltype data for internal consistency. It returns a `CheckResult` with `errors` (broken invariants) and `warnings` (suspicious but not broken).
+
+```typescript
+import { check } from 'almanac';
+import type { CheckResult } from 'almanac';
+
+const result: CheckResult = check(docData, relData);
+```
+
+| Skip name | Level | Description |
+|-----------|-------|-------------|
+| `sync-pairs` | error | Sync targets must exist and sync back reciprocally |
+| `type-overrides` | warning | Named sections should match a type in the `types` array |
+| `type-tree` | warning | Tree nodes and flat sections should match; skips HTML comments |
+| `doctype-attrs` | warning | Attrs in doctype definitions should exist in reltype types |
+
+Skip specific validators with the `skip` option:
+
+```typescript
+const result: CheckResult = check(docData, relData, { skip: ['sync-pairs'] });
 ```
 
 ## DocType File Structure
