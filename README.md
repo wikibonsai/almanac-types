@@ -22,11 +22,36 @@ npm install almanac
 Load doctype and reltype definitions from TOML or YAML manifest files. Both loaders return an empty object if the file doesn't exist, so you can fall back to built-in defaults.
 
 ```typescript
-import { loadDocTypes, loadRelTypes } from 'almanac';
 import type { DocTypeData, RelTypeData } from 'almanac';
 
 const docData: DocTypeData = loadDocTypes('./t.doc.toml');
+// docData = {
+//   type_tree: 'default\n'
+//            + '    entry\n'
+//            + '    book\n'
+//            + '        scifi\n'
+//            + '    ...',
+//   entry: { path: '/bonsai/entries/', emoji: '🏷', attrs: ['hypernym', 'synonym', ...] },
+//   book:  { path: '/books/', prefix: 'bk.', attrs: ['title', 'author', ...] },
+//   ...
+// }
+```
+
+#### `loadRelTypes()`
+
+```typescript
+import { loadDocTypes, loadRelTypes } from 'almanac';
+
 const relData: RelTypeData = loadRelTypes('./t.rel.toml');
+// relData = {
+//   types: [
+//     { name: 'antonym',  kind: 'attr', sync: 'antonym'  },
+//     { name: 'hypernym', kind: 'attr', sync: 'hyponym'  },
+//     { name: 'id',       kind: 'attr', computed: true    },
+//     { name: 'title',    kind: 'attr'                    },
+//     ...
+//   ],
+// }
 ```
 
 ### Filtering
@@ -38,12 +63,20 @@ import type { RelTypeEntry } from 'almanac';
 
 // filter types by kind
 const attrTypes: RelTypeEntry[] = relData.types?.filter((t: RelTypeEntry) => t.kind === 'attr') || [];
+// attrTypes = [
+//   { name: 'antonym', kind: 'attr', sync: 'antonym' },
+//   { name: 'author',  kind: 'attr' },
+//   ...
+// ]
 const linkTypes: RelTypeEntry[] = relData.types?.filter((t: RelTypeEntry) => t.kind === 'link') || [];
+// linkTypes = []  // no default link types
 ```
 
 ### Resolve
 
 Resolve a filename to its doctype. Resolution follows a precedence order: prefix > attr > path. Returns the default type when no match is found.
+
+#### `resolve()`
 
 ```typescript
 import { resolve } from 'almanac';
@@ -51,22 +84,42 @@ import type { DocOptsIndex } from 'almanac';
 
 const typeOpts: DocOptsIndex = docData as DocOptsIndex;
 const type: string = resolve(typeOpts, 'e.my-entry');
-// => 'entry' (if entry type has prefix 'e.')
+// type = 'entry'  (matched prefix 'e.')
 ```
 
 ### Affixes
 
 Inspect and manipulate type prefixes and suffixes. These handle both literal strings and placeholder-based patterns (like `:date.`).
 
-```typescript
-import { prefixes, suffixes, hasAffix, addAffixes, stripAffixes } from 'almanac';
+#### `prefixes()` / `suffixes()`
 
-const allPrefixes: string[] = prefixes(typeOpts);   // ['e.', 'bk.', ...]
-const allSuffixes: string[] = suffixes(typeOpts);   // ['.rev', ...]
+```typescript
+import { prefixes, suffixes } from 'almanac';
+
+const allPrefixes: string[] = prefixes(typeOpts);
+// allPrefixes = ['i.', 'e.', 'bk.', 'p.']
+const allSuffixes: string[] = suffixes(typeOpts);
+// allSuffixes = []
+```
+
+#### `hasAffix()`
+
+```typescript
+import { hasAffix } from 'almanac';
 
 const [unfixed, affixed]: [string, string] = hasAffix(typeOpts, 'e.my-entry');
+// unfixed = 'my-entry', affixed = 'e.'
+```
+
+#### `addAffixes()` / `stripAffixes()`
+
+```typescript
+import { addAffixes, stripAffixes } from 'almanac';
+
 const withPrefix: string = addAffixes('my-entry', 'e.', undefined);
+// withPrefix = 'e.my-entry'
 const stripped: string = stripAffixes('e.my-entry', 'e.', undefined);
+// stripped = 'my-entry'
 ```
 
 ### Placeholders
@@ -83,28 +136,29 @@ Prefix and suffix strings can contain placeholders that are filled at runtime or
 | `:hour`     | 2-digit hour        | `09`           |
 | `:minute`   | 2-digit minute      | `05`           |
 
+#### `fillPlaceholderData()`
+
 ```typescript
-import { fillPlaceholderData, convertPlaceholderToRegex } from 'almanac';
+import { fillPlaceholderData } from 'almanac';
 
 const filled: string = fillPlaceholderData(':date.daily', {
   date: new Date(2024, 0, 15),
 });
-// => '2024-01-15.daily'
+// filled = '2024-01-15.daily'
+```
+
+#### `convertPlaceholderToRegex()`
+
+```typescript
+import { convertPlaceholderToRegex } from 'almanac';
 
 const regex: RegExp = convertPlaceholderToRegex(':date.', 'prefix');
-// => /^\d{4}-\d{2}-\d{2}\./
+// regex = /^\d{4}-\d{2}-\d{2}\./
 ```
 
 ### Checks
 
-`check()` validates doctype and reltype data for internal consistency. It returns a `CheckResult` with `errors` (broken invariants) and `warnings` (suspicious but not broken).
-
-```typescript
-import { check } from 'almanac';
-import type { CheckResult } from 'almanac';
-
-const result: CheckResult = check(docData, relData);
-```
+Validates doctype and reltype data for internal consistency. Returns a `CheckResult` with `errors` (broken invariants) and `warnings` (suspicious but not broken).
 
 | Skip name | Level | Description |
 |-----------|-------|-------------|
@@ -113,10 +167,24 @@ const result: CheckResult = check(docData, relData);
 | `type-tree` | warning | Tree nodes and flat sections should match; skips HTML comments |
 | `doctype-attrs` | warning | Attrs in doctype definitions should exist in reltype types |
 
+#### `check()`
+
+```typescript
+import { check } from 'almanac';
+import type { CheckResult } from 'almanac';
+
+const result: CheckResult = check(docData, relData);
+// result = {
+//   errors:   [{ rule: 'sync-pairs', message: '"foo" syncs to "bar" but "bar" does not exist' }],
+//   warnings: [{ rule: 'type-overrides', message: 'Named section [stale] does not match any type' }],
+// }
+```
+
 Skip specific validators with the `skip` option:
 
 ```typescript
-const result: CheckResult = check(docData, relData, { skip: ['sync-pairs'] });
+const skipped: CheckResult = check(docData, relData, { skip: ['sync-pairs'] });
+// skipped = { errors: [...], warnings: [...] }  // sync-pairs errors omitted
 ```
 
 ## DocType File Structure
@@ -151,6 +219,18 @@ path = "/books/sci-fi"
 prefix = ":date."
 path = "/daily"
 ```
+
+### DocType Type Properties
+
+- **`attr`** — attribute name used to identify this type in file metadata
+- **`attrs`** — polymorphic: array of inline attribute names (e.g. `['title', 'author']`) or a string template reference (e.g. `"t.book"`)
+- **`color`** — display color (hex string)
+- **`emoji`** — display emoji
+- **`template`** — template file reference
+- **`root`** — root path override
+- **`suffix`** — filename suffix
+- **`path`** — directory path for this type (e.g. `"/books/"`)
+- **`prefix`** — filename prefix (e.g. `"e."`, `"bk."`, or placeholder `":date."`)
 
 ### Type Resolution
 
@@ -194,7 +274,7 @@ types = [
 # color  = "#FF0000"
 ```
 
-Each type has:
+### RelType Type Properties
 
 - **`name`** — the type identifier
 - **`kind`** — `"attr"` (CAML attribute / wikiattr), `"link"` (typed wikilink), or `"ref"` (`attr` + `link` — appears as both an attribute and a wikilink)
