@@ -55,6 +55,7 @@ describe('almanac', () => {
       const person = DEFAULT_DOCTYPES.person as DocOpts;
       assert.ok(person);
       assert.strictEqual(person.prefix, 'p.');
+      assert.strictEqual(DEFAULT_DOCTYPES.resAttr, false);
     });
 
     it('DEFAULT_RELTYPE_PATH', () => {
@@ -90,6 +91,20 @@ describe('almanac', () => {
 
   });
 
+  describe('resAttr', () => {
+
+    it('sets resAttr via loadDocTypesFromString', () => {
+      const content = '[entry]\n'
+                    + 'prefix = "e."\n'
+                    + '\n'
+                    + '[tagged]\n'
+                    + 'attr = "type"\n';
+      const data: DocTypeData = loadDocTypesFromString(content, '.toml');
+      assert.strictEqual(data.resAttr, true);
+    });
+
+  });
+
   describe('loadDocTypesFromString()', () => {
 
     describe('toml', () => {
@@ -107,15 +122,28 @@ describe('almanac', () => {
         assert.strictEqual((data.entry as DocOpts)?.color, '#FF0000');
         assert.strictEqual((data.journal as DocOpts)?.prefix, ':date.');
         assert.strictEqual((data.journal as DocOpts)?.path, '/journal');
+        assert.strictEqual(data.resAttr, false);
       });
 
-      it('parses kind overrides', () => {
-        const content = '[kind.doc]\n'
-                      + 'color = "#0000FF"\n';
+      it('sets resAttr when any doctype sets attr', () => {
+        const content = '[entry]\n'
+                      + 'prefix = "e."\n'
+                      + 'attr = true\n';
         const data: DocTypeData = loadDocTypesFromString(content, '.toml');
-        assert.ok(data.kind);
-        assert.strictEqual((data.kind as DocOptsIndex).doc?.color, '#0000FF');
+        assert.strictEqual(data.resAttr, true);
       });
+
+      it('sets resAttr for nested doctype tables', () => {
+        const content = '[book]\n'
+                      + 'path = "/books/"\n'
+                      + '\n'
+                      + '[book.scifi]\n'
+                      + 'path = "/books/scifi"\n'
+                      + 'attr = true\n';
+        const data: DocTypeData = loadDocTypesFromString(content, '.toml');
+        assert.strictEqual(data.resAttr, true);
+      });
+
 
     });
 
@@ -158,9 +186,9 @@ describe('almanac', () => {
       assert.strictEqual((data.entry as DocOpts)?.prefix, 'e.');
     });
 
-    it('returns empty for nonexistent file', () => {
+    it('returns finalized empty manifest for nonexistent file', () => {
       const data = loadDocTypes('/nonexistent/t.doc.toml');
-      assert.deepStrictEqual(data, {});
+      assert.deepStrictEqual(data, { resAttr: false });
     });
 
   });

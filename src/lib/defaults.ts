@@ -3,6 +3,7 @@ import path from 'path';
 import toml from '@iarna/toml';
 
 import type { DocTypeData, RelTypeData } from './types';
+import { loadDocTypesFromString } from './load';
 
 export const DEFAULT_DOCTYPE_PATH: string = './t.doc.toml';
 export const DEFAULT_RELTYPE_PATH: string = './t.rel.toml';
@@ -24,8 +25,8 @@ function findDefaultFile(filename: string): string {
 
 const docTomlPath: string = findDefaultFile('t.doc.toml');
 export const DEFAULT_DOCTYPES: DocTypeData = docTomlPath
-  ? toml.parse(fs.readFileSync(docTomlPath, 'utf8')) as unknown as DocTypeData
-  : {};
+  ? loadDocTypesFromString(fs.readFileSync(docTomlPath, 'utf8'), '.toml')
+  : { resAttr: false } as DocTypeData;
 
 const relTomlPath: string = findDefaultFile('t.rel.toml');
 export const DEFAULT_RELTYPES: RelTypeData = relTomlPath

@@ -37,7 +37,7 @@ export function resolve(
         return type;
       }
     }
-    // attr check (second precedence)
+    // attr check (second precedence) — only reads attrs when this type opts in
     if (attrs && opts.attr) {
       const value: unknown = attrs[attrKey];
       if (value === type) {

@@ -15,20 +15,10 @@ export interface DocOptsIndex {
   [key: string]: DocOpts;
 }
 
-export interface DocStatusOpts {
-  color?: string;
-  emoji?: string;
-}
-
-export interface DocStatusIndex {
-  [key: string]: DocStatusOpts;
-}
-
 export interface DocTypeData {
   type_tree?: string;
-  kind?: DocOptsIndex;
-  status?: DocStatusIndex;
-  [key: string]: DocOpts | DocOptsIndex | DocStatusIndex | string | string[] | undefined;
+  resAttr?: boolean;
+  [key: string]: DocOpts | DocOptsIndex | string | string[] | boolean | undefined;
 }
 
 // rel types

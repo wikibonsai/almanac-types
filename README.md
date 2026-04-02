@@ -19,13 +19,19 @@ npm install almanac
 
 ### Load
 
-Load doctype and reltype definitions from TOML or YAML manifest files. Both loaders return an empty object if the file doesn't exist, so you can fall back to built-in defaults.
+Load doctype and reltype definitions from TOML or YAML manifest files. If the doctype file doesn't exist, `loadDocTypes` returns a finalized empty manifest (`{ usesAttrResolution: false }`) so you can fall back to built-in defaults.
+
+#### `loadDocTypes()`
+
+Returns a dictionary of doctype information.
 
 ```typescript
-import type { DocTypeData, RelTypeData } from 'almanac';
+import type { DocTypeData } from 'almanac';
+import {loadDocTypes } from 'almanac';
 
 const docData: DocTypeData = loadDocTypes('./t.doc.toml');
 // docData = {
+//   resAttr: false,  // true if any doctype sets `attr`
 //   type_tree: 'default\n'
 //            + '    entry\n'
 //            + '    book\n'
@@ -37,22 +43,31 @@ const docData: DocTypeData = loadDocTypes('./t.doc.toml');
 // }
 ```
 
+- **`resAttr`**: whether to check file metadata during the doctype resolution process (i.e. check CAML or YAML for the doctype declaration).
+- **`type_tree`**: a hierarchical organization of doctypes.
+- **`<doctype_name>`**: doctypes and their [properties](#doctype-properties).
+
 #### `loadRelTypes()`
 
+Returns an array of reltypes.
+
 ```typescript
-import { loadDocTypes, loadRelTypes } from 'almanac';
+import type { RelTypeData } from 'almanac';
+import { loadRelTypes } from 'almanac';
 
 const relData: RelTypeData = loadRelTypes('./t.rel.toml');
 // relData = {
 //   types: [
 //     { name: 'antonym',  kind: 'attr', sync: 'antonym'  },
 //     { name: 'hypernym', kind: 'attr', sync: 'hyponym'  },
-//     { name: 'id',       kind: 'attr', computed: true    },
-//     { name: 'title',    kind: 'attr'                    },
+//     { name: 'id',       kind: 'attr', computed: true   },
+//     { name: 'title',    kind: 'attr'                   },
 //     ...
 //   ],
 // }
 ```
+
+See [reltype properties](#reltype-properties).
 
 ### Filtering
 
@@ -74,7 +89,7 @@ const linkTypes: RelTypeEntry[] = relData.types?.filter((t: RelTypeEntry) => t.k
 
 ### Resolve
 
-Resolve a filename to its doctype. Resolution follows a precedence order: prefix > attr > path. Returns the default type when no match is found.
+Resolve a filename to its doctype. Resolution follows a precedence order: `prefix` > `attr` (if set) > `path`. Returns the default type when no match is found.
 
 #### `resolve()`
 
@@ -195,11 +210,11 @@ const skipped: CheckResult = check(docData, relData, { skip: ['sync-pairs'] });
 # type hierarchy defined as a semtree string
 type_tree = """
 default
-    entry
-    book
-        scifi
-        non-fiction
-    person
+  entry
+  book
+    scifi
+    non-fiction
+  person
 """
 
 # type definitions (flat sections)
@@ -214,15 +229,16 @@ attrs = ['title', 'subtitle', 'author']
 
 [scifi]
 path = "/books/sci-fi"
+attr = true
 
 [daily]
 prefix = ":date."
 path = "/daily"
 ```
 
-### DocType Type Properties
+### DocType Properties
 
-- **`attr`** — attribute name used to identify this type in file metadata. String.
+- **`attr`** — whether to use metadata in doctype resolution. When set to `true`, the metadata resolution step is included for that doctype. If you omit `attr` on every doctype, frontmatter `type` is ignored for resolution entirely.
 - **`attrs`** — polymorphic: array of inline attribute names (e.g. `['title', 'author']`) or a string template reference (e.g. `"t.book"`). Template takes precedence at runtime if both exist.
 - **`color`** — display color. Hex string, e.g. `"#FF0000"`.
 - **`emoji`** — display emoji. String, e.g. `"🏷"`.
@@ -232,12 +248,12 @@ path = "/daily"
 - **`path`** — directory path for this type. String, e.g. `"/books/"`.
 - **`prefix`** — filename prefix. String, e.g. `"e."`, `"bk."`, or placeholder `":date."`.
 
-### Type Resolution
+### DocType Resolution
 
 Doctypes are resolved with the following precedence:
 
 1. **`prefix`** — filename starts with the type's prefix
-2. **`attrs`** — file attributes contain the type key
+2. **`attr`** — only if `attr` is set for the doctype in `t.doc.toml`. For those types, the metadata key passed to `resolve()` (default `type`) must equal that doctype’s name.
 3. **`path`** — file is in the type's directory
 
 ### Why `type_tree` instead of TOML or YAML nesting?
@@ -274,7 +290,7 @@ types = [
 # color  = "#FF0000"
 ```
 
-### RelType Type Properties
+### RelType Properties
 
 - **`computed`** — (optional) system-managed attribute. Boolean. See `[attr]` in [trug](https://github.com/wikibonsai/trug)'s config for details.
 - **`kind`** — relationship kind. `"attr"` (CAML attribute / wikiattr), `"link"` (typed wikilink), or `"ref"` (`attr` + `link` — appears as both an attribute and a wikilink).

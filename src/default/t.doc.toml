@@ -1,12 +1,12 @@
 # semtree-style type tree
 type_tree = """
 default
-	<!-- tree -->
-		index
-		entry
-	<!-- source -->
-		book
-		person
+  <!-- tree -->
+    index
+    entry
+  <!-- source -->
+    book
+    person
 """
 
 [default]
@@ -37,10 +37,10 @@ prefix = "bk."
 emoji  = "📚"
 attrs  = ['title', 'subtitle', 'author', 'pdate']
 # source   = "calibre" # not sure what the format is here... (corresponds to 'open' attr which is the file url)
-	[book.scifi]
-		path = "/books/sci-fi"
-	[book.non-fiction]
-		path = "/books/non-fiction"
+  [book.scifi]
+    path = "/books/sci-fi"
+  [book.non-fiction]
+    path = "/books/non-fiction"
 
 [person]
 path   = "/people/"

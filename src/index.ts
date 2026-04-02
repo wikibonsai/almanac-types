@@ -5,6 +5,7 @@ export {
   loadRelTypesFromString,
 } from './lib/load';
 
+
 export {
   DEFAULT_DOCTYPE_PATH,
   DEFAULT_RELTYPE_PATH,
@@ -33,8 +34,6 @@ export {
 export type {
   DocOpts,
   DocOptsIndex,
-  DocStatusOpts,
-  DocStatusIndex,
   DocTypeData,
   RelTypeEntry,
   RelTypeOpts,

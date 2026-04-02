@@ -5,8 +5,44 @@ import toml from '@iarna/toml';
 import * as yaml from 'js-yaml';
 
 import type { DocTypeData, RelTypeData } from './types';
-import { DEFAULT_DOCTYPE_PATH, DEFAULT_RELTYPE_PATH } from './defaults';
 
+const DEFAULT_DOCTYPE_PATH: string = './t.doc.toml';
+const DEFAULT_RELTYPE_PATH: string = './t.rel.toml';
+
+
+/** Top-level manifest keys that are not doctype option trees. */
+const TOP_RESERVED: Set<string> = new Set(['type_tree']);
+
+function subtreeHasTruthyAttr(node: unknown): boolean {
+  if (node === null || typeof node !== 'object' || Array.isArray(node)) {
+    return false;
+  }
+  const o = node as Record<string, unknown>;
+  if (Boolean(o.attr)) {
+    return true;
+  }
+  for (const v of Object.values(o)) {
+    if (subtreeHasTruthyAttr(v)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function setUsesAttrResolution(data: DocTypeData): DocTypeData {
+  let uses: boolean = false;
+  for (const [key, val] of Object.entries(data as Record<string, unknown>)) {
+    if (TOP_RESERVED.has(key)) {
+      continue;
+    }
+    if (subtreeHasTruthyAttr(val)) {
+      uses = true;
+      break;
+    }
+  }
+  data.resAttr = uses;
+  return data;
+}
 
 // doc types
 
@@ -19,7 +55,7 @@ export function loadDocTypes(uri?: string): DocTypeData {
   try {
     content = fs.readFileSync(useUri, 'utf8');
   } catch (e: any) {
-    return {};
+    return setUsesAttrResolution({} as DocTypeData);
   }
   return parseDocTypeString(content, path.extname(useUri));
 }
@@ -34,13 +70,17 @@ export function loadDocTypesFromString(content: string, ext: string): DocTypeDat
 function parseDocTypeString(content: string, ext: string): DocTypeData {
   if (ext === '.toml') {
     const data: any = toml.parse(content);
-    if (data !== undefined && data !== null) { return data as DocTypeData; }
+    if (data !== undefined && data !== null) {
+      return setUsesAttrResolution(data as DocTypeData);
+    }
   }
   if (ext === '.yaml' || ext === '.yml') {
     const data: any = yaml.load(content);
-    if (data !== undefined && data !== null) { return data as DocTypeData; }
+    if (data !== undefined && data !== null) {
+      return setUsesAttrResolution(data as DocTypeData);
+    }
   }
-  return {};
+  return setUsesAttrResolution({} as DocTypeData);
 }
 
 // rel types
