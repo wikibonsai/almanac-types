@@ -1,7 +1,7 @@
 # almanac
 
 [![A WikiBonsai Project](https://img.shields.io/badge/%F0%9F%8E%8B-A%20WikiBonsai%20Project-brightgreen)](https://github.com/wikibonsai/wikibonsai)
-[![NPM package](https://img.shields.io/npm/v/almanac)](https://npmjs.org/package/almanac)
+[![NPM package](https://img.shields.io/npm/v/@wikibonsai/almanac)](https://npmjs.org/package/@wikibonsai/almanac)
 
 Type system (doctypes + reltypes) that reads doctypes (`t.doc.toml`) and reltypes (`t.rel.toml`) and defines the type system. Supports type resolution, affixes, placeholders, and validation.
 
