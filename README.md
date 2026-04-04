@@ -12,7 +12,7 @@ Supports both TOML and YAML formats.
 ## Install
 
 ```bash
-npm install almanac
+npm install @wikibonsai/almanac
 ```
 
 ## Usage
@@ -27,7 +27,7 @@ Returns a dictionary of doctype information.
 
 ```typescript
 import type { DocTypeData } from 'almanac';
-import {loadDocTypes } from 'almanac';
+import { loadDocTypes } from 'almanac';
 
 const docData: DocTypeData = loadDocTypes('./t.doc.toml');
 // docData = {
@@ -37,15 +37,17 @@ const docData: DocTypeData = loadDocTypes('./t.doc.toml');
 //            + '    book\n'
 //            + '        scifi\n'
 //            + '    ...',
-//   entry: { path: '/bonsai/entries/', emoji: '🏷', attrs: ['hypernym', 'synonym', ...] },
-//   book:  { path: '/books/', prefix: 'bk.', attrs: ['title', 'author', ...] },
-//   ...
+//   types: {
+//     entry: { path: '/bonsai/entries/', emoji: '🏷', attrs: ['hypernym', 'synonym', ...] },
+//     book:  { path: '/books/', prefix: 'bk.', attrs: ['title', 'author', ...] },
+//     ...
+//   },
 // }
 ```
 
 - **`resAttr`**: whether to check file metadata during the doctype resolution process (i.e. check CAML or YAML for the doctype declaration).
 - **`type_tree`**: a hierarchical organization of doctypes.
-- **`<doctype_name>`**: doctypes and their [properties](#doctype-properties).
+- **`types`**: a `DocOptsIndex` containing doctypes and their [properties](#doctype-properties).
 
 #### `loadRelTypes()`
 
@@ -97,7 +99,7 @@ Resolve a filename to its doctype. Resolution follows a precedence order: `prefi
 import { resolve } from 'almanac';
 import type { DocOptsIndex } from 'almanac';
 
-const typeOpts: DocOptsIndex = docData as DocOptsIndex;
+const typeOpts: DocOptsIndex = docData.types;
 const type: string = resolve(typeOpts, 'e.my-entry');
 // type = 'entry'  (matched prefix 'e.')
 ```
