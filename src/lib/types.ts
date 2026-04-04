@@ -18,7 +18,7 @@ export interface DocOptsIndex {
 export interface DocTypeData {
   type_tree?: string;
   resAttr?: boolean;
-  [key: string]: DocOpts | DocOptsIndex | string | string[] | boolean | undefined;
+  types?: DocOptsIndex;
 }
 
 // rel types

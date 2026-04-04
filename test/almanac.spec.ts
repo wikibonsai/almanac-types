@@ -24,7 +24,7 @@ import {
   fillPlaceholderData,
 } from '../src/index';
 
-import type { DocOpts, DocOptsIndex, DocTypeData, RelTypeData, RelTypeEntry } from '../src/index';
+import type { DocOptsIndex, DocTypeData, RelTypeData, RelTypeEntry } from '../src/index';
 
 
 describe('almanac', () => {
@@ -42,17 +42,18 @@ describe('almanac', () => {
       // type_tree
       assert.ok(DEFAULT_DOCTYPES.type_tree);
       assert.ok(typeof DEFAULT_DOCTYPES.type_tree === 'string');
-      // flat sections
-      const dflt = DEFAULT_DOCTYPES.default as DocOpts;
+      // nested types
+      assert.ok(DEFAULT_DOCTYPES.types);
+      const dflt = DEFAULT_DOCTYPES.types!.default;
       assert.ok(dflt);
       assert.strictEqual(dflt.path, '/');
       assert.strictEqual(dflt.color, '#31AF31');
       assert.deepStrictEqual(dflt.attrs, ['id', 'ctime', 'mtime', 'vtime']);
-      const book = DEFAULT_DOCTYPES.book as DocOpts;
+      const book = DEFAULT_DOCTYPES.types!.book;
       assert.ok(book);
       assert.strictEqual(book.prefix, 'bk.');
       assert.ok(book.attrs!.includes('author'));
-      const person = DEFAULT_DOCTYPES.person as DocOpts;
+      const person = DEFAULT_DOCTYPES.types!.person;
       assert.ok(person);
       assert.strictEqual(person.prefix, 'p.');
       assert.strictEqual(DEFAULT_DOCTYPES.resAttr, false);
@@ -118,10 +119,11 @@ describe('almanac', () => {
                       + 'prefix = ":date."\n'
                       + 'path = "/journal"\n';
         const data: DocTypeData = loadDocTypesFromString(content, '.toml');
-        assert.strictEqual((data.entry as DocOpts)?.prefix, 'e.');
-        assert.strictEqual((data.entry as DocOpts)?.color, '#FF0000');
-        assert.strictEqual((data.journal as DocOpts)?.prefix, ':date.');
-        assert.strictEqual((data.journal as DocOpts)?.path, '/journal');
+        assert.ok(data.types);
+        assert.strictEqual(data.types!.entry?.prefix, 'e.');
+        assert.strictEqual(data.types!.entry?.color, '#FF0000');
+        assert.strictEqual(data.types!.journal?.prefix, ':date.');
+        assert.strictEqual(data.types!.journal?.path, '/journal');
         assert.strictEqual(data.resAttr, false);
       });
 
@@ -157,8 +159,9 @@ describe('almanac', () => {
                       + '  prefix: ":date."\n'
                       + '  path: "/journal"\n';
         const data: DocTypeData = loadDocTypesFromString(content, '.yaml');
-        assert.strictEqual((data.entry as DocOpts)?.prefix, 'e.');
-        assert.strictEqual((data.journal as DocOpts)?.path, '/journal');
+        assert.ok(data.types);
+        assert.strictEqual(data.types!.entry?.prefix, 'e.');
+        assert.strictEqual(data.types!.journal?.path, '/journal');
       });
 
     });
@@ -183,7 +186,7 @@ describe('almanac', () => {
                     + 'prefix = "e."\n';
       fs.writeFileSync(filePath, content);
       const data: DocTypeData = loadDocTypes(filePath);
-      assert.strictEqual((data.entry as DocOpts)?.prefix, 'e.');
+      assert.strictEqual(data.types!.entry?.prefix, 'e.');
     });
 
     it('returns finalized empty manifest for nonexistent file', () => {

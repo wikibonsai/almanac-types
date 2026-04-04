@@ -107,9 +107,11 @@ describe('almanac validate', () => {
     it('matching tree and sections', () => {
       const docData: DocTypeData = {
         type_tree: 'entry\n  book\n  person',
-        entry: { path: '/' },
-        book: { path: '/book/' },
-        person: { path: '/person/' },
+        types: {
+          entry: { path: '/' },
+          book: { path: '/book/' },
+          person: { path: '/person/' },
+        },
       };
       const result: CheckResult = validateTypeTree(docData);
       assert.strictEqual(result.warnings.length, 0);
@@ -118,8 +120,10 @@ describe('almanac validate', () => {
     it('orphan section not in tree', () => {
       const docData: DocTypeData = {
         type_tree: 'entry',
-        entry: { path: '/' },
-        orphan_section: { path: '/orphan/' },
+        types: {
+          entry: { path: '/' },
+          orphan_section: { path: '/orphan/' },
+        },
       };
       const result: CheckResult = validateTypeTree(docData);
       assert.strictEqual(result.warnings.length, 1);
@@ -130,7 +134,9 @@ describe('almanac validate', () => {
     it('tree ref without section', () => {
       const docData: DocTypeData = {
         type_tree: 'entry\n  book',
-        entry: { path: '/' },
+        types: {
+          entry: { path: '/' },
+        },
       };
       const result: CheckResult = validateTypeTree(docData);
       assert.strictEqual(result.warnings.length, 1);
@@ -141,7 +147,9 @@ describe('almanac validate', () => {
     it('skips HTML comment nodes', () => {
       const docData: DocTypeData = {
         type_tree: '<!-- tree -->\nentry',
-        entry: { path: '/' },
+        types: {
+          entry: { path: '/' },
+        },
       };
       const result: CheckResult = validateTypeTree(docData);
       assert.strictEqual(result.warnings.length, 0);
@@ -149,7 +157,9 @@ describe('almanac validate', () => {
 
     it('no type_tree — no warnings', () => {
       const docData: DocTypeData = {
-        entry: { path: '/' },
+        types: {
+          entry: { path: '/' },
+        },
       };
       const result: CheckResult = validateTypeTree(docData);
       assert.strictEqual(result.warnings.length, 0);
@@ -160,7 +170,9 @@ describe('almanac validate', () => {
 
     it('attr exists in relData', () => {
       const docData: DocTypeData = {
-        book: { attrs: ['author', 'title'] },
+        types: {
+          book: { attrs: ['author', 'title'] },
+        },
       };
       const relData: RelTypeData = {
         types: [
@@ -174,7 +186,9 @@ describe('almanac validate', () => {
 
     it('unknown attr warned', () => {
       const docData: DocTypeData = {
-        book: { attrs: ['author', 'genre'] },
+        types: {
+          book: { attrs: ['author', 'genre'] },
+        },
       };
       const relData: RelTypeData = {
         types: [
@@ -187,23 +201,24 @@ describe('almanac validate', () => {
       assert.ok(result.warnings[0].message.includes('genre'));
     });
 
-    it('skips reserved keys', () => {
+    it('only inspects nested types', () => {
       const docData: DocTypeData = {
         type_tree: 'book',
-        kind: { default: {} },
-        status: { orphan: {} },
-        book: { attrs: ['bogus'] },
+        types: {
+          book: { attrs: ['bogus'] },
+        },
       };
       const relData: RelTypeData = { types: [] };
       const result: CheckResult = validateDoctypeAttrs(docData, relData);
-      // only warns about book.attrs, not about type_tree/kind/status
       assert.strictEqual(result.warnings.length, 1);
       assert.ok(result.warnings[0].message.includes('bogus'));
     });
 
     it('string attrs (template ref) are skipped', () => {
       const docData: DocTypeData = {
-        book: { attrs: 't.book' },
+        types: {
+          book: { attrs: 't.book' },
+        },
       };
       const relData: RelTypeData = { types: [] };
       const result: CheckResult = validateDoctypeAttrs(docData, relData);
@@ -222,8 +237,10 @@ describe('almanac validate', () => {
       };
       const docData: DocTypeData = {
         type_tree: 'entry',
-        entry: { path: '/' },
-        orphan_section: { path: '/orphan/' },
+        types: {
+          entry: { path: '/' },
+          orphan_section: { path: '/orphan/' },
+        },
       };
       const result: CheckResult = check(docData, relData);
       assert.ok(result.errors.length > 0);   // sync-pair-missing

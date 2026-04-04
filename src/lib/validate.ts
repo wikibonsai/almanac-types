@@ -94,13 +94,10 @@ export function validateTypeTree(docData: DocTypeData): CheckResult {
     treeNames.add(trimmed);
   }
 
-  // Flat sections: keys other than type_tree, kind, status
-  const reserved: Set<string> = new Set(['type_tree', 'kind', 'status']);
-  const sectionNames: Set<string> = new Set<string>();
-  for (const key of Object.keys(docData)) {
-    if (reserved.has(key)) continue;
-    sectionNames.add(key);
-  }
+  // Type sections from the nested types object
+  const sectionNames: Set<string> = new Set<string>(
+    docData.types ? Object.keys(docData.types) : []
+  );
 
   // Tree refs without flat sections
   for (const name of treeNames) {
@@ -131,13 +128,10 @@ export function validateTypeTree(docData: DocTypeData): CheckResult {
 export function validateDoctypeAttrs(docData: DocTypeData, relData: RelTypeData): CheckResult {
   const result: CheckResult = empty();
   const relTypeNames: Set<string> = new Set((relData.types ?? []).map((t) => t.name));
-  const reserved: Set<string> = new Set(['type_tree', 'kind', 'status']);
 
-  for (const key of Object.keys(docData)) {
-    if (reserved.has(key)) continue;
-    const section = docData[key];
-    if (!section || typeof section !== 'object' || Array.isArray(section)) continue;
-    const opts = section as Record<string, unknown>;
+  if (!docData.types) return result;
+
+  for (const [key, opts] of Object.entries(docData.types)) {
     const attrs: unknown = opts.attrs;
     if (!attrs || !Array.isArray(attrs)) continue;
     for (const attr of attrs) {

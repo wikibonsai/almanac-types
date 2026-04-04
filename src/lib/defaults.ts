@@ -24,7 +24,7 @@ function findDefaultFile(filename: string): string {
 const docTomlPath: string = findDefaultFile('t.doc.toml');
 export const DEFAULT_DOCTYPES: DocTypeData = docTomlPath
   ? loadDocTypesFromString(fs.readFileSync(docTomlPath, 'utf8'), '.toml')
-  : { resAttr: false } as DocTypeData;
+  : { resAttr: false };
 
 const relTomlPath: string = findDefaultFile('t.rel.toml');
 export const DEFAULT_RELTYPES: RelTypeData = relTomlPath
