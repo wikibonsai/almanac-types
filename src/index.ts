@@ -9,6 +9,11 @@ export {
 export {
   DEFAULT_DOCTYPE_PATH,
   DEFAULT_RELTYPE_PATH,
+  DEFAULT_ID_ALPHABET,
+  DEFAULT_ID_SIZE,
+} from './lib/const';
+
+export {
   DEFAULT_DOCTYPES,
   DEFAULT_RELTYPES,
 } from './lib/defaults';

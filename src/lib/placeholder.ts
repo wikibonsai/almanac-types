@@ -1,9 +1,7 @@
 import type { PlaceholderData } from './types';
+import { DEFAULT_ID_ALPHABET, DEFAULT_ID_SIZE } from './const';
 
 
-// default ID format
-const DEFAULT_ID_ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';
-const DEFAULT_ID_SIZE = 6;
 
 /**
  * Pad a number with a leading zero if < 10.

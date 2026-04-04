@@ -4,14 +4,9 @@ import path from 'path';
 import toml from '@iarna/toml';
 import * as yaml from 'js-yaml';
 
-import type { DocTypeData, RelTypeData } from './types';
+import type { DocOpts, DocOptsIndex, DocTypeData, RelTypeData } from './types';
+import { DEFAULT_DOCTYPE_PATH, DEFAULT_RELTYPE_PATH, TOP_RESERVED } from './const';
 
-const DEFAULT_DOCTYPE_PATH: string = './t.doc.toml';
-const DEFAULT_RELTYPE_PATH: string = './t.rel.toml';
-
-
-/** Top-level manifest keys that are not doctype option trees. */
-const TOP_RESERVED: Set<string> = new Set(['type_tree']);
 
 function subtreeHasTruthyAttr(node: unknown): boolean {
   if (node === null || typeof node !== 'object' || Array.isArray(node)) {
@@ -29,19 +24,33 @@ function subtreeHasTruthyAttr(node: unknown): boolean {
   return false;
 }
 
-function setUsesAttrResolution(data: DocTypeData): DocTypeData {
-  let uses: boolean = false;
-  for (const [key, val] of Object.entries(data as Record<string, unknown>)) {
-    if (TOP_RESERVED.has(key)) {
+function finalizeDocTypeData(raw: Record<string, unknown>): DocTypeData {
+  const result: DocTypeData = {};
+  const types: DocOptsIndex = {};
+  for (const [key, val] of Object.entries(raw)) {
+    if (key === 'type_tree' && typeof val === 'string') {
+      result.type_tree = val;
+    } else if (TOP_RESERVED.has(key)) {
       continue;
-    }
-    if (subtreeHasTruthyAttr(val)) {
-      uses = true;
-      break;
+    } else if (val && typeof val === 'object' && !Array.isArray(val)) {
+      types[key] = val as DocOpts;
     }
   }
-  data.resAttr = uses;
-  return data;
+  if (Object.keys(types).length > 0) {
+    result.types = types;
+  }
+  // set resAttr
+  let uses: boolean = false;
+  if (result.types) {
+    for (const val of Object.values(result.types)) {
+      if (subtreeHasTruthyAttr(val)) {
+        uses = true;
+        break;
+      }
+    }
+  }
+  result.resAttr = uses;
+  return result;
 }
 
 // doc types
@@ -55,7 +64,7 @@ export function loadDocTypes(uri?: string): DocTypeData {
   try {
     content = fs.readFileSync(useUri, 'utf8');
   } catch (e: any) {
-    return setUsesAttrResolution({} as DocTypeData);
+    return finalizeDocTypeData({});
   }
   return parseDocTypeString(content, path.extname(useUri));
 }
@@ -71,16 +80,16 @@ function parseDocTypeString(content: string, ext: string): DocTypeData {
   if (ext === '.toml') {
     const data: any = toml.parse(content);
     if (data !== undefined && data !== null) {
-      return setUsesAttrResolution(data as DocTypeData);
+      return finalizeDocTypeData(data as Record<string, unknown>);
     }
   }
   if (ext === '.yaml' || ext === '.yml') {
     const data: any = yaml.load(content);
     if (data !== undefined && data !== null) {
-      return setUsesAttrResolution(data as DocTypeData);
+      return finalizeDocTypeData(data as Record<string, unknown>);
     }
   }
-  return setUsesAttrResolution({} as DocTypeData);
+  return finalizeDocTypeData({});
 }
 
 // rel types

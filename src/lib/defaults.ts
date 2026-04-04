@@ -5,8 +5,6 @@ import toml from '@iarna/toml';
 import type { DocTypeData, RelTypeData } from './types';
 import { loadDocTypesFromString } from './load';
 
-export const DEFAULT_DOCTYPE_PATH: string = './t.doc.toml';
-export const DEFAULT_RELTYPE_PATH: string = './t.rel.toml';
 
 // Doc kind/status defaults (default/template/media/zombie, orphan/isolate)
 // live in trug's [doc] config section, not here. almanac owns the doctype
