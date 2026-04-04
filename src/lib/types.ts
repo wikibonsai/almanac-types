@@ -1,3 +1,5 @@
+// doctypes
+
 // precedence: prefix > attr > path
 export interface DocOpts {
   path?: string;
@@ -21,7 +23,7 @@ export interface DocTypeData {
   types?: DocOptsIndex;
 }
 
-// rel types
+// reltypes
 
 export interface RelTypeEntry {
   name: string;
