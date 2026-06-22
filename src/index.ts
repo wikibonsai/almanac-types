@@ -14,6 +14,8 @@ export {
 } from './lib/const';
 
 export {
+  DEFAULT_DOC_TOML,
+  DEFAULT_REL_TOML,
   DEFAULT_DOCTYPES,
   DEFAULT_RELTYPES,
 } from './lib/defaults';

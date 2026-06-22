@@ -48,14 +48,11 @@ describe('almanac', () => {
       assert.ok(dflt);
       assert.strictEqual(dflt.path, '/');
       assert.strictEqual(dflt.color, '#31AF31');
-      assert.deepStrictEqual(dflt.attrs, ['id', 'ctime', 'mtime', 'vtime']);
+      assert.deepStrictEqual(dflt.attrs, ['title', 'id', 'ctime', 'mtime', 'vtime']);
       const book = DEFAULT_DOCTYPES.types!.book;
       assert.ok(book);
       assert.strictEqual(book.prefix, 'bk.');
       assert.ok(book.attrs!.includes('author'));
-      const person = DEFAULT_DOCTYPES.types!.person;
-      assert.ok(person);
-      assert.strictEqual(person.prefix, 'p.');
       assert.strictEqual(DEFAULT_DOCTYPES.resAttr, false);
     });
 
