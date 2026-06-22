@@ -1,6 +1,6 @@
 {
   "name": "@wikibonsai/almanac",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "A type system (doctypes + reltypes) for markdown-based PKM systems.",
   "license": "GPL-3.0",
   "author": {
