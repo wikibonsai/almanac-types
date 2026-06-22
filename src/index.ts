@@ -1,7 +1,5 @@
 export {
-  loadDocTypes,
   loadDocTypesFromString,
-  loadRelTypes,
   loadRelTypesFromString,
 } from './lib/load';
 

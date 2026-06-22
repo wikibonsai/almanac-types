@@ -1,11 +1,8 @@
-import fs from 'fs';
-import path from 'path';
-
 import toml from '@iarna/toml';
 import * as yaml from 'js-yaml';
 
 import type { DocOpts, DocOptsIndex, DocTypeData, RelTypeData } from './types';
-import { DEFAULT_DOCTYPE_PATH, DEFAULT_RELTYPE_PATH, TOP_RESERVED } from './const';
+import { TOP_RESERVED } from './const';
 
 
 function subtreeHasTruthyAttr(node: unknown): boolean {
@@ -39,7 +36,6 @@ function finalizeDocTypeData(raw: Record<string, unknown>): DocTypeData {
   if (Object.keys(types).length > 0) {
     result.types = types;
   }
-  // set resAttr
   let uses: boolean = false;
   if (result.types) {
     for (const val of Object.values(result.types)) {
@@ -56,21 +52,8 @@ function finalizeDocTypeData(raw: Record<string, unknown>): DocTypeData {
 // doc types
 
 /**
- * Load doctypes from a file path (TOML or YAML).
- */
-export function loadDocTypes(uri?: string): DocTypeData {
-  const useUri: string = uri || DEFAULT_DOCTYPE_PATH;
-  let content: string;
-  try {
-    content = fs.readFileSync(useUri, 'utf8');
-  } catch (e: any) {
-    return finalizeDocTypeData({});
-  }
-  return parseDocTypeString(content, path.extname(useUri));
-}
-
-/**
  * Parse a doctype string directly.
+ * No filesystem dependency — safe for browser/bundled environments.
  */
 export function loadDocTypesFromString(content: string, ext: string): DocTypeData {
   return parseDocTypeString(content, ext);
@@ -95,21 +78,8 @@ function parseDocTypeString(content: string, ext: string): DocTypeData {
 // rel types
 
 /**
- * Load reltypes from a file path (TOML or YAML).
- */
-export function loadRelTypes(uri?: string): RelTypeData {
-  const useUri: string = uri || DEFAULT_RELTYPE_PATH;
-  let content: string;
-  try {
-    content = fs.readFileSync(useUri, 'utf8');
-  } catch (e: any) {
-    return {};
-  }
-  return parseRelTypeString(content, path.extname(useUri));
-}
-
-/**
  * Parse a reltype string directly.
+ * No filesystem dependency — safe for browser/bundled environments.
  */
 export function loadRelTypesFromString(content: string, ext: string): RelTypeData {
   return parseRelTypeString(content, ext);

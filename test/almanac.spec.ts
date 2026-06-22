@@ -4,9 +4,7 @@ import path from 'path';
 import os from 'os';
 
 import {
-  loadDocTypes,
   loadDocTypesFromString,
-  loadRelTypes,
   loadRelTypesFromString,
   DEFAULT_DOCTYPE_PATH,
   DEFAULT_RELTYPE_PATH,
@@ -23,6 +21,8 @@ import {
   convertPlaceholderToRegex,
   fillPlaceholderData,
 } from '../src/index';
+
+import { loadDocTypes, loadRelTypes } from '../src/node';
 
 import type { DocOptsIndex, DocTypeData, RelTypeData, RelTypeEntry } from '../src/index';
 
