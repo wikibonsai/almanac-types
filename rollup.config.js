@@ -78,7 +78,7 @@ const browser = {
     ts({transpiler: 'babel'}),
     commonjs(),
     babelPlugin,
-    esmDirnamePlugin()
+    // no esmDirnamePlugin — browser entry has no __dirname usage
   ]
 };
 
