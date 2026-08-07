@@ -23,6 +23,14 @@ export {
 } from './lib/resolve';
 
 export {
+  scaffold,
+} from './lib/scaffold';
+
+export type {
+  ScaffoldResult,
+} from './lib/scaffold';
+
+export {
   prefixes,
   suffixes,
   hasAffix,
