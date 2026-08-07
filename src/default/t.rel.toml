@@ -11,7 +11,7 @@ types = [
   { name = "mtime"     , kind = "attr", computed = true                    },
   { name = "open"      , kind = "attr", computed = true                    },
   { name = "pdate"     , kind = "attr"                                     },
-  { name = "ptime"     , kind = "attr", computed = true                    },
+  { name = "pdate"     , kind = "attr"                                     },
   { name = "subtitle"  , kind = "attr"                                     },
   { name = "synonym"   , kind = "attr",                  sync = "synonym"  },
   { name = "title"     , kind = "attr"                                     },
