@@ -41,7 +41,7 @@ export function formatTitle(filename: string, c: Case): string {
 // The VALUE function for the computed time attrs (ctime / mtime / vtime). Pure: the
 // caller supplies the Date (create time, fs mtime, or visit time) — almanac never reads
 // the clock (keeps it deterministic + workflow-safe). LOCAL time. The format is a token
-// string — declared per-attr in t.rel.toml (soon attr.toml), like `case` for title.
+// string — declared per-attr in t.attr.toml (soon attr.toml), like `case` for title.
 
 /**
  * Format a Date per a token string — emits a date, a timestamp, or both, granularity

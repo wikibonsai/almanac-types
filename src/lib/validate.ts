@@ -1,4 +1,4 @@
-import type { DocTypeData, RelTypeData, RelTypeEntry } from './types';
+import type { DocTypeData, AttrTypeData, AttrTypeEntry } from './types';
 
 export interface CheckMessage {
   rule: string;
@@ -29,16 +29,16 @@ function merge(...results: CheckResult[]): CheckResult {
  * For each type with `sync`, check the sync partner exists and syncs back.
  * Self-sync (synonym→synonym) is valid.
  */
-export function validateSyncPairs(relData: RelTypeData): CheckResult {
+export function validateSyncPairs(relData: AttrTypeData): CheckResult {
   const result: CheckResult = empty();
-  const types: RelTypeEntry[] = relData.types ?? [];
-  const byName: Map<string, RelTypeEntry> = new Map<string, RelTypeEntry>();
+  const types: AttrTypeEntry[] = relData.types ?? [];
+  const byName: Map<string, AttrTypeEntry> = new Map<string, AttrTypeEntry>();
   for (const t of types) {
     byName.set(t.name, t);
   }
   for (const t of types) {
     if (!t.sync) continue;
-    const target: RelTypeEntry | undefined = byName.get(t.sync);
+    const target: AttrTypeEntry | undefined = byName.get(t.sync);
     if (!target) {
       result.errors.push({
         rule: 'sync-pair-missing',
@@ -59,7 +59,7 @@ export function validateSyncPairs(relData: RelTypeData): CheckResult {
 /**
  * Named sections (keys other than `types`) should reference a name in the `types` array.
  */
-export function validateTypeOverrides(relData: RelTypeData): CheckResult {
+export function validateTypeOverrides(relData: AttrTypeData): CheckResult {
   const result: CheckResult = empty();
   const typeNames: Set<string> = new Set((relData.types ?? []).map((t) => t.name));
   for (const key of Object.keys(relData)) {
@@ -125,7 +125,7 @@ export function validateTypeTree(docData: DocTypeData): CheckResult {
 /**
  * Attrs listed in doctype definitions should exist as types in relData.
  */
-export function validateDoctypeAttrs(docData: DocTypeData, relData: RelTypeData): CheckResult {
+export function validateDoctypeAttrs(docData: DocTypeData, relData: AttrTypeData): CheckResult {
   const result: CheckResult = empty();
   const relTypeNames: Set<string> = new Set((relData.types ?? []).map((t) => t.name));
 
@@ -138,7 +138,7 @@ export function validateDoctypeAttrs(docData: DocTypeData, relData: RelTypeData)
       if (typeof attr === 'string' && !relTypeNames.has(attr)) {
         result.warnings.push({
           rule: 'attr-unknown',
-          message: `Doctype "${key}" references attr "${attr}" which is not in reltype types`,
+          message: `Doctype "${key}" references attr "${attr}" which is not in attrtype types`,
         });
       }
     }
@@ -152,7 +152,7 @@ export function validateDoctypeAttrs(docData: DocTypeData, relData: RelTypeData)
  */
 export function check(
   docData?: DocTypeData,
-  relData?: RelTypeData,
+  relData?: AttrTypeData,
   opts?: CheckOpts,
 ): CheckResult {
   const skip: Set<string> = new Set(opts?.skip ?? []);

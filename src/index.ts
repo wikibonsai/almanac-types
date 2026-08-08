@@ -1,12 +1,12 @@
 export {
   loadDocTypesFromString,
-  loadRelTypesFromString,
+  loadAttrTypesFromString,
 } from './lib/load';
 
 
 export {
   DEFAULT_DOCTYPE_PATH,
-  DEFAULT_RELTYPE_PATH,
+  DEFAULT_ATTRTYPE_PATH,
   DEFAULT_ID_ALPHABET,
   DEFAULT_ID_SIZE,
 } from './lib/const';
@@ -47,9 +47,9 @@ export type {
   DocOpts,
   DocOptsIndex,
   DocTypeData,
-  RelTypeEntry,
-  RelTypeOpts,
-  RelTypeData,
+  AttrTypeEntry,
+  AttrTypeOpts,
+  AttrTypeData,
   PlaceholderData,
   Case,
 } from './lib/types';

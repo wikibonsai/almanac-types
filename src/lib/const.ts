@@ -1,5 +1,5 @@
 export const DEFAULT_DOCTYPE_PATH : string = './t.doc.toml';
-export const DEFAULT_RELTYPE_PATH : string = './t.rel.toml';
+export const DEFAULT_ATTRTYPE_PATH : string = './t.attr.toml';
 // top-level manifest keys that are not doctype option trees.
 export const TOP_RESERVED         : Set<string> = new Set(['type_tree']);
 // default ID format

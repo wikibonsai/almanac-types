@@ -8,7 +8,7 @@ import {
   validateDoctypeAttrs,
 } from '../src/index';
 
-import type { CheckResult, DocTypeData, RelTypeData } from '../src/index';
+import type { CheckResult, DocTypeData, AttrTypeData } from '../src/index';
 
 
 describe('almanac validate', () => {
@@ -16,7 +16,7 @@ describe('almanac validate', () => {
   describe('validateSyncPairs', () => {
 
     it('valid reciprocal pair', () => {
-      const relData: RelTypeData = {
+      const relData: AttrTypeData = {
         types: [
           { name: 'hypernym', sync: 'hyponym' },
           { name: 'hyponym', sync: 'hypernym' },
@@ -27,7 +27,7 @@ describe('almanac validate', () => {
     });
 
     it('self-sync is valid', () => {
-      const relData: RelTypeData = {
+      const relData: AttrTypeData = {
         types: [
           { name: 'synonym', sync: 'synonym' },
         ],
@@ -37,7 +37,7 @@ describe('almanac validate', () => {
     });
 
     it('missing target', () => {
-      const relData: RelTypeData = {
+      const relData: AttrTypeData = {
         types: [
           { name: 'hypernym', sync: 'hyponym' },
         ],
@@ -49,7 +49,7 @@ describe('almanac validate', () => {
     });
 
     it('broken reciprocal', () => {
-      const relData: RelTypeData = {
+      const relData: AttrTypeData = {
         types: [
           { name: 'hypernym', sync: 'hyponym' },
           { name: 'hyponym', sync: 'antonym' },
@@ -65,7 +65,7 @@ describe('almanac validate', () => {
     });
 
     it('no sync fields — no errors', () => {
-      const relData: RelTypeData = {
+      const relData: AttrTypeData = {
         types: [
           { name: 'author' },
         ],
@@ -78,7 +78,7 @@ describe('almanac validate', () => {
   describe('validateTypeOverrides', () => {
 
     it('matching override', () => {
-      const relData: RelTypeData = {
+      const relData: AttrTypeData = {
         types: [
           { name: 'hypernym' },
         ],
@@ -89,7 +89,7 @@ describe('almanac validate', () => {
     });
 
     it('orphan override', () => {
-      const relData: RelTypeData = {
+      const relData: AttrTypeData = {
         types: [
           { name: 'hypernym' },
         ],
@@ -174,7 +174,7 @@ describe('almanac validate', () => {
           book: { attrs: ['author', 'title'] },
         },
       };
-      const relData: RelTypeData = {
+      const relData: AttrTypeData = {
         types: [
           { name: 'author' },
           { name: 'title' },
@@ -190,7 +190,7 @@ describe('almanac validate', () => {
           book: { attrs: ['author', 'genre'] },
         },
       };
-      const relData: RelTypeData = {
+      const relData: AttrTypeData = {
         types: [
           { name: 'author' },
         ],
@@ -208,7 +208,7 @@ describe('almanac validate', () => {
           book: { attrs: ['bogus'] },
         },
       };
-      const relData: RelTypeData = { types: [] };
+      const relData: AttrTypeData = { types: [] };
       const result: CheckResult = validateDoctypeAttrs(docData, relData);
       assert.strictEqual(result.warnings.length, 1);
       assert.ok(result.warnings[0].message.includes('bogus'));
@@ -220,7 +220,7 @@ describe('almanac validate', () => {
           book: { attrs: 't.book' },
         },
       };
-      const relData: RelTypeData = { types: [] };
+      const relData: AttrTypeData = { types: [] };
       const result: CheckResult = validateDoctypeAttrs(docData, relData);
       assert.strictEqual(result.warnings.length, 0);
     });
@@ -229,7 +229,7 @@ describe('almanac validate', () => {
   describe('check (combined)', () => {
 
     it('merges results from multiple validators', () => {
-      const relData: RelTypeData = {
+      const relData: AttrTypeData = {
         types: [
           { name: 'hypernym', sync: 'hyponym' },
         ],
@@ -248,7 +248,7 @@ describe('almanac validate', () => {
     });
 
     it('skip option works', () => {
-      const relData: RelTypeData = {
+      const relData: AttrTypeData = {
         types: [
           { name: 'hypernym', sync: 'hyponym' },
         ],

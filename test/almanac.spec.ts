@@ -5,9 +5,9 @@ import os from 'os';
 
 import {
   loadDocTypesFromString,
-  loadRelTypesFromString,
+  loadAttrTypesFromString,
   DEFAULT_DOCTYPE_PATH,
-  DEFAULT_RELTYPE_PATH,
+  DEFAULT_ATTRTYPE_PATH,
   NODE_TYPE_DEFAULT,
   resolve,
   prefixes,
@@ -20,9 +20,9 @@ import {
   fillPlaceholderData,
 } from '../src/index';
 
-import { loadDocTypes, loadRelTypes, DEFAULT_DOCTYPES, DEFAULT_RELTYPES } from '../src/node';
+import { loadDocTypes, loadAttrTypes, DEFAULT_DOCTYPES, DEFAULT_ATTRTYPES } from '../src/node';
 
-import type { DocOptsIndex, DocTypeData, RelTypeData, RelTypeEntry } from '../src/index';
+import type { DocOptsIndex, DocTypeData, AttrTypeData, AttrTypeEntry } from '../src/index';
 
 
 describe('almanac', () => {
@@ -54,14 +54,14 @@ describe('almanac', () => {
       assert.strictEqual(DEFAULT_DOCTYPES.resAttr, false);
     });
 
-    it('DEFAULT_RELTYPE_PATH', () => {
-      assert.strictEqual(DEFAULT_RELTYPE_PATH, './t.rel.toml');
+    it('DEFAULT_ATTRTYPE_PATH', () => {
+      assert.strictEqual(DEFAULT_ATTRTYPE_PATH, './t.attr.toml');
     });
 
-    it('DEFAULT_RELTYPES', () => {
-      assert.ok(Array.isArray(DEFAULT_RELTYPES.types));
-      const types = DEFAULT_RELTYPES.types!;
-      const names = types.map((t: RelTypeEntry) => t.name);
+    it('DEFAULT_ATTRTYPES', () => {
+      assert.ok(Array.isArray(DEFAULT_ATTRTYPES.types));
+      const types = DEFAULT_ATTRTYPES.types!;
+      const names = types.map((t: AttrTypeEntry) => t.name);
       // all types present
       assert.ok(names.includes('hypernym'));
       assert.ok(names.includes('hyponym'));
@@ -72,14 +72,14 @@ describe('almanac', () => {
       assert.ok(names.includes('title'));
       assert.ok(names.includes('author'));
       // sync pairs
-      const hypernym = types.find((t: RelTypeEntry) => t.name === 'hypernym')!;
+      const hypernym = types.find((t: AttrTypeEntry) => t.name === 'hypernym')!;
       assert.strictEqual(hypernym.sync, 'hyponym');
-      const synonym = types.find((t: RelTypeEntry) => t.name === 'synonym')!;
+      const synonym = types.find((t: AttrTypeEntry) => t.name === 'synonym')!;
       assert.strictEqual(synonym.sync, 'synonym');
       // computed flags
-      const ctime = types.find((t: RelTypeEntry) => t.name === 'ctime')!;
+      const ctime = types.find((t: AttrTypeEntry) => t.name === 'ctime')!;
       assert.strictEqual(ctime.computed, true);
-      const author = types.find((t: RelTypeEntry) => t.name === 'author')!;
+      const author = types.find((t: AttrTypeEntry) => t.name === 'author')!;
       assert.strictEqual(author.computed, undefined);
     });
 
@@ -189,7 +189,7 @@ describe('almanac', () => {
 
   });
 
-  describe('loadRelTypesFromString()', () => {
+  describe('loadAttrTypesFromString()', () => {
 
     describe('toml', () => {
 
@@ -199,7 +199,7 @@ describe('almanac', () => {
                       + '  { name = "author" },\n'
                       + '  { name = "id", computed = true },\n'
                       + ']\n';
-        const data: RelTypeData = loadRelTypesFromString(content, '.toml');
+        const data: AttrTypeData = loadAttrTypesFromString(content, '.toml');
         assert.ok(Array.isArray(data.types));
         assert.strictEqual(data.types!.length, 3);
         assert.strictEqual(data.types![0].name, 'hypernym');
@@ -212,7 +212,7 @@ describe('almanac', () => {
         const content = 'types = [\n'
                       + '  { name = "id", computed = true },\n'
                       + ']\n';
-        const data: RelTypeData = loadRelTypesFromString(content, '.toml');
+        const data: AttrTypeData = loadAttrTypesFromString(content, '.toml');
         assert.strictEqual(data.types![0].computed, true);
       });
 
@@ -224,7 +224,7 @@ describe('almanac', () => {
                       + '[hypernym]\n'
                       + 'color = "#FF0000"\n'
                       + 'directional = true\n';
-        const data: RelTypeData = loadRelTypesFromString(content, '.toml');
+        const data: AttrTypeData = loadAttrTypesFromString(content, '.toml');
         assert.strictEqual(data.types![0].name, 'hypernym');
         assert.strictEqual(data.types![0].target, 'entry');
         const opts = data.hypernym as any;
@@ -241,7 +241,7 @@ describe('almanac', () => {
                       + '  - name: hypernym\n'
                       + '    sync: hyponym\n'
                       + '  - name: see-also\n';
-        const data: RelTypeData = loadRelTypesFromString(content, '.yaml');
+        const data: AttrTypeData = loadAttrTypesFromString(content, '.yaml');
         assert.ok(Array.isArray(data.types));
         assert.strictEqual(data.types!.length, 2);
         assert.strictEqual(data.types![0].name, 'hypernym');
@@ -253,7 +253,7 @@ describe('almanac', () => {
 
   });
 
-  describe('loadRelTypes()', () => {
+  describe('loadAttrTypes()', () => {
 
     let tmpDir: string;
 
@@ -266,18 +266,18 @@ describe('almanac', () => {
     });
 
     it('loads toml file', () => {
-      const filePath = path.join(tmpDir, 't.rel.toml');
+      const filePath = path.join(tmpDir, 't.attr.toml');
       const content = 'types = [\n'
                     + '  { name = "hypernym", sync = "hyponym" },\n'
                     + ']\n';
       fs.writeFileSync(filePath, content);
-      const data: RelTypeData = loadRelTypes(filePath);
+      const data: AttrTypeData = loadAttrTypes(filePath);
       assert.strictEqual(data.types![0].name, 'hypernym');
       assert.strictEqual(data.types![0].sync, 'hyponym');
     });
 
     it('returns empty for nonexistent file', () => {
-      const data = loadRelTypes('/nonexistent/t.rel.toml');
+      const data = loadAttrTypes('/nonexistent/t.attr.toml');
       assert.deepStrictEqual(data, {});
     });
 

@@ -3,7 +3,7 @@
 [![A WikiBonsai Project](https://img.shields.io/badge/%F0%9F%8E%8B-A%20WikiBonsai%20Project-brightgreen)](https://github.com/wikibonsai/wikibonsai)
 [![NPM package](https://img.shields.io/npm/v/@wikibonsai/almanac)](https://npmjs.org/package/@wikibonsai/almanac)
 
-Type system (doctypes + reltypes) that reads doctypes (`t.doc.toml`) and reltypes (`t.rel.toml`) and defines the type system. Supports type resolution, affixes, placeholders, and validation.
+Type system (doctypes + attrtypes) that reads doctypes (`t.doc.toml`) and attrtypes (`t.attr.toml`) and defines the type system. Supports type resolution, affixes, placeholders, and validation.
 
 Supports both TOML and YAML formats.
 
@@ -19,7 +19,7 @@ npm install @wikibonsai/almanac
 
 ### Load
 
-Load doctype and reltype definitions from TOML or YAML manifest files. If the doctype file doesn't exist, `loadDocTypes` returns a finalized empty manifest (`{ usesAttrResolution: false }`) so you can fall back to built-in defaults.
+Load doctype and attrtype definitions from TOML or YAML manifest files. If the doctype file doesn't exist, `loadDocTypes` returns a finalized empty manifest (`{ usesAttrResolution: false }`) so you can fall back to built-in defaults.
 
 #### `loadDocTypes()`
 
@@ -49,15 +49,15 @@ const docData: DocTypeData = loadDocTypes('./t.doc.toml');
 - **`type_tree`**: a hierarchical organization of doctypes.
 - **`types`**: a `DocOptsIndex` containing doctypes and their [properties](#doctype-properties).
 
-#### `loadRelTypes()`
+#### `loadAttrTypes()`
 
-Returns an array of reltypes.
+Returns an array of attrtypes.
 
 ```typescript
-import type { RelTypeData } from 'almanac';
-import { loadRelTypes } from 'almanac';
+import type { AttrTypeData } from 'almanac';
+import { loadAttrTypes } from 'almanac';
 
-const relData: RelTypeData = loadRelTypes('./t.rel.toml');
+const relData: AttrTypeData = loadAttrTypes('./t.attr.toml');
 // relData = {
 //   types: [
 //     { name: 'antonym',  sync: 'antonym'  },
@@ -69,7 +69,7 @@ const relData: RelTypeData = loadRelTypes('./t.rel.toml');
 // }
 ```
 
-See [reltype properties](#reltype-properties).
+See [attrtype properties](#attrtype-properties).
 
 ### Resolve
 
@@ -157,14 +157,14 @@ const regex: RegExp = convertPlaceholderToRegex(':date.', 'prefix');
 
 ### Checks
 
-Validates doctype and reltype data for internal consistency. Returns a `CheckResult` with `errors` (broken invariants) and `warnings` (suspicious but not broken).
+Validates doctype and attrtype data for internal consistency. Returns a `CheckResult` with `errors` (broken invariants) and `warnings` (suspicious but not broken).
 
 | Skip name | Level | Description |
 |-----------|-------|-------------|
 | `sync-pairs` | error | Sync targets must exist and sync back reciprocally |
 | `type-overrides` | warning | Named sections should match a type in the `types` array |
 | `type-tree` | warning | Tree nodes and flat sections should match; skips HTML comments |
-| `doctype-attrs` | warning | Attrs in doctype definitions should exist in reltype types |
+| `doctype-attrs` | warning | Attrs in doctype definitions should exist in attrtype types |
 
 #### `check()`
 
@@ -248,10 +248,10 @@ Type hierarchy is defined as a semtree string rather than TOML or YAML nesting t
 
 Doc kind categories (default, template, media, zombie) and status categories (orphan, isolate) are config-level concerns —- see [trug](https://github.com/wikibonsai/trug)'s `[doc]` section.
 
-## RelType File Structure
+## AttrType File Structure
 
 ```toml
-# t.rel.toml
+# t.attr.toml
 
 types = [
   # name              computed        sync
@@ -274,9 +274,9 @@ types = [
 # color  = "#FF0000"
 ```
 
-### RelType Properties
+### AttrType Properties
 
 - **`computed`** — (optional) system-managed attribute. Boolean. See `[attr]` in [trug](https://github.com/wikibonsai/trug)'s config for details.
 - **`name`** — the type identifier. String.
 - **`sync`** — (optional) bidirectional sync partner. String. Symmetric when self-referencing (e.g. `synonym` syncs with `synonym`). Asymmetric when cross-referencing (e.g. `hypernym` syncs with `hyponym` and vice versa) — editing one side auto-updates the other.
-- **`target`** — (optional) constrains which doctype this reltype can point to. String, e.g. `author` targets `person`.
+- **`target`** — (optional) constrains which doctype this attrtype can point to. String, e.g. `author` targets `person`.

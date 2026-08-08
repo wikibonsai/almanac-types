@@ -1,9 +1,9 @@
 import fs from 'fs';
 import path from 'path';
 
-import type { DocTypeData, RelTypeData } from './types';
-import { DEFAULT_DOCTYPE_PATH, DEFAULT_RELTYPE_PATH } from './const';
-import { loadDocTypesFromString, loadRelTypesFromString } from './load';
+import type { DocTypeData, AttrTypeData } from './types';
+import { DEFAULT_DOCTYPE_PATH, DEFAULT_ATTRTYPE_PATH } from './const';
+import { loadDocTypesFromString, loadAttrTypesFromString } from './load';
 
 
 /**
@@ -22,16 +22,16 @@ export function loadDocTypes(uri?: string): DocTypeData {
 }
 
 /**
- * Load reltypes from a file path (TOML or YAML).
- * Requires Node.js fs — use loadRelTypesFromString() in browser contexts.
+ * Load attrtypes from a file path (TOML or YAML).
+ * Requires Node.js fs — use loadAttrTypesFromString() in browser contexts.
  */
-export function loadRelTypes(uri?: string): RelTypeData {
-  const useUri: string = uri || DEFAULT_RELTYPE_PATH;
+export function loadAttrTypes(uri?: string): AttrTypeData {
+  const useUri: string = uri || DEFAULT_ATTRTYPE_PATH;
   let content: string;
   try {
     content = fs.readFileSync(useUri, 'utf8');
   } catch (e: any) {
     return {};
   }
-  return loadRelTypesFromString(content, path.extname(useUri));
+  return loadAttrTypesFromString(content, path.extname(useUri));
 }

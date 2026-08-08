@@ -1,4 +1,4 @@
-# attribute types
+# attrtypes
 
 types = [
   # name              computed          sync              other
@@ -19,11 +19,11 @@ types = [
 ]
 
 # types with extra display properties pulled out into their own sections:
-#
-# [hypernym]
-# target  = "entry"
-# color = "#FF0000"
-#
-# [hyponym]
-# target  = "entry"
-# color = "#FF0000"
+
+[hypernym]
+target  = "entry"
+color = "#FF0000"
+
+[hyponym]
+target  = "entry"
+color = "#FF0000"

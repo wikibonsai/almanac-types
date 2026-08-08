@@ -23,10 +23,10 @@ export interface DocTypeData {
   types?: DocOptsIndex;
 }
 
-// reltypes
+// attrtypes
 
 // how a string is re-cased — for computed values (title), and later attr-key / filename
-// casing. Declared per-attr in t.rel.toml (soon attr.toml) via `case`.
+// casing. Declared per-attr in t.attr.toml via `case`.
 export type Case =
   | 'UPPER CASE'
   | 'Title Case'
@@ -45,7 +45,7 @@ export const CASES: readonly Case[] = [
   'kabob-case', 'snake_case', 'camelCase', 'PascalCase', 'none',
 ];
 
-export interface RelTypeEntry {
+export interface AttrTypeEntry {
   name: string;
   sync?: string;
   // `true` = an auto-managed value (legacy/generic). A STRING is a behavior-id that BINDS
@@ -56,14 +56,14 @@ export interface RelTypeEntry {
   case?: Case;
 }
 
-export interface RelTypeOpts {
+export interface AttrTypeOpts {
   color?: string;
   directional?: boolean;
 }
 
-export interface RelTypeData {
-  types?: RelTypeEntry[];
-  [key: string]: RelTypeEntry[] | RelTypeOpts | undefined;
+export interface AttrTypeData {
+  types?: AttrTypeEntry[];
+  [key: string]: AttrTypeEntry[] | AttrTypeOpts | undefined;
 }
 
 // placeholder

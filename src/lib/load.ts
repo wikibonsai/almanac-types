@@ -1,7 +1,7 @@
 import toml from '@iarna/toml';
 import * as yaml from 'js-yaml';
 
-import type { DocOpts, DocOptsIndex, DocTypeData, RelTypeData } from './types';
+import type { DocOpts, DocOptsIndex, DocTypeData, AttrTypeData } from './types';
 import { TOP_RESERVED } from './const';
 
 
@@ -78,21 +78,21 @@ function parseDocTypeString(content: string, ext: string): DocTypeData {
 // rel types
 
 /**
- * Parse a reltype string directly.
+ * Parse a attrtype string directly.
  * No filesystem dependency — safe for browser/bundled environments.
  */
-export function loadRelTypesFromString(content: string, ext: string): RelTypeData {
-  return parseRelTypeString(content, ext);
+export function loadAttrTypesFromString(content: string, ext: string): AttrTypeData {
+  return parseAttrTypeString(content, ext);
 }
 
-function parseRelTypeString(content: string, ext: string): RelTypeData {
+function parseAttrTypeString(content: string, ext: string): AttrTypeData {
   if (ext === '.toml') {
     const data: any = toml.parse(content);
-    if (data !== undefined && data !== null) { return data as RelTypeData; }
+    if (data !== undefined && data !== null) { return data as AttrTypeData; }
   }
   if (ext === '.yaml' || ext === '.yml') {
     const data: any = yaml.load(content);
-    if (data !== undefined && data !== null) { return data as RelTypeData; }
+    if (data !== undefined && data !== null) { return data as AttrTypeData; }
   }
   return {};
 }
