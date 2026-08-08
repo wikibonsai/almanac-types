@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {
   check,
   validateSyncPairs,
-  validateTypeOverrides,
   validateTypeTree,
   validateDoctypeAttrs,
 } from '../src/index';
@@ -16,89 +15,51 @@ describe('almanac validate', () => {
   describe('validateSyncPairs', () => {
 
     it('valid reciprocal pair', () => {
-      const relData: AttrTypeData = {
-        types: [
-          { name: 'hypernym', sync: 'hyponym' },
-          { name: 'hyponym', sync: 'hypernym' },
-        ],
+      const attrData: AttrTypeData = {
+        hypernym: { sync: 'hyponym' },
+        hyponym: { sync: 'hypernym' },
       };
-      const result: CheckResult = validateSyncPairs(relData);
+      const result: CheckResult = validateSyncPairs(attrData);
       assert.strictEqual(result.errors.length, 0);
     });
 
     it('self-sync is valid', () => {
-      const relData: AttrTypeData = {
-        types: [
-          { name: 'synonym', sync: 'synonym' },
-        ],
+      const attrData: AttrTypeData = {
+        synonym: { sync: 'synonym' },
       };
-      const result: CheckResult = validateSyncPairs(relData);
+      const result: CheckResult = validateSyncPairs(attrData);
       assert.strictEqual(result.errors.length, 0);
     });
 
     it('missing target', () => {
-      const relData: AttrTypeData = {
-        types: [
-          { name: 'hypernym', sync: 'hyponym' },
-        ],
+      const attrData: AttrTypeData = {
+        hypernym: { sync: 'hyponym' },
       };
-      const result: CheckResult = validateSyncPairs(relData);
+      const result: CheckResult = validateSyncPairs(attrData);
       assert.strictEqual(result.errors.length, 1);
       assert.strictEqual(result.errors[0].rule, 'sync-pair-missing');
       assert.ok(result.errors[0].message.includes('hyponym'));
     });
 
     it('broken reciprocal', () => {
-      const relData: AttrTypeData = {
-        types: [
-          { name: 'hypernym', sync: 'hyponym' },
-          { name: 'hyponym', sync: 'antonym' },
-          { name: 'antonym' },
-        ],
+      const attrData: AttrTypeData = {
+        hypernym: { sync: 'hyponym' },
+        hyponym: { sync: 'antonym' },
+        antonym: {},
       };
-      const result: CheckResult = validateSyncPairs(relData);
-      // hypernym→hyponym broken (hyponym syncs to antonym, not hypernym)
-      // hyponym→antonym broken (antonym has no sync)
+      const result: CheckResult = validateSyncPairs(attrData);
+      // hypernym→hyponym broken (hyponym syncs to antonym) + hyponym→antonym broken (antonym has no sync)
       assert.strictEqual(result.errors.length, 2);
       assert.strictEqual(result.errors[0].rule, 'sync-pair-broken');
       assert.strictEqual(result.errors[1].rule, 'sync-pair-broken');
     });
 
     it('no sync fields — no errors', () => {
-      const relData: AttrTypeData = {
-        types: [
-          { name: 'author' },
-        ],
+      const attrData: AttrTypeData = {
+        author: {},
       };
-      const result: CheckResult = validateSyncPairs(relData);
+      const result: CheckResult = validateSyncPairs(attrData);
       assert.strictEqual(result.errors.length, 0);
-    });
-  });
-
-  describe('validateTypeOverrides', () => {
-
-    it('matching override', () => {
-      const relData: AttrTypeData = {
-        types: [
-          { name: 'hypernym' },
-        ],
-        hypernym: { color: '#FF0000' },
-      };
-      const result: CheckResult = validateTypeOverrides(relData);
-      assert.strictEqual(result.warnings.length, 0);
-    });
-
-    it('orphan override', () => {
-      const relData: AttrTypeData = {
-        types: [
-          { name: 'hypernym' },
-        ],
-        mystery: { color: '#FF0000' },
-      };
-      const result: CheckResult = validateTypeOverrides(relData);
-      assert.strictEqual(result.warnings.length, 1);
-      assert.strictEqual(result.warnings[0].rule, 'override-orphan');
-      assert.ok(result.warnings[0].message.includes('mystery'));
     });
   });
 
@@ -168,19 +129,14 @@ describe('almanac validate', () => {
 
   describe('validateDoctypeAttrs', () => {
 
-    it('attr exists in relData', () => {
+    it('attr exists in attrData', () => {
       const docData: DocTypeData = {
         types: {
           book: { attrs: ['author', 'title'] },
         },
       };
-      const relData: AttrTypeData = {
-        types: [
-          { name: 'author' },
-          { name: 'title' },
-        ],
-      };
-      const result: CheckResult = validateDoctypeAttrs(docData, relData);
+      const attrData: AttrTypeData = { author: {}, title: {} };
+      const result: CheckResult = validateDoctypeAttrs(docData, attrData);
       assert.strictEqual(result.warnings.length, 0);
     });
 
@@ -190,12 +146,8 @@ describe('almanac validate', () => {
           book: { attrs: ['author', 'genre'] },
         },
       };
-      const relData: AttrTypeData = {
-        types: [
-          { name: 'author' },
-        ],
-      };
-      const result: CheckResult = validateDoctypeAttrs(docData, relData);
+      const attrData: AttrTypeData = { author: {} };
+      const result: CheckResult = validateDoctypeAttrs(docData, attrData);
       assert.strictEqual(result.warnings.length, 1);
       assert.strictEqual(result.warnings[0].rule, 'attr-unknown');
       assert.ok(result.warnings[0].message.includes('genre'));
@@ -208,8 +160,8 @@ describe('almanac validate', () => {
           book: { attrs: ['bogus'] },
         },
       };
-      const relData: AttrTypeData = { types: [] };
-      const result: CheckResult = validateDoctypeAttrs(docData, relData);
+      const attrData: AttrTypeData = {};
+      const result: CheckResult = validateDoctypeAttrs(docData, attrData);
       assert.strictEqual(result.warnings.length, 1);
       assert.ok(result.warnings[0].message.includes('bogus'));
     });
@@ -220,8 +172,8 @@ describe('almanac validate', () => {
           book: { attrs: 't.book' },
         },
       };
-      const relData: AttrTypeData = { types: [] };
-      const result: CheckResult = validateDoctypeAttrs(docData, relData);
+      const attrData: AttrTypeData = {};
+      const result: CheckResult = validateDoctypeAttrs(docData, attrData);
       assert.strictEqual(result.warnings.length, 0);
     });
   });
@@ -229,31 +181,26 @@ describe('almanac validate', () => {
   describe('check (combined)', () => {
 
     it('merges results from multiple validators', () => {
-      const relData: AttrTypeData = {
-        types: [
-          { name: 'hypernym', sync: 'hyponym' },
-        ],
-        mystery: { color: '#FF0000' },
+      const attrData: AttrTypeData = {
+        hypernym: { sync: 'hyponym' },   // sync-pair-missing (no hyponym)
       };
       const docData: DocTypeData = {
         type_tree: 'entry',
         types: {
           entry: { path: '/' },
-          orphan_section: { path: '/orphan/' },
+          orphan_section: { path: '/orphan/' },   // section-orphan
         },
       };
-      const result: CheckResult = check(docData, relData);
-      assert.ok(result.errors.length > 0);   // sync-pair-missing
-      assert.ok(result.warnings.length > 0);  // override-orphan + section-orphan
+      const result: CheckResult = check(docData, attrData);
+      assert.ok(result.errors.length > 0);    // sync-pair-missing
+      assert.ok(result.warnings.length > 0);   // section-orphan
     });
 
     it('skip option works', () => {
-      const relData: AttrTypeData = {
-        types: [
-          { name: 'hypernym', sync: 'hyponym' },
-        ],
+      const attrData: AttrTypeData = {
+        hypernym: { sync: 'hyponym' },
       };
-      const result: CheckResult = check(undefined, relData, { skip: ['sync-pairs'] });
+      const result: CheckResult = check(undefined, attrData, { skip: ['sync-pairs'] });
       assert.strictEqual(result.errors.length, 0);
     });
 

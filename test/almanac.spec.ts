@@ -22,7 +22,7 @@ import {
 
 import { loadDocTypes, loadAttrTypes, DEFAULT_DOCTYPES, DEFAULT_ATTRTYPES } from '../src/node';
 
-import type { DocOptsIndex, DocTypeData, AttrTypeData, AttrTypeEntry } from '../src/index';
+import type { DocOptsIndex, DocTypeData, AttrTypeData } from '../src/index';
 
 
 describe('almanac', () => {
@@ -59,10 +59,9 @@ describe('almanac', () => {
     });
 
     it('DEFAULT_ATTRTYPES', () => {
-      assert.ok(Array.isArray(DEFAULT_ATTRTYPES.types));
-      const types = DEFAULT_ATTRTYPES.types!;
-      const names = types.map((t: AttrTypeEntry) => t.name);
-      // all types present
+      const attrs = DEFAULT_ATTRTYPES;   // a map: attr name -> type
+      const names = Object.keys(attrs);
+      // all attrs present
       assert.ok(names.includes('hypernym'));
       assert.ok(names.includes('hyponym'));
       assert.ok(names.includes('synonym'));
@@ -72,15 +71,14 @@ describe('almanac', () => {
       assert.ok(names.includes('title'));
       assert.ok(names.includes('author'));
       // sync pairs
-      const hypernym = types.find((t: AttrTypeEntry) => t.name === 'hypernym')!;
-      assert.strictEqual(hypernym.sync, 'hyponym');
-      const synonym = types.find((t: AttrTypeEntry) => t.name === 'synonym')!;
-      assert.strictEqual(synonym.sync, 'synonym');
+      assert.strictEqual(attrs.hypernym.sync, 'hyponym');
+      assert.strictEqual(attrs.synonym.sync, 'synonym');
       // computed flags
-      const ctime = types.find((t: AttrTypeEntry) => t.name === 'ctime')!;
-      assert.strictEqual(ctime.computed, true);
-      const author = types.find((t: AttrTypeEntry) => t.name === 'author')!;
-      assert.strictEqual(author.computed, undefined);
+      assert.strictEqual(attrs.ctime.computed, true);
+      assert.strictEqual(attrs.author.computed, undefined);
+      // folded-in overrides (formerly a separate [hypernym] section)
+      assert.strictEqual(attrs.hypernym.target, 'entry');
+      assert.strictEqual(attrs.hypernym.color, '#FF0000');
     });
 
   });
@@ -193,60 +191,43 @@ describe('almanac', () => {
 
     describe('toml', () => {
 
-      it('parses types array', () => {
-        const content = 'types = [\n'
-                      + '  { name = "hypernym", sync = "hyponym" },\n'
-                      + '  { name = "author" },\n'
-                      + '  { name = "id", computed = true },\n'
-                      + ']\n';
+      it('parses the attr map (name = key)', () => {
+        const content = 'hypernym = { sync = "hyponym" }\n'
+                      + 'author = {}\n'
+                      + 'id = { computed = true }\n';
         const data: AttrTypeData = loadAttrTypesFromString(content, '.toml');
-        assert.ok(Array.isArray(data.types));
-        assert.strictEqual(data.types!.length, 3);
-        assert.strictEqual(data.types![0].name, 'hypernym');
-        assert.strictEqual(data.types![0].sync, 'hyponym');
-        assert.strictEqual(data.types![1].name, 'author');
-        assert.strictEqual(data.types![2].computed, true);
+        assert.strictEqual(Object.keys(data).length, 3);
+        assert.strictEqual(data.hypernym.sync, 'hyponym');
+        assert.ok('author' in data);
+        assert.strictEqual(data.id.computed, true);
       });
 
       it('parses computed flag', () => {
-        const content = 'types = [\n'
-                      + '  { name = "id", computed = true },\n'
-                      + ']\n';
+        const content = 'id = { computed = true }\n';
         const data: AttrTypeData = loadAttrTypesFromString(content, '.toml');
-        assert.strictEqual(data.types![0].computed, true);
+        assert.strictEqual(data.id.computed, true);
       });
 
-      it('parses per-type overrides', () => {
-        const content: string = 'types = [\n'
-                      + '  { name = "hypernym", target = "entry" },\n'
-                      + ']\n'
-                      + '\n'
-                      + '[hypernym]\n'
-                      + 'color = "#FF0000"\n'
-                      + 'directional = true\n';
+      it('parses folded-in overrides (target / color / directional)', () => {
+        const content: string = 'hypernym = { target = "entry", color = "#FF0000", directional = true }\n';
         const data: AttrTypeData = loadAttrTypesFromString(content, '.toml');
-        assert.strictEqual(data.types![0].name, 'hypernym');
-        assert.strictEqual(data.types![0].target, 'entry');
-        const opts = data.hypernym as any;
-        assert.strictEqual(opts.color, '#FF0000');
-        assert.strictEqual(opts.directional, true);
+        assert.strictEqual(data.hypernym.target, 'entry');
+        assert.strictEqual(data.hypernym.color, '#FF0000');
+        assert.strictEqual(data.hypernym.directional, true);
       });
 
     });
 
     describe('yaml', () => {
 
-      it('parses types array', () => {
-        const content = 'types:\n'
-                      + '  - name: hypernym\n'
-                      + '    sync: hyponym\n'
-                      + '  - name: see-also\n';
+      it('parses the attr map (name = key)', () => {
+        const content = 'hypernym:\n'
+                      + '  sync: hyponym\n'
+                      + 'see-also: {}\n';
         const data: AttrTypeData = loadAttrTypesFromString(content, '.yaml');
-        assert.ok(Array.isArray(data.types));
-        assert.strictEqual(data.types!.length, 2);
-        assert.strictEqual(data.types![0].name, 'hypernym');
-        assert.strictEqual(data.types![0].sync, 'hyponym');
-        assert.strictEqual(data.types![1].name, 'see-also');
+        assert.strictEqual(Object.keys(data).length, 2);
+        assert.strictEqual(data.hypernym.sync, 'hyponym');
+        assert.ok('see-also' in data);
       });
 
     });
@@ -267,13 +248,10 @@ describe('almanac', () => {
 
     it('loads toml file', () => {
       const filePath = path.join(tmpDir, 't.attr.toml');
-      const content = 'types = [\n'
-                    + '  { name = "hypernym", sync = "hyponym" },\n'
-                    + ']\n';
+      const content = 'hypernym = { sync = "hyponym" }\n';
       fs.writeFileSync(filePath, content);
       const data: AttrTypeData = loadAttrTypes(filePath);
-      assert.strictEqual(data.types![0].name, 'hypernym');
-      assert.strictEqual(data.types![0].sync, 'hyponym');
+      assert.strictEqual(data.hypernym.sync, 'hyponym');
     });
 
     it('returns empty for nonexistent file', () => {

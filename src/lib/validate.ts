@@ -1,4 +1,4 @@
-import type { DocTypeData, AttrTypeData, AttrTypeEntry } from './types';
+import type { DocTypeData, AttrTypeData, AttrType } from './types';
 
 export interface CheckMessage {
   rule: string;
@@ -29,45 +29,22 @@ function merge(...results: CheckResult[]): CheckResult {
  * For each type with `sync`, check the sync partner exists and syncs back.
  * Self-sync (synonym→synonym) is valid.
  */
-export function validateSyncPairs(relData: AttrTypeData): CheckResult {
+export function validateSyncPairs(attrData: AttrTypeData): CheckResult {
   const result: CheckResult = empty();
-  const types: AttrTypeEntry[] = relData.types ?? [];
-  const byName: Map<string, AttrTypeEntry> = new Map<string, AttrTypeEntry>();
-  for (const t of types) {
-    byName.set(t.name, t);
-  }
-  for (const t of types) {
-    if (!t.sync) continue;
-    const target: AttrTypeEntry | undefined = byName.get(t.sync);
+  for (const [name, attr] of Object.entries(attrData)) {
+    if (!attr || !attr.sync) continue;
+    const target: AttrType | undefined = attrData[attr.sync];
     if (!target) {
       result.errors.push({
         rule: 'sync-pair-missing',
-        message: `"${t.name}" syncs to "${t.sync}" but "${t.sync}" does not exist in types`,
+        message: `"${name}" syncs to "${attr.sync}" but "${attr.sync}" does not exist`,
       });
       continue;
     }
-    if (target.sync !== t.name) {
+    if (target.sync !== name) {
       result.errors.push({
         rule: 'sync-pair-broken',
-        message: `"${t.name}" syncs to "${t.sync}" but "${t.sync}" syncs to "${target.sync ?? '(nothing)'}" instead of "${t.name}"`,
-      });
-    }
-  }
-  return result;
-}
-
-/**
- * Named sections (keys other than `types`) should reference a name in the `types` array.
- */
-export function validateTypeOverrides(relData: AttrTypeData): CheckResult {
-  const result: CheckResult = empty();
-  const typeNames: Set<string> = new Set((relData.types ?? []).map((t) => t.name));
-  for (const key of Object.keys(relData)) {
-    if (key === 'types') continue;
-    if (!typeNames.has(key)) {
-      result.warnings.push({
-        rule: 'override-orphan',
-        message: `Named section [${key}] does not match any type in the types array`,
+        message: `"${name}" syncs to "${attr.sync}" but "${attr.sync}" syncs to "${target.sync ?? '(nothing)'}" instead of "${name}"`,
       });
     }
   }
@@ -125,9 +102,9 @@ export function validateTypeTree(docData: DocTypeData): CheckResult {
 /**
  * Attrs listed in doctype definitions should exist as types in relData.
  */
-export function validateDoctypeAttrs(docData: DocTypeData, relData: AttrTypeData): CheckResult {
+export function validateDoctypeAttrs(docData: DocTypeData, attrData: AttrTypeData): CheckResult {
   const result: CheckResult = empty();
-  const relTypeNames: Set<string> = new Set((relData.types ?? []).map((t) => t.name));
+  const attrNames: Set<string> = new Set(Object.keys(attrData));
 
   if (!docData.types) return result;
 
@@ -135,7 +112,7 @@ export function validateDoctypeAttrs(docData: DocTypeData, relData: AttrTypeData
     const attrs: unknown = opts.attrs;
     if (!attrs || !Array.isArray(attrs)) continue;
     for (const attr of attrs) {
-      if (typeof attr === 'string' && !relTypeNames.has(attr)) {
+      if (typeof attr === 'string' && !attrNames.has(attr)) {
         result.warnings.push({
           rule: 'attr-unknown',
           message: `Doctype "${key}" references attr "${attr}" which is not in attrtype types`,
@@ -160,7 +137,6 @@ export function check(
 
   if (relData) {
     if (!skip.has('sync-pairs'))     results.push(validateSyncPairs(relData));
-    if (!skip.has('type-overrides')) results.push(validateTypeOverrides(relData));
   }
 
   if (docData) {

@@ -45,26 +45,23 @@ export const CASES: readonly Case[] = [
   'kabob-case', 'snake_case', 'camelCase', 'PascalCase', 'none',
 ];
 
-export interface AttrTypeEntry {
-  name: string;
+// An attr type — keyed by attr NAME in t.attr.toml (the map is the file). `sync` / `case`
+// are behavior fields; `computed` binds a behavior; `target` / `color` / `directional`
+// are schema/display props (formerly the pulled-out `[name]` override section).
+export interface AttrType {
   sync?: string;
   // `true` = an auto-managed value (legacy/generic). A STRING is a behavior-id that BINDS
-  // this attr (by its `name`, the user's chosen keyword) to a built-in behavior — e.g.
-  // `computed = "open"` makes the attr's URI value OS-openable. (Design: computed → behavior-id.)
+  // this attr (by its name/key) to a built-in behavior — e.g. `computed = "open"` makes
+  // the attr's URI value OS-openable. (Design: computed → behavior-id.)
   computed?: boolean | string;
-  target?: string;
   case?: Case;
-}
-
-export interface AttrTypeOpts {
+  target?: string;
   color?: string;
   directional?: boolean;
 }
 
-export interface AttrTypeData {
-  types?: AttrTypeEntry[];
-  [key: string]: AttrTypeEntry[] | AttrTypeOpts | undefined;
-}
+/** `t.attr.toml` as a map: attr name → its type. */
+export type AttrTypeData = Record<string, AttrType>;
 
 // placeholder
 

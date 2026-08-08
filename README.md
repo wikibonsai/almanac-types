@@ -57,15 +57,13 @@ Returns an array of attrtypes.
 import type { AttrTypeData } from 'almanac';
 import { loadAttrTypes } from 'almanac';
 
-const relData: AttrTypeData = loadAttrTypes('./t.attr.toml');
-// relData = {
-//   types: [
-//     { name: 'antonym',  sync: 'antonym'  },
-//     { name: 'hypernym', sync: 'hyponym'  },
-//     { name: 'id',       computed: true   },
-//     { name: 'title'                      },
-//     ...
-//   ],
+const attrData: AttrTypeData = loadAttrTypes('./t.attr.toml');
+// attrData = {   // a map: attr name -> its type
+//   antonym:  { sync: 'antonym' },
+//   hypernym: { sync: 'hyponym', target: 'entry', color: '#FF0000' },
+//   id:       { computed: true },
+//   title:    { case: 'lower case' },
+//   ...
 // }
 ```
 
@@ -162,7 +160,6 @@ Validates doctype and attrtype data for internal consistency. Returns a `CheckRe
 | Skip name | Level | Description |
 |-----------|-------|-------------|
 | `sync-pairs` | error | Sync targets must exist and sync back reciprocally |
-| `type-overrides` | warning | Named sections should match a type in the `types` array |
 | `type-tree` | warning | Tree nodes and flat sections should match; skips HTML comments |
 | `doctype-attrs` | warning | Attrs in doctype definitions should exist in attrtype types |
 
@@ -250,33 +247,30 @@ Doc kind categories (default, template, media, zombie) and status categories (or
 
 ## AttrType File Structure
 
+The file is a **map** — each attr name is a key, its value an inline table of props.
+
 ```toml
 # t.attr.toml
 
-types = [
-  # name              computed        sync
-  { name = "antonym" ,                sync = "antonym"  },
-  { name = "author"                                     },
-  { name = "hypernym",                sync = "hyponym"  },
-  { name = "hyponym" ,                sync = "hypernym" },
-  { name = "id"      , computed = true                  },
-  { name = "synonym" ,                sync = "synonym"  },
-  { name = "title"                                      },
-]
-
-# types with extra properties pulled out into their own sections:
-# [author]
-# target = "person"
-# color  = "#FF0000"
-#
-# [hypernym]
-# target = "entry"
-# color  = "#FF0000"
+antonym  = { sync = "antonym" }
+author   = {}
+hypernym = { sync = "hyponym", target = "entry", color = "#FF0000" }
+hyponym  = { sync = "hypernym", target = "entry", color = "#FF0000" }
+id       = { computed = true }
+synonym  = { sync = "synonym" }
+title    = { case = "lower case" }
 ```
+
+Keep each entry an inline table (`name = { … }`); if you expand a long one to an
+`[name]` section, those sections must come *after* all inline top-level keys.
 
 ### AttrType Properties
 
-- **`computed`** — (optional) system-managed attribute. Boolean. See `[attr]` in [trug](https://github.com/wikibonsai/trug)'s config for details.
-- **`name`** — the type identifier. String.
-- **`sync`** — (optional) bidirectional sync partner. String. Symmetric when self-referencing (e.g. `synonym` syncs with `synonym`). Asymmetric when cross-referencing (e.g. `hypernym` syncs with `hyponym` and vice versa) — editing one side auto-updates the other.
-- **`target`** — (optional) constrains which doctype this attrtype can point to. String, e.g. `author` targets `person`.
+Each value is an `AttrType` (the `name` is the map key, so it isn't a field):
+
+- **`sync`** — (optional) bidirectional sync partner. String. Symmetric when self-referencing (e.g. `synonym` syncs with `synonym`); asymmetric when cross-referencing (e.g. `hypernym` syncs with `hyponym` and vice versa) — editing one side auto-updates the other.
+- **`computed`** — (optional) `true` for a system-managed value, or a behavior-id string that binds a built-in behavior (e.g. `"open"`). See `[attr]` in [trug](https://github.com/wikibonsai/trug)'s config.
+- **`case`** — (optional) how a computed value (e.g. `title`) is cased. One of the `Case` set.
+- **`target`** — (optional) constrains which doctype this attr can point to. String, e.g. `author` targets `person`.
+- **`color`** — (optional) display color. Hex string.
+- **`directional`** — (optional) whether the relation is directional. Boolean.

@@ -47,8 +47,7 @@ export type {
   DocOpts,
   DocOptsIndex,
   DocTypeData,
-  AttrTypeEntry,
-  AttrTypeOpts,
+  AttrType,
   AttrTypeData,
   PlaceholderData,
   Case,
@@ -62,7 +61,6 @@ export {
 export {
   check,
   validateSyncPairs,
-  validateTypeOverrides,
   validateTypeTree,
   validateDoctypeAttrs,
 } from './lib/validate';
