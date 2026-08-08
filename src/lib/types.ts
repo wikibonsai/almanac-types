@@ -47,7 +47,6 @@ export const CASES: readonly Case[] = [
 
 export interface RelTypeEntry {
   name: string;
-  kind: 'attr' | 'link' | 'ref';
   sync?: string;
   // `true` = an auto-managed value (legacy/generic). A STRING is a behavior-id that BINDS
   // this attr (by its `name`, the user's chosen keyword) to a built-in behavior — e.g.

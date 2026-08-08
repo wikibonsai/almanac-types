@@ -7,6 +7,7 @@ default
   <!-- source -->
     book
 """
+# doctypes
 
 [default]
 path   = "/"

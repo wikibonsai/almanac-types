@@ -1,21 +1,21 @@
-# relationship types
+# attribute types
 
 types = [
-  # name                 kind           computed         sync             other
-  { name = "antonym"   , kind = "attr",                  sync = "antonym"                     },
-  { name = "author"    , kind = "attr"                                                        },
-  { name = "ctime"     , kind = "attr", computed = true                                       },
-  { name = "hypernym"  , kind = "attr",                  sync = "hyponym"                     },
-  { name = "hyponym"   , kind = "attr",                  sync = "hypernym"                    },
-  { name = "id"        , kind = "attr", computed = true                                       },
-  { name = "mtime"     , kind = "attr", computed = true                                       },
-  { name = "open"      , kind = "attr", computed = "open"                                     },
-  { name = "pdate"     , kind = "attr"                                                        },
-  { name = "ptime"     , kind = "attr", computed = true                                       },
-  { name = "subtitle"  , kind = "attr"                                                        },
-  { name = "synonym"   , kind = "attr",                  sync = "synonym"                     },
-  { name = "title"     , kind = "attr",                                   case = "lower case" },
-  { name = "vtime"     , kind = "attr", computed = true                                       },
+  # name              computed          sync              other
+  { name = "antonym" ,                  sync = "antonym"                      },
+  { name = "author"                                                           },
+  { name = "ctime"   , computed = true                                        },
+  { name = "hypernym",                  sync = "hyponym"                      },
+  { name = "hyponym" ,                  sync = "hypernym"                     },
+  { name = "id"      , computed = true                                        },
+  { name = "mtime"   , computed = true                                        },
+  { name = "open"    , computed = "open"                                      },
+  { name = "pdate"                                                            },
+  { name = "ptime"   , computed = true                                        },
+  { name = "subtitle"                                                         },
+  { name = "synonym" ,                  sync = "synonym"                      },
+  { name = "title"   ,                                    case = "lower case" },
+  { name = "vtime"   , computed = true                                        },
 ]
 
 # types with extra display properties pulled out into their own sections:
@@ -23,7 +23,7 @@ types = [
 # [hypernym]
 # target  = "entry"
 # color = "#FF0000"
-# 
+#
 # [hyponym]
 # target  = "entry"
 # color = "#FF0000"

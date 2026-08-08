@@ -60,34 +60,16 @@ import { loadRelTypes } from 'almanac';
 const relData: RelTypeData = loadRelTypes('./t.rel.toml');
 // relData = {
 //   types: [
-//     { name: 'antonym',  kind: 'attr', sync: 'antonym'  },
-//     { name: 'hypernym', kind: 'attr', sync: 'hyponym'  },
-//     { name: 'id',       kind: 'attr', computed: true   },
-//     { name: 'title',    kind: 'attr'                   },
+//     { name: 'antonym',  sync: 'antonym'  },
+//     { name: 'hypernym', sync: 'hyponym'  },
+//     { name: 'id',       computed: true   },
+//     { name: 'title'                      },
 //     ...
 //   ],
 // }
 ```
 
 See [reltype properties](#reltype-properties).
-
-### Filtering
-
-Specific types can be filtered for targeting types by relationship kind:
-
-```typescript
-import type { RelTypeEntry } from 'almanac';
-
-// filter types by kind
-const attrTypes: RelTypeEntry[] = relData.types?.filter((t: RelTypeEntry) => t.kind === 'attr') || [];
-// attrTypes = [
-//   { name: 'antonym', kind: 'attr', sync: 'antonym' },
-//   { name: 'author',  kind: 'attr' },
-//   ...
-// ]
-const linkTypes: RelTypeEntry[] = relData.types?.filter((t: RelTypeEntry) => t.kind === 'link') || [];
-// linkTypes = []  // no default link types
-```
 
 ### Resolve
 
@@ -272,14 +254,14 @@ Doc kind categories (default, template, media, zombie) and status categories (or
 # t.rel.toml
 
 types = [
-  # name                 kind           computed        sync
-  { name = "antonym"   , kind = "attr",                  sync = "antonym"  },
-  { name = "author"    , kind = "attr"                                     },
-  { name = "hypernym"  , kind = "attr",                  sync = "hyponym"  },
-  { name = "hyponym"   , kind = "attr",                  sync = "hypernym" },
-  { name = "id"        , kind = "attr", computed = true                    },
-  { name = "synonym"   , kind = "attr",                  sync = "synonym"  },
-  { name = "title"     , kind = "attr"                                     },
+  # name              computed        sync
+  { name = "antonym" ,                sync = "antonym"  },
+  { name = "author"                                     },
+  { name = "hypernym",                sync = "hyponym"  },
+  { name = "hyponym" ,                sync = "hypernym" },
+  { name = "id"      , computed = true                  },
+  { name = "synonym" ,                sync = "synonym"  },
+  { name = "title"                                      },
 ]
 
 # types with extra properties pulled out into their own sections:
@@ -295,7 +277,6 @@ types = [
 ### RelType Properties
 
 - **`computed`** — (optional) system-managed attribute. Boolean. See `[attr]` in [trug](https://github.com/wikibonsai/trug)'s config for details.
-- **`kind`** — relationship kind. `"attr"` (CAML attribute / wikiattr), `"link"` (typed wikilink), or `"ref"` (`attr` + `link` — appears as both an attribute and a wikilink).
 - **`name`** — the type identifier. String.
 - **`sync`** — (optional) bidirectional sync partner. String. Symmetric when self-referencing (e.g. `synonym` syncs with `synonym`). Asymmetric when cross-referencing (e.g. `hypernym` syncs with `hyponym` and vice versa) — editing one side auto-updates the other.
 - **`target`** — (optional) constrains which doctype this reltype can point to. String, e.g. `author` targets `person`.

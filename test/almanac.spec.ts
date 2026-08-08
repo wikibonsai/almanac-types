@@ -71,8 +71,6 @@ describe('almanac', () => {
       assert.ok(names.includes('id'));
       assert.ok(names.includes('title'));
       assert.ok(names.includes('author'));
-      // all are attr kind
-      assert.ok(types.every((t: RelTypeEntry) => t.kind === 'attr'));
       // sync pairs
       const hypernym = types.find((t: RelTypeEntry) => t.name === 'hypernym')!;
       assert.strictEqual(hypernym.sync, 'hyponym');
@@ -197,25 +195,22 @@ describe('almanac', () => {
 
       it('parses types array', () => {
         const content = 'types = [\n'
-                      + '  { name = "hypernym", kind = "attr", sync = "hyponym" },\n'
-                      + '  { name = "see-also", kind = "link" },\n'
-                      + '  { name = "related",  kind = "ref" },\n'
+                      + '  { name = "hypernym", sync = "hyponym" },\n'
+                      + '  { name = "author" },\n'
+                      + '  { name = "id", computed = true },\n'
                       + ']\n';
         const data: RelTypeData = loadRelTypesFromString(content, '.toml');
         assert.ok(Array.isArray(data.types));
         assert.strictEqual(data.types!.length, 3);
         assert.strictEqual(data.types![0].name, 'hypernym');
-        assert.strictEqual(data.types![0].kind, 'attr');
         assert.strictEqual(data.types![0].sync, 'hyponym');
-        assert.strictEqual(data.types![1].name, 'see-also');
-        assert.strictEqual(data.types![1].kind, 'link');
-        assert.strictEqual(data.types![2].name, 'related');
-        assert.strictEqual(data.types![2].kind, 'ref');
+        assert.strictEqual(data.types![1].name, 'author');
+        assert.strictEqual(data.types![2].computed, true);
       });
 
       it('parses computed flag', () => {
         const content = 'types = [\n'
-                      + '  { name = "id", kind = "attr", computed = true },\n'
+                      + '  { name = "id", computed = true },\n'
                       + ']\n';
         const data: RelTypeData = loadRelTypesFromString(content, '.toml');
         assert.strictEqual(data.types![0].computed, true);
@@ -223,7 +218,7 @@ describe('almanac', () => {
 
       it('parses per-type overrides', () => {
         const content: string = 'types = [\n'
-                      + '  { name = "hypernym", kind = "attr", target = "entry" },\n'
+                      + '  { name = "hypernym", target = "entry" },\n'
                       + ']\n'
                       + '\n'
                       + '[hypernym]\n'
@@ -244,17 +239,14 @@ describe('almanac', () => {
       it('parses types array', () => {
         const content = 'types:\n'
                       + '  - name: hypernym\n'
-                      + '    kind: attr\n'
                       + '    sync: hyponym\n'
-                      + '  - name: see-also\n'
-                      + '    kind: link\n';
+                      + '  - name: see-also\n';
         const data: RelTypeData = loadRelTypesFromString(content, '.yaml');
         assert.ok(Array.isArray(data.types));
         assert.strictEqual(data.types!.length, 2);
         assert.strictEqual(data.types![0].name, 'hypernym');
         assert.strictEqual(data.types![0].sync, 'hyponym');
         assert.strictEqual(data.types![1].name, 'see-also');
-        assert.strictEqual(data.types![1].kind, 'link');
       });
 
     });
@@ -276,7 +268,7 @@ describe('almanac', () => {
     it('loads toml file', () => {
       const filePath = path.join(tmpDir, 't.rel.toml');
       const content = 'types = [\n'
-                    + '  { name = "hypernym", kind = "attr", sync = "hyponym" },\n'
+                    + '  { name = "hypernym", sync = "hyponym" },\n'
                     + ']\n';
       fs.writeFileSync(filePath, content);
       const data: RelTypeData = loadRelTypes(filePath);
