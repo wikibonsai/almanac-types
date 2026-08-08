@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict';
+
+import { applyCase, formatTitle, formatDateTime } from '../src/index';
+
+describe('compute', () => {
+
+  describe('applyCase', () => {
+    const src = 'the-quick_brown fox';
+    const cases: [string, string][] = [
+      ['UPPER CASE', 'THE QUICK BROWN FOX'],
+      ['Title Case', 'The Quick Brown Fox'],
+      ['Train-Case', 'The-Quick-Brown-Fox'],
+      ['Macro_Case', 'THE_QUICK_BROWN_FOX'],
+      ['lower case', 'the quick brown fox'],
+      ['kabob-case', 'the-quick-brown-fox'],
+      ['snake_case', 'the_quick_brown_fox'],
+      ['camelCase',  'theQuickBrownFox'],
+      ['PascalCase', 'TheQuickBrownFox'],
+      ['none',       'the-quick_brown fox'],
+    ];
+    for (const [c, expected] of cases) {
+      it(`${c} → ${expected}`, () => {
+        assert.strictEqual(applyCase(src, c as any), expected);
+      });
+    }
+
+    it('Title Case / Pascal preserve an acronym (does not lowercase the rest)', () => {
+      assert.strictEqual(applyCase('API-docs', 'Title Case'), 'API Docs');
+      assert.strictEqual(applyCase('API-docs', 'PascalCase'), 'APIDocs');
+    });
+
+    it('none returns the string untouched', () => {
+      assert.strictEqual(applyCase('Weird_Mix-Case here', 'none'), 'Weird_Mix-Case here');
+    });
+  });
+
+  describe('formatTitle', () => {
+    it('strips the path + .md, then cases', () => {
+      assert.strictEqual(formatTitle('/vault/bonsai/entries/my-note.md', 'Title Case'), 'My Note');
+      assert.strictEqual(formatTitle('deep_work-notes', 'kabob-case'), 'deep-work-notes');
+    });
+  });
+
+  describe('formatDateTime', () => {
+    // local Date (year, monthIndex, day, hour, min, sec, ms) — Jan is 0
+    const d = new Date(2020, 0, 5, 9, 3, 7, 42);
+
+    it('YYYY-MM-DD → zero-padded date', () => {
+      assert.strictEqual(formatDateTime(d, 'YYYY-MM-DD'), '2020-01-05');
+    });
+    it('YYYY-MM-DDTHH:mm:ss → zero-padded timestamp', () => {
+      assert.strictEqual(formatDateTime(d, 'YYYY-MM-DDTHH:mm:ss'), '2020-01-05T09:03:07');
+    });
+    it('YYYY-MM-DD HH:mm:ss → space-separated (YAML) form', () => {
+      assert.strictEqual(formatDateTime(d, 'YYYY-MM-DD HH:mm:ss'), '2020-01-05 09:03:07');
+    });
+    it('SSS → zero-padded milliseconds (3 digits)', () => {
+      assert.strictEqual(formatDateTime(d, 'YYYY-MM-DDTHH:mm:ss.SSS'), '2020-01-05T09:03:07.042');
+    });
+    it('distinguishes MM (month) from mm (minute)', () => {
+      assert.strictEqual(formatDateTime(d, 'MM/mm'), '01/03');
+    });
+    it('passes literal characters through', () => {
+      assert.strictEqual(formatDateTime(d, 'DD.MM.YYYY'), '05.01.2020');
+    });
+
+    describe('timezone offset (local, machine-dependent → asserted against the Date itself)', () => {
+      // derive the expected offset the same way the impl does, so this is deterministic
+      // regardless of the CI machine's TZ.
+      const off: number = -d.getTimezoneOffset();
+      const sign: string = (off >= 0) ? '+' : '-';
+      const hh: string = String(Math.floor(Math.abs(off) / 60)).padStart(2, '0');
+      const mm: string = String(Math.abs(off) % 60).padStart(2, '0');
+
+      it('Z → ±HH:MM', () => {
+        assert.strictEqual(formatDateTime(d, 'Z'), `${sign}${hh}:${mm}`);
+        assert.match(formatDateTime(d, 'Z'), /^[+-]\d{2}:\d{2}$/);
+      });
+      it('ZZ → ±HHMM (no colon)', () => {
+        assert.strictEqual(formatDateTime(d, 'ZZ'), `${sign}${hh}${mm}`);
+        assert.match(formatDateTime(d, 'ZZ'), /^[+-]\d{4}$/);
+      });
+      it('ZZ is Z without the colon (ZZ matched before Z)', () => {
+        assert.strictEqual(formatDateTime(d, 'ZZ'), formatDateTime(d, 'Z').replace(':', ''));
+      });
+      it('full RFC 3339 timestamp with offset', () => {
+        assert.strictEqual(formatDateTime(d, 'YYYY-MM-DDTHH:mm:ssZ'), `2020-01-05T09:03:07${sign}${hh}:${mm}`);
+      });
+    });
+  });
+
+});

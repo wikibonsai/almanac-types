@@ -24,6 +24,12 @@ export type {
 } from './lib/scaffold';
 
 export {
+  applyCase,
+  formatTitle,
+  formatDateTime,
+} from './lib/compute';
+
+export {
   prefixes,
   suffixes,
   hasAffix,
@@ -45,10 +51,12 @@ export type {
   RelTypeOpts,
   RelTypeData,
   PlaceholderData,
+  Case,
 } from './lib/types';
 
 export {
   NODE_TYPE_DEFAULT,
+  CASES,
 } from './lib/types';
 
 export {
