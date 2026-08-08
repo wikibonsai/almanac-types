@@ -1,21 +1,21 @@
 # relationship types
 
 types = [
-  # name                 kind           computed        sync
-  { name = "antonym"   , kind = "attr",                  sync = "antonym"  },
-  { name = "author"    , kind = "attr"                                     },
-  { name = "ctime"     , kind = "attr", computed = true                    },
-  { name = "hypernym"  , kind = "attr",                  sync = "hyponym"  },
-  { name = "hyponym"   , kind = "attr",                  sync = "hypernym" },
-  { name = "id"        , kind = "attr", computed = true                    },
-  { name = "mtime"     , kind = "attr", computed = true                    },
-  { name = "open"      , kind = "attr", computed = true                    },
-  { name = "pdate"     , kind = "attr"                                     },
-  { name = "pdate"     , kind = "attr"                                     },
-  { name = "subtitle"  , kind = "attr"                                     },
-  { name = "synonym"   , kind = "attr",                  sync = "synonym"  },
-  { name = "title"     , kind = "attr"                                     },
-  { name = "vtime"     , kind = "attr", computed = true                    },
+  # name                 kind           computed         sync             other
+  { name = "antonym"   , kind = "attr",                  sync = "antonym"                     },
+  { name = "author"    , kind = "attr"                                                        },
+  { name = "ctime"     , kind = "attr", computed = true                                       },
+  { name = "hypernym"  , kind = "attr",                  sync = "hyponym"                     },
+  { name = "hyponym"   , kind = "attr",                  sync = "hypernym"                    },
+  { name = "id"        , kind = "attr", computed = true                                       },
+  { name = "mtime"     , kind = "attr", computed = true                                       },
+  { name = "open"      , kind = "attr", computed = "open"                                     },
+  { name = "pdate"     , kind = "attr"                                                        },
+  { name = "ptime"     , kind = "attr", computed = true                                       },
+  { name = "subtitle"  , kind = "attr"                                                        },
+  { name = "synonym"   , kind = "attr",                  sync = "synonym"                     },
+  { name = "title"     , kind = "attr",                                   case = "lower case" },
+  { name = "vtime"     , kind = "attr", computed = true                                       },
 ]
 
 # types with extra display properties pulled out into their own sections:

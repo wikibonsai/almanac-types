@@ -8,8 +8,6 @@ import {
   loadRelTypesFromString,
   DEFAULT_DOCTYPE_PATH,
   DEFAULT_RELTYPE_PATH,
-  DEFAULT_DOCTYPES,
-  DEFAULT_RELTYPES,
   NODE_TYPE_DEFAULT,
   resolve,
   prefixes,
@@ -22,7 +20,7 @@ import {
   fillPlaceholderData,
 } from '../src/index';
 
-import { loadDocTypes, loadRelTypes } from '../src/node';
+import { loadDocTypes, loadRelTypes, DEFAULT_DOCTYPES, DEFAULT_RELTYPES } from '../src/node';
 
 import type { DocOptsIndex, DocTypeData, RelTypeData, RelTypeEntry } from '../src/index';
 
