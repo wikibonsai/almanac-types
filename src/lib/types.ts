@@ -25,7 +25,7 @@ export interface DocTypeData {
 
 // attrtypes
 
-// how a string is re-cased — for computed values (title), and later attr-key / filename
+// how a string is re-cased — for compute values (title), and later attr-key / filename
 // casing. Declared per-attr in t.attr.toml via `case`.
 export type Case =
   | 'UPPER CASE'
@@ -46,14 +46,14 @@ export const CASES: readonly Case[] = [
 ];
 
 // An attr type — keyed by attr NAME in t.attr.toml (the map is the file). `sync` / `case`
-// are behavior fields; `computed` binds a behavior; `target` / `color` / `directional`
+// are behavior fields; `compute` binds a behavior; `target` / `color` / `directional`
 // are schema/display props (formerly the pulled-out `[name]` override section).
 export interface AttrType {
   sync?: string;
   // `true` = an auto-managed value (legacy/generic). A STRING is a behavior-id that BINDS
-  // this attr (by its name/key) to a built-in behavior — e.g. `computed = "open"` makes
-  // the attr's URI value OS-openable. (Design: computed → behavior-id.)
-  computed?: boolean | string;
+  // this attr (by its name/key) to a built-in behavior — e.g. `compute = "open"` makes
+  // the attr's URI value OS-openable. (Design: compute → behavior-id.)
+  compute?: boolean | string;
   case?: Case;
   target?: string;
   color?: string;

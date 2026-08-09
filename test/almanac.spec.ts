@@ -73,9 +73,9 @@ describe('almanac', () => {
       // sync pairs
       assert.strictEqual(attrs.hypernym.sync, 'hyponym');
       assert.strictEqual(attrs.synonym.sync, 'synonym');
-      // computed flags
-      assert.strictEqual(attrs.ctime.computed, true);
-      assert.strictEqual(attrs.author.computed, undefined);
+      // compute flags
+      assert.strictEqual(attrs.ctime.compute, true);
+      assert.strictEqual(attrs.author.compute, undefined);
       // folded-in overrides (formerly a separate [hypernym] section)
       assert.strictEqual(attrs.hypernym.target, 'entry');
       assert.strictEqual(attrs.hypernym.color, '#FF0000');
@@ -194,18 +194,18 @@ describe('almanac', () => {
       it('parses the attr map (name = key)', () => {
         const content = 'hypernym = { sync = "hyponym" }\n'
                       + 'author = {}\n'
-                      + 'id = { computed = true }\n';
+                      + 'id = { compute = true }\n';
         const data: AttrTypeData = loadAttrTypesFromString(content, '.toml');
         assert.strictEqual(Object.keys(data).length, 3);
         assert.strictEqual(data.hypernym.sync, 'hyponym');
         assert.ok('author' in data);
-        assert.strictEqual(data.id.computed, true);
+        assert.strictEqual(data.id.compute, true);
       });
 
-      it('parses computed flag', () => {
-        const content = 'id = { computed = true }\n';
+      it('parses compute flag', () => {
+        const content = 'id = { compute = true }\n';
         const data: AttrTypeData = loadAttrTypesFromString(content, '.toml');
-        assert.strictEqual(data.id.computed, true);
+        assert.strictEqual(data.id.compute, true);
       });
 
       it('parses folded-in overrides (target / color / directional)', () => {

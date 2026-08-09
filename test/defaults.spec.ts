@@ -18,8 +18,8 @@ describe('defaults (single source = src/default/*.toml)', () => {
   it('parses attrtypes straight from the .toml — the map (attr name → type)', () => {
     /* eslint-disable @typescript-eslint/no-explicit-any */
     const attrs = DEFAULT_ATTRTYPES as Record<string, any>;
-    // `open` behavior bound via computed = "open"
-    assert.strictEqual(attrs.open?.computed, 'open');
+    // `open` behavior bound via compute = "open"
+    assert.strictEqual(attrs.open?.compute, 'open');
     // title carries its case (this edit only lived in the .toml — now it flows through)
     assert.strictEqual(attrs.title?.case, 'lower case');
     // pdate + ptime both present as distinct keys

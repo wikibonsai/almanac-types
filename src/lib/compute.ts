@@ -1,8 +1,10 @@
+import { customAlphabet, nanoid } from 'nanoid';
+
 import type { Case } from './types';
 import { padZero } from './placeholder';
 
 /**
- * Pure computations for computed attrs — whatever derives an attr's value for a given
+ * Pure value functions for `compute` attrs — whatever derives an attr's value for a given
  * setting (title, later timestamps, etc.). Generic primitives (like `addAffixes` /
  * `fillPlaceholderData`) so every face — app, cli, vscode, ssg — computes identically.
  * The WRITE of the value into content (caml/yaml) and the event orchestration stay out
@@ -38,7 +40,7 @@ export function formatTitle(filename: string, c: Case): string {
 }
 
 // ---------------------------------------------------------------- timestamps
-// The VALUE function for the computed time attrs (ctime / mtime / vtime). Pure: the
+// The VALUE function for the `compute` time attrs (ctime / mtime / vtime). Pure: the
 // caller supplies the Date (create time, fs mtime, or visit time) — almanac never reads
 // the clock (keeps it deterministic + workflow-safe). LOCAL time. The format is a token
 // string — declared per-attr in t.attr.toml (soon attr.toml), like `case` for title.
@@ -85,4 +87,18 @@ export function formatDateTime(date: Date, format: string): string {
     .replace(/ss/g, padZero(date.getSeconds()))
     .replace(/ZZ/g, `${offSign}${offHH}${offMM}`)  // before Z, so ZZ isn't eaten as two Z
     .replace(/Z/g, `${offSign}${offHH}:${offMM}`);
+}
+
+// ---------------------------------------------------------------- id
+// The VALUE function for the `id` attr (nanoid). UNLIKE the derivations above this is
+// GENERATIVE, not a pure derivation — the id attr is write-ONCE (set on create, never
+// re-derived), so its non-determinism can't cause a save-loop. `alphabet` empty → nanoid's
+// default url-safe alphabet. The hook-binding (fire on `created`) lives in tendr-core; this
+// is only the value. (Design: design--compute-functions.md.)
+
+/** generate a fresh unique id — custom `alphabet` (empty → nanoid default) at `size` length. */
+export function generateId(opts: { alphabet?: string; size?: number } = {}): string {
+  const size: number = opts.size ?? 21;
+  const alphabet: string = opts.alphabet ?? '';
+  return (alphabet.length > 0) ? customAlphabet(alphabet, size)() : nanoid(size);
 }

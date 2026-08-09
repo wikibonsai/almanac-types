@@ -2,15 +2,15 @@
 
 antonym  = { sync = "antonym" }
 author   = {}
-ctime    = { computed = true }
+ctime    = { compute = true }
 hypernym = { sync = "hyponym", target = "entry", color = "#FF0000" }
 hyponym  = { sync = "hypernym", target = "entry", color = "#FF0000" }
-id       = { computed = true }
-mtime    = { computed = true }
-open     = { computed = "open" }
+id       = { compute = true }
+mtime    = { compute = true }
+open     = { compute = "open" }
 pdate    = {}
-ptime    = { computed = true }
+ptime    = { compute = true }
 subtitle = {}
 synonym  = { sync = "synonym" }
 title    = { case = "lower case" }
-vtime    = { computed = true }
+vtime    = { compute = true }

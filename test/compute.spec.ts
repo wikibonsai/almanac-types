@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { applyCase, formatTitle, formatDateTime } from '../src/index';
+import { applyCase, formatTitle, formatDateTime, generateId } from '../src/index';
 
 describe('compute', () => {
 
@@ -86,6 +86,30 @@ describe('compute', () => {
       it('full RFC 3339 timestamp with offset', () => {
         assert.strictEqual(formatDateTime(d, 'YYYY-MM-DDTHH:mm:ssZ'), `2020-01-05T09:03:07${sign}${hh}:${mm}`);
       });
+    });
+  });
+
+  describe('generateId', () => {
+    it('defaults to a 21-char url-safe id', () => {
+      const id: string = generateId();
+      assert.strictEqual(id.length, 21);
+      assert.match(id, /^[A-Za-z0-9_-]{21}$/);
+    });
+    it('honors a custom size', () => {
+      assert.strictEqual(generateId({ size: 8 }).length, 8);
+    });
+    it('honors a custom alphabet (only those chars, `size` long)', () => {
+      const id: string = generateId({ alphabet: 'abc', size: 12 });
+      assert.strictEqual(id.length, 12);
+      assert.match(id, /^[abc]{12}$/);
+    });
+    it('treats an empty alphabet as the default', () => {
+      const id: string = generateId({ alphabet: '', size: 10 });
+      assert.strictEqual(id.length, 10);
+      assert.match(id, /^[A-Za-z0-9_-]{10}$/);
+    });
+    it('generates unique ids', () => {
+      assert.notStrictEqual(generateId(), generateId());
     });
   });
 

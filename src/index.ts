@@ -27,6 +27,7 @@ export {
   applyCase,
   formatTitle,
   formatDateTime,
+  generateId,
 } from './lib/compute';
 
 export {
