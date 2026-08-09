@@ -50,10 +50,12 @@ export const CASES: readonly Case[] = [
 // are schema/display props (formerly the pulled-out `[name]` override section).
 export interface AttrType {
   sync?: string;
-  // `true` = an auto-managed value (legacy/generic). A STRING is a behavior-id that BINDS
-  // this attr (by its name/key) to a built-in behavior — e.g. `compute = "open"` makes
-  // the attr's URI value OS-openable. (Design: compute → behavior-id.)
-  compute?: boolean | string;
+  // binds this attr to a compute-FUNCTION (by name) from the function index — e.g.
+  // `compute = "created"` stamps a creation timestamp, `compute = "open"` makes the attr's
+  // URI OS-openable. Always a function-name string; params ride as sibling keys (→ ctx.args)
+  // and the function's hook + kind live tendr-core-side.
+  // (Design: _roadmap/design--compute-functions.md.)
+  compute?: string;
   case?: Case;
   target?: string;
   color?: string;
