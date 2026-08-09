@@ -61,7 +61,7 @@ const attrData: AttrTypeData = loadAttrTypes('./t.attr.toml');
 // attrData = {   // a map: attr name -> its type
 //   antonym:  { sync: 'antonym' },
 //   hypernym: { sync: 'hyponym', target: 'entry', color: '#FF0000' },
-//   id:       { computed: true },
+//   id:       { compute: 'id' },
 //   title:    { case: 'lower case' },
 //   ...
 // }
@@ -256,7 +256,7 @@ antonym  = { sync = "antonym" }
 author   = {}
 hypernym = { sync = "hyponym", target = "entry", color = "#FF0000" }
 hyponym  = { sync = "hypernym", target = "entry", color = "#FF0000" }
-id       = { computed = true }
+id       = { compute = "id" }
 synonym  = { sync = "synonym" }
 title    = { case = "lower case" }
 ```
@@ -269,8 +269,8 @@ Keep each entry an inline table (`name = { … }`); if you expand a long one to 
 Each value is an `AttrType` (the `name` is the map key, so it isn't a field):
 
 - **`sync`** — (optional) bidirectional sync partner. String. Symmetric when self-referencing (e.g. `synonym` syncs with `synonym`); asymmetric when cross-referencing (e.g. `hypernym` syncs with `hyponym` and vice versa) — editing one side auto-updates the other.
-- **`computed`** — (optional) `true` for a system-managed value, or a behavior-id string that binds a built-in behavior (e.g. `"open"`). See `[attr]` in [trug](https://github.com/wikibonsai/trug)'s config.
-- **`case`** — (optional) how a computed value (e.g. `title`) is cased. One of the `Case` set.
+- **`compute`** — (optional) a function-name string binding this attr to a compute-function from the function index (e.g. `"created"` stamps a creation timestamp, `"open"` makes the URI OS-openable). See `[attr]` in [trug](https://github.com/wikibonsai/trug)'s config.
+- **`case`** — (optional) how a value (e.g. the `title`) is cased. One of the `Case` set.
 - **`target`** — (optional) constrains which doctype this attr can point to. String, e.g. `author` targets `person`.
 - **`color`** — (optional) display color. Hex string.
 - **`directional`** — (optional) whether the relation is directional. Boolean.
