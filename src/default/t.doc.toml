@@ -40,6 +40,6 @@ emoji  = "📚"
 attrs  = ['title', 'subtitle', 'author', 'pdate']
 
 [daily]
-path   = "/log/"
+path   = "/daily-note/"
 emoji  = "📆"
 attrs  = ['title', 'id', 'ctime', 'mtime', 'vtime']
