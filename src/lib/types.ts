@@ -72,4 +72,4 @@ export interface PlaceholderData {
   date?: Date;
 }
 
-export const NODE_TYPE_DEFAULT = 'default';
+export const NODE_TYPE_DEFAULT = 'doc';

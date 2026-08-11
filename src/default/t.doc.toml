@@ -1,6 +1,6 @@
 # semtree-style type tree
 type_tree = """
-default
+doc
   <!-- tree -->
     index
     entry
@@ -11,7 +11,7 @@ default
 """
 # doctypes
 
-[default]
+[doc]
 path   = "/"
 color  = "#31AF31"
 attrs  = ['title', 'id', 'ctime', 'mtime', 'vtime']

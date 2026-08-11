@@ -9,7 +9,7 @@ import { effectiveAttrs } from '../src/lib/resolve';
 // the semtree-projected hierarchy when the dynamic ontology lands.
 describe('effectiveAttrs', () => {
   const types: DocOptsIndex = {
-    'default':    { path: '/', attrs: ['title', 'id', 'ctime', 'mtime', 'vtime'] },
+    'doc':        { path: '/', attrs: ['title', 'id', 'ctime', 'mtime', 'vtime'] },
     'entry':      { path: '/bonsai/entries/', attrs: ['hypernym', 'hyponym'] },
     'book':       { path: '/books/', attrs: ['title', 'subtitle', 'author'] },
     'daily-note': { path: '/daily-note/' },                       // no attrs at all
@@ -44,7 +44,7 @@ describe('effectiveAttrs', () => {
 
   it('the root type resolves to its own list (exclusions apply there too)', () => {
     assert.deepStrictEqual(
-      effectiveAttrs(types, 'default'),
+      effectiveAttrs(types, 'doc'),
       ['title', 'id', 'ctime', 'mtime', 'vtime']);
   });
 
@@ -66,7 +66,7 @@ describe('effectiveAttrs', () => {
 
   it('handles the string (non-array) attrs form', () => {
     const t: DocOptsIndex = {
-      'default': { attrs: 'title' as unknown as string[] },
+      'doc': { attrs: 'title' as unknown as string[] },
       'x': { attrs: 'mood' as unknown as string[] },
     };
     assert.deepStrictEqual(effectiveAttrs(t, 'x'), ['title', 'mood']);

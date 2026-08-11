@@ -42,7 +42,8 @@ describe('almanac', () => {
       assert.ok(typeof DEFAULT_DOCTYPES.type_tree === 'string');
       // nested types
       assert.ok(DEFAULT_DOCTYPES.types);
-      const dflt = DEFAULT_DOCTYPES.types!.default;
+      // the root doctype is named `doc` (renamed from `default`, 2026-08-11)
+      const dflt = DEFAULT_DOCTYPES.types!.doc;
       assert.ok(dflt);
       assert.strictEqual(dflt.path, '/');
       assert.strictEqual(dflt.color, '#31AF31');
@@ -78,7 +79,8 @@ describe('almanac', () => {
       assert.strictEqual(attrs.author.compute, undefined);
       // folded-in overrides (formerly a separate [hypernym] section)
       assert.strictEqual(attrs.hypernym.target, 'entry');
-      assert.strictEqual(attrs.hypernym.color, '#FF0000');
+      // color is now an EMPTY documented column in the chart — no value shipped
+      assert.strictEqual(attrs.hypernym.color, undefined);
     });
 
   });

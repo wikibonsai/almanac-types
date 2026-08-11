@@ -1,16 +1,17 @@
-# attr types — the map is the file (attr name = key)
+# attrtypes
 
-antonym  = { sync = "antonym" }
-author   = {}
-ctime    = { compute = "created" }
-hypernym = { sync = "hyponym", target = "entry", color = "#FF0000" }
-hyponym  = { sync = "hypernym", target = "entry", color = "#FF0000" }
-id       = { compute = "id" }
-mtime    = { compute = "modified" }
-open     = { compute = "open" }
-pdate    = {}
-ptime    = { compute = "published" }
-subtitle = {}
-synonym  = { sync = "synonym" }
-title    = { case = "lower case" }
-vtime    = { compute = "viewed" }
+#            type                compute                format/case        sync               target              color
+antonym  = { type = "string",                                              sync = "antonym"                                      }
+author   = { type = "string"                                                                                                     }
+ctime    = { type = "timestamp", compute = "created"                                                                             }
+hypernym = { type = "wiki",                                                sync = "hyponym",  target = "entry"                   }
+hyponym  = { type = "wiki",                                                sync = "hypernym", target = "entry"                   }
+id       = { type = "string",    compute = "id"                                                                                  }
+mtime    = { type = "timestamp", compute = "modified"                                                                            }
+open     = { type = "string",    compute = "open"                                                                                }
+pdate    = { type = "date"                                                                                                       }
+ptime    = { type = "timestamp", compute = "published"                                                                           }
+subtitle = { type = "string"                                                                                                     }
+synonym  = { type = "wiki",                                                 sync = "synonym"                                     }
+title    = { type = "string",                           case = "lower case"                                                      }
+vtime    = { type = "timestamp", compute = "viewed"                                                                              }
