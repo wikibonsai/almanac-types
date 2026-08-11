@@ -6,6 +6,8 @@ default
     entry
   <!-- source -->
     book
+  <!-- time -->
+    daily-note
 """
 # doctypes
 
@@ -36,3 +38,8 @@ path   = "/books/"
 prefix = "bk."
 emoji  = "📚"
 attrs  = ['title', 'subtitle', 'author', 'pdate']
+
+[daily]
+path   = "/log/"
+emoji  = "📆"
+attrs  = ['title', 'id', 'ctime', 'mtime', 'vtime']
