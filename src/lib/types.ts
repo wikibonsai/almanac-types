@@ -33,16 +33,18 @@ export type Case =
   | 'Train-Case'
   | 'Macro_Case'
   | 'lower case'
-  | 'kabob-case'
+  | 'kebab-case'
+  | 'kabob-case'  // deprecated misspelling — accepted as a 'kebab-case' alias
   | 'snake_case'
   | 'camelCase'
   | 'PascalCase'
   | 'none';
 
-/** the case options, in display order (for settings dropdowns). */
+/** the case options, in display order (for settings dropdowns).
+ *  NB: the legacy 'kabob-case' alias is accepted on input but not offered. */
 export const CASES: readonly Case[] = [
   'UPPER CASE', 'Title Case', 'Train-Case', 'Macro_Case', 'lower case',
-  'kabob-case', 'snake_case', 'camelCase', 'PascalCase', 'none',
+  'kebab-case', 'snake_case', 'camelCase', 'PascalCase', 'none',
 ];
 
 // An attr type — keyed by attr NAME in t.attr.toml (the map is the file). `sync` / `case`

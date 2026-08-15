@@ -12,7 +12,7 @@ describe('compute', () => {
       ['Train-Case', 'The-Quick-Brown-Fox'],
       ['Macro_Case', 'THE_QUICK_BROWN_FOX'],
       ['lower case', 'the quick brown fox'],
-      ['kabob-case', 'the-quick-brown-fox'],
+      ['kebab-case', 'the-quick-brown-fox'],
       ['snake_case', 'the_quick_brown_fox'],
       ['camelCase',  'theQuickBrownFox'],
       ['PascalCase', 'TheQuickBrownFox'],
@@ -29,6 +29,10 @@ describe('compute', () => {
       assert.strictEqual(applyCase('API-docs', 'PascalCase'), 'APIDocs');
     });
 
+    it("accepts the legacy 'kabob-case' spelling as a kebab-case alias", () => {
+      assert.strictEqual(applyCase(src, 'kabob-case' as any), 'the-quick-brown-fox');
+    });
+
     it('none returns the string untouched', () => {
       assert.strictEqual(applyCase('Weird_Mix-Case here', 'none'), 'Weird_Mix-Case here');
     });
@@ -37,7 +41,7 @@ describe('compute', () => {
   describe('formatTitle', () => {
     it('strips the path + .md, then cases', () => {
       assert.strictEqual(formatTitle('/vault/bonsai/entries/my-note.md', 'Title Case'), 'My Note');
-      assert.strictEqual(formatTitle('deep_work-notes', 'kabob-case'), 'deep-work-notes');
+      assert.strictEqual(formatTitle('deep_work-notes', 'kebab-case'), 'deep-work-notes');
     });
   });
 

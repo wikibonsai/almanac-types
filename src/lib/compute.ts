@@ -25,6 +25,7 @@ export function applyCase(str: string, c: Case): string {
     case 'Train-Case': return words.map(cap).join('-');
     case 'Macro_Case': return words.map(up).join('_');
     case 'lower case': return words.map(low).join(' ');
+    case 'kebab-case':
     case 'kabob-case': return words.map(low).join('-');
     case 'snake_case': return words.map(low).join('_');
     case 'camelCase':  return words.map((w: string, i: number): string => (i === 0 ? low(w) : cap(w))).join('');
