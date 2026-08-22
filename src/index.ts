@@ -17,6 +17,10 @@ export {
 } from './lib/resolve';
 
 export {
+  isCreatable,
+} from './lib/creatable';
+
+export {
   scaffold,
 } from './lib/scaffold';
 
