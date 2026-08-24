@@ -3,7 +3,7 @@
 [![A WikiBonsai Project](https://img.shields.io/badge/%F0%9F%8E%8B-A%20WikiBonsai%20Project-brightgreen)](https://github.com/wikibonsai/wikibonsai)
 [![NPM package](https://img.shields.io/npm/v/@wikibonsai/almanac)](https://npmjs.org/package/@wikibonsai/almanac)
 
-Type system (doctypes + attrtypes) that reads doctypes (`t.doc.toml`) and attrtypes (`t.attr.toml`) and defines the type system. Supports type resolution, affixes, placeholders, and validation.
+Type system that reads doctypes (`t.doc.toml`) and attrtypes (`t.attr.toml`) and defines the type system. Supports type resolution, affixes, placeholders, and validation.
 
 Supports both TOML and YAML formats.
 
@@ -12,7 +12,7 @@ Supports both TOML and YAML formats.
 ## Install
 
 ```bash
-npm install @wikibonsai/almanac
+$ npm install @wikibonsai/almanac
 ```
 
 ## Usage
