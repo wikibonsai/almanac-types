@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {
   check,
   validateSyncPairs,
-  validateTypeTree,
   validateDoctypeAttrs,
 } from '../src/index';
 
@@ -63,69 +62,7 @@ describe('almanac validate', () => {
     });
   });
 
-  describe('validateTypeTree', () => {
-
-    it('matching tree and sections', () => {
-      const docData: DocTypeData = {
-        type_tree: 'entry\n  book\n  person',
-        types: {
-          entry: { path: '/' },
-          book: { path: '/book/' },
-          person: { path: '/person/' },
-        },
-      };
-      const result: CheckResult = validateTypeTree(docData);
-      assert.strictEqual(result.warnings.length, 0);
-    });
-
-    it('orphan section not in tree', () => {
-      const docData: DocTypeData = {
-        type_tree: 'entry',
-        types: {
-          entry: { path: '/' },
-          orphan_section: { path: '/orphan/' },
-        },
-      };
-      const result: CheckResult = validateTypeTree(docData);
-      assert.strictEqual(result.warnings.length, 1);
-      assert.strictEqual(result.warnings[0].rule, 'section-orphan');
-      assert.ok(result.warnings[0].message.includes('orphan_section'));
-    });
-
-    it('tree ref without section', () => {
-      const docData: DocTypeData = {
-        type_tree: 'entry\n  book',
-        types: {
-          entry: { path: '/' },
-        },
-      };
-      const result: CheckResult = validateTypeTree(docData);
-      assert.strictEqual(result.warnings.length, 1);
-      assert.strictEqual(result.warnings[0].rule, 'tree-missing-section');
-      assert.ok(result.warnings[0].message.includes('book'));
-    });
-
-    it('skips HTML comment nodes', () => {
-      const docData: DocTypeData = {
-        type_tree: '<!-- tree -->\nentry',
-        types: {
-          entry: { path: '/' },
-        },
-      };
-      const result: CheckResult = validateTypeTree(docData);
-      assert.strictEqual(result.warnings.length, 0);
-    });
-
-    it('no type_tree — no warnings', () => {
-      const docData: DocTypeData = {
-        types: {
-          entry: { path: '/' },
-        },
-      };
-      const result: CheckResult = validateTypeTree(docData);
-      assert.strictEqual(result.warnings.length, 0);
-    });
-  });
+  // projection / chain-walk / instance validation → dynamic-ontology.spec.ts
 
   describe('validateDoctypeAttrs', () => {
 
@@ -155,7 +92,6 @@ describe('almanac validate', () => {
 
     it('only inspects nested types', () => {
       const docData: DocTypeData = {
-        type_tree: 'book',
         types: {
           book: { attrs: ['bogus'] },
         },
@@ -185,15 +121,14 @@ describe('almanac validate', () => {
         hypernym: { sync: 'hyponym' },   // sync-pair-missing (no hyponym)
       };
       const docData: DocTypeData = {
-        type_tree: 'entry',
         types: {
           entry: { path: '/' },
-          orphan_section: { path: '/orphan/' },   // section-orphan
+          book: { attrs: ['ghost'] },    // attr-unknown (ghost not in attrData)
         },
       };
       const result: CheckResult = check(docData, attrData);
       assert.ok(result.errors.length > 0);    // sync-pair-missing
-      assert.ok(result.warnings.length > 0);   // section-orphan
+      assert.ok(result.warnings.length > 0);   // attr-unknown
     });
 
     it('skip option works', () => {

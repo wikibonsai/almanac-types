@@ -52,54 +52,6 @@ export function validateSyncPairs(attrData: AttrTypeData): CheckResult {
 }
 
 /**
- * Types referenced in `type_tree` should have matching flat sections.
- * Flat sections that don't appear in `type_tree` → warning.
- * HTML comment nodes are skipped.
- */
-export function validateTypeTree(docData: DocTypeData): CheckResult {
-  const result: CheckResult = empty();
-  const tree: string | undefined = docData.type_tree;
-  if (!tree) return result;
-
-  // Parse type names from the semtree string (indented lines)
-  const treeNames = new Set<string>();
-  for (const line of tree.split('\n')) {
-    const trimmed: string = line.trim();
-    if (!trimmed) continue;
-    // Skip HTML comments
-    if (trimmed.startsWith('<!--') || trimmed.startsWith('-->') || trimmed.includes('<!--')) continue;
-    treeNames.add(trimmed);
-  }
-
-  // Type sections from the nested types object
-  const sectionNames: Set<string> = new Set<string>(
-    docData.types ? Object.keys(docData.types) : []
-  );
-
-  // Tree refs without flat sections
-  for (const name of treeNames) {
-    if (!sectionNames.has(name)) {
-      result.warnings.push({
-        rule: 'tree-missing-section',
-        message: `"${name}" appears in type_tree but has no matching section`,
-      });
-    }
-  }
-
-  // Flat sections not in tree
-  for (const name of sectionNames) {
-    if (!treeNames.has(name)) {
-      result.warnings.push({
-        rule: 'section-orphan',
-        message: `Section [${name}] is not referenced in type_tree`,
-      });
-    }
-  }
-
-  return result;
-}
-
-/**
  * Attrs listed in doctype definitions should exist as types in relData.
  */
 export function validateDoctypeAttrs(docData: DocTypeData, attrData: AttrTypeData): CheckResult {
@@ -125,6 +77,60 @@ export function validateDoctypeAttrs(docData: DocTypeData, attrData: AttrTypeDat
 }
 
 /**
+ * Validate a note INSTANCE's attrs against its doctype's effective schema (from
+ * `effectiveAttrs`) + the attrtype definitions. An expected attr that is missing →
+ * warning; a present attr whose value doesn't match the declared `type` → error.
+ *
+ * Value checks are basic (per-`type` format) and extensible. Wiki-REFERENCE resolution
+ * (does the target actually exist) is intentionally NOT here — that needs the index and
+ * is a consumer concern; almanac validates shape/format only.
+ */
+export function validateInstanceAttrs(
+  schema: string[],
+  attrData: AttrTypeData,
+  noteAttrs: Record<string, unknown>,
+): CheckResult {
+  const result: CheckResult = empty();
+  for (const name of schema) {
+    const value: unknown = noteAttrs[name];
+    if (value === undefined || value === null || value === '') {
+      result.warnings.push({
+        rule: 'attr-missing',
+        message: `expected attr "${name}" is missing`,
+      });
+      continue;
+    }
+    const def: AttrType | undefined = attrData[name];
+    if (!def || !def.type) continue;              // no declared type → nothing to check
+    if (!matchesType(value, def.type)) {
+      result.errors.push({
+        rule: 'attr-type-mismatch',
+        message: `attr "${name}" (${JSON.stringify(value)}) does not match type "${def.type}"`,
+      });
+    }
+  }
+  return result;
+}
+
+// A declared `type` may be a union ("string | wiki") — match any member.
+function matchesType(value: unknown, type: string): boolean {
+  return type.split('|')
+    .map((t: string): string => t.trim())
+    .some((t: string): boolean => matchesOne(value, t));
+}
+
+function matchesOne(value: unknown, type: string): boolean {
+  switch (type) {
+    case 'string':    return typeof value === 'string';
+    case 'wiki':      return typeof value === 'string';   // a ref; resolution is downstream
+    case 'date':      return typeof value === 'string'
+                        && (/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isNaN(Date.parse(value)));
+    case 'timestamp': return typeof value === 'string' && !Number.isNaN(Date.parse(value));
+    default:          return true;                          // unknown type → don't fail
+  }
+}
+
+/**
  * Runs all applicable sub-validators.
  */
 export function check(
@@ -137,10 +143,6 @@ export function check(
 
   if (relData) {
     if (!skip.has('sync-pairs'))     results.push(validateSyncPairs(relData));
-  }
-
-  if (docData) {
-    if (!skip.has('type-tree'))      results.push(validateTypeTree(docData));
   }
 
   if (docData && relData) {

@@ -11,6 +11,9 @@ export interface DocOpts {
   emoji?: string;
   root?: string;
   attrs?: string[] | string;
+  // explicit semtree node for this doctype (overrides the default `indexPrefix + name`
+  // → bare-name resolution used by project()); mirrors `template`.
+  node?: string;
 }
 
 export interface DocOptsIndex {
@@ -18,7 +21,8 @@ export interface DocOptsIndex {
 }
 
 export interface DocTypeData {
-  type_tree?: string;
+  // flat doctype sections; the hierarchy is projected from a supplied semtree
+  // (project() + effectiveAttrs), not carried here.
   resAttr?: boolean;
   types?: DocOptsIndex;
 }
@@ -51,6 +55,9 @@ export const CASES: readonly Case[] = [
 // are behavior fields; `compute` binds a behavior; `target` / `color` / `directional`
 // are schema/display props (formerly the pulled-out `[name]` override section).
 export interface AttrType {
+  // the attr's value TYPE — string | wiki | date | timestamp (unions allowed, e.g.
+  // "string | wiki"). Drives instance schema validation (validateInstanceAttrs).
+  type?: string;
   sync?: string;
   // binds this attr to a compute-FUNCTION (by name) from the function index — e.g.
   // `compute = "created"` stamps a creation timestamp, `compute = "open"` makes the attr's

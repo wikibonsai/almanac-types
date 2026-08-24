@@ -12,7 +12,7 @@ import {
 describe('defaults (single source = src/default/*.toml)', () => {
   it('raw-imports the manifests as their string content', () => {
     assert.match(DEFAULT_ATTR_TOML, /^\s*antonym\s*=/m);
-    assert.match(DEFAULT_DOC_TOML, /type_tree/);
+    assert.match(DEFAULT_DOC_TOML, /\[doc\]/);   // flat doctype sections (no type_tree)
   });
 
   it('parses attrtypes straight from the .toml — the map (attr name → type)', () => {
@@ -40,8 +40,5 @@ describe('defaults (single source = src/default/*.toml)', () => {
     assert.strictEqual(types['daily-note'].prefix, undefined);
     assert.strictEqual(types['daily-note'].suffix, undefined);
     assert.ok(types['daily-note'].path, 'daily-note has a home path');
-    // and it appears in the type tree
-    const tree: string = DEFAULT_DOC_TOML.match(/type_tree = """([\s\S]*?)"""/)?.[1] ?? '';
-    assert.match(tree, /daily-note/);
   });
 });

@@ -37,9 +37,6 @@ describe('almanac', () => {
     // live in trug's [doc] config section — see trug/test/load.spec.ts
 
     it('DEFAULT_DOCTYPES loaded from t.doc.toml', () => {
-      // type_tree
-      assert.ok(DEFAULT_DOCTYPES.type_tree);
-      assert.ok(typeof DEFAULT_DOCTYPES.type_tree === 'string');
       // nested types
       assert.ok(DEFAULT_DOCTYPES.types);
       // the root doctype is named `doc` (renamed from `default`, 2026-08-11)

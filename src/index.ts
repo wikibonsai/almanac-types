@@ -14,6 +14,7 @@ export {
 export {
   resolve,
   effectiveAttrs,
+  project,
 } from './lib/resolve';
 
 export {
@@ -67,8 +68,8 @@ export {
 export {
   check,
   validateSyncPairs,
-  validateTypeTree,
   validateDoctypeAttrs,
+  validateInstanceAttrs,
 } from './lib/validate';
 
 export type {

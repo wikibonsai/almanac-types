@@ -2,7 +2,6 @@ import toml from '@iarna/toml';
 import * as yaml from 'js-yaml';
 
 import type { DocOpts, DocOptsIndex, DocTypeData, AttrTypeData } from './types';
-import { TOP_RESERVED } from './const';
 
 
 function subtreeHasTruthyAttr(node: unknown): boolean {
@@ -25,11 +24,8 @@ function finalizeDocTypeData(raw: Record<string, unknown>): DocTypeData {
   const result: DocTypeData = {};
   const types: DocOptsIndex = {};
   for (const [key, val] of Object.entries(raw)) {
-    if (key === 'type_tree' && typeof val === 'string') {
-      result.type_tree = val;
-    } else if (TOP_RESERVED.has(key)) {
-      continue;
-    } else if (val && typeof val === 'object' && !Array.isArray(val)) {
+    // every object section is a doctype; non-object top-level keys are ignored
+    if (val && typeof val === 'object' && !Array.isArray(val)) {
       types[key] = val as DocOpts;
     }
   }

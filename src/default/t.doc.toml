@@ -1,15 +1,5 @@
-# semtree-style type tree
-type_tree = """
-doc
-  <!-- tree -->
-    index
-    entry
-  <!-- source -->
-    book
-  <!-- time -->
-    daily-note
-"""
-# doctypes
+# doctypes — flat sections. the type hierarchy is read from the garden semtree
+# (projected onto the doctype nodes) at load time.
 
 [doc]
 path   = "/"
@@ -39,7 +29,7 @@ prefix = "bk."
 emoji  = "📚"
 attrs  = ['title', 'subtitle', 'author', 'pdate']
 
-[daily]
+[daily-note]
 path   = "/daily-note/"
 emoji  = "📆"
 attrs  = ['title', 'id', 'ctime', 'mtime', 'vtime']
