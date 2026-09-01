@@ -74,7 +74,7 @@ export function splitTemplateAttrs(templateBody: string): {
  * body so the result carries exactly ONE attrbox. Auto-fills `title` (from the
  * name) and `id` (from the placeholder); every other key is left blank so it
  * stays discoverable. No `type_tree`/inheritance is consulted here — pass the
- * effective (inherited) list in `docOpts.attrs` (see `effectiveAttrs`).
+ * effective (inherited) list in `docOpts.attrs` (see `actualAttrs`).
  *
  * @param docOpts     - the resolved doctype's config
  * @param name        - the new note's base name (caller-normalized)

@@ -18,11 +18,11 @@ import {
   padZero,
   convertPlaceholderToRegex,
   fillPlaceholderData,
-} from '../src/index';
+} from '../../src/index';
 
-import { loadDocTypes, loadAttrTypes, DEFAULT_DOCTYPES, DEFAULT_ATTRTYPES } from '../src/node';
+import { loadDocTypes, loadAttrTypes, DEFAULT_DOCTYPES, DEFAULT_ATTRTYPES } from '../../src/node';
 
-import type { DocOptsIndex, DocTypeData, AttrTypeData } from '../src/index';
+import type { DocOptsIndex, DocTypeData, AttrTypeData } from '../../src/index';
 
 
 describe('almanac', () => {

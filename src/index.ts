@@ -13,9 +13,12 @@ export {
 
 export {
   resolve,
-  effectiveAttrs,
-  project,
+  actualAttrs,
 } from './lib/resolve';
+
+export {
+  project,
+} from './lib/project';
 
 export {
   isCreatable,

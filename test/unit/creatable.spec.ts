@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { isCreatable } from '../src/index';
-import type { DocOpts } from '../src/index';
+import { isCreatable } from '../../src/index';
+import type { DocOpts } from '../../src/index';
 
 // isCreatable v0 — behaviour-preserving, state-only. zombie|void are creatable
 // (offer "click to create"); live is not (a document already backs it). The

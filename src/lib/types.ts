@@ -22,7 +22,7 @@ export interface DocOptsIndex {
 
 export interface DocTypeData {
   // flat doctype sections; the hierarchy is projected from a supplied semtree
-  // (project() + effectiveAttrs), not carried here.
+  // (project() + actualAttrs), not carried here.
   resAttr?: boolean;
   types?: DocOptsIndex;
 }

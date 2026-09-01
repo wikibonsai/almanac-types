@@ -3,7 +3,7 @@
 [![A WikiBonsai Project](https://img.shields.io/badge/%F0%9F%8E%8B-A%20WikiBonsai%20Project-brightgreen)](https://github.com/wikibonsai/wikibonsai)
 [![NPM package](https://img.shields.io/npm/v/@wikibonsai/almanac)](https://npmjs.org/package/@wikibonsai/almanac)
 
-Type system that reads doctypes (`t.doc.toml`) and attrtypes (`t.attr.toml`) and defines the type system. Supports type resolution, affixes, placeholders, and validation.
+`almanc` is a type system that reads doctypes (`t.doc.toml`) and attrtypes (`t.attr.toml`) with tree information ([`semtree`](https://github.com/wikibonsai/semtree)). Supports type resolution, affixes, placeholders, and validation.
 
 Supports both TOML and YAML formats.
 
@@ -14,6 +14,44 @@ Supports both TOML and YAML formats.
 ```bash
 $ npm install @wikibonsai/almanac
 ```
+
+## Use
+
+```toml
+# t.doc.toml
+
+[doc]
+path   = "/"
+color  = "#31AF31"
+attrs  = ['title', 'id', 'ctime', 'mtime', 'vtime']
+
+[index]
+path   = "/tree/index/"
+prefix = "i."
+emoji  = "🗄"
+# emoji = "🪵" ; tree.trunk
+color  = "#F0C61F"
+attrs  = []
+
+[entry]
+path   = "/tree/entries/"
+emoji  = "🏷"
+color  = "#31AF31"
+# emoji  = "🍃"; tree.leaf
+attrs = ['hypernym', 'hyponym', 'synonym', 'antonym']
+```
+
+```toml
+# t.attr.toml
+
+ctime    = { type = "timestamp", compute = "created"                        }
+id       = { type = "string",    compute = "id"                             }
+mtime    = { type = "timestamp", compute = "modified"                       }
+title    = { type = "string",                           case = "lower case" }
+vtime    = { type = "timestamp", compute = "viewed"                         }
+```
+
+Tree information can be built from the [`semtree`](https://github.com/wikibonsai/semtree) package.
 
 ## Usage
 
@@ -174,7 +212,7 @@ Generate a new note's skeleton from a doctype's `DocOpts` — content-*generatio
 import { scaffold } from 'almanac';
 
 const res = scaffold(
-  { path: '/books/', prefix: 'bk.', attrs: ['title', 'author'] },  // DocOpts (pass the EFFECTIVE attrs — see effectiveAttrs)
+  { path: '/books/', prefix: 'bk.', attrs: ['title', 'author'] },  // DocOpts (pass the EFFECTIVE attrs — see actualAttrs)
   'deep-work',                                                     // base name
   { id: 'abc123', date: new Date() },                              // placeholder data
   ': author :: TODO\n\n# :title\n',                               // optional template (body may open with an attr block)
@@ -196,8 +234,8 @@ const res = scaffold(
 
 A generated note's attrs resolve across three layers — the result always carries exactly **one** attrbox:
 
-1. **Inherited schema** — the doctype's ancestors in the type projection (`effectiveAttrs` with a `project()` chain): root-most first, first occurrence wins position, no duplicates, `!attr` anywhere in the chain excludes that attr globally.
-2. **Own schema** — the doctype's `attrs` list appends after the inherited set (`effectiveAttrs` output = layers 1+2, passed as `docOpts.attrs`).
+1. **Inherited schema** — the doctype's ancestors in the type projection (`actualAttrs` with a `project()` chain): root-most first, first occurrence wins position, no duplicates, `!attr` anywhere in the chain excludes that attr globally.
+2. **Own schema** — the doctype's `attrs` list appends after the inherited set (`actualAttrs` output = layers 1+2, passed as `docOpts.attrs`).
 3. **Template attr block** — a template may OPEN with caml attr lines (`splitTemplateAttrs`); they resolve against the schema: template-only keys append (template order), a **non-blank** template value overrides the scaffold default, a blank one is a no-op (the auto-filled `title` survives). `id` is scaffold-owned — a template id value is ignored — and the block is stripped from the body.
 
 Value precedence, lowest → highest: scaffold defaults (blank keys, auto `title`, `placeholder.id`) → non-blank template values. Attr lines past the first body line are body, not schema.

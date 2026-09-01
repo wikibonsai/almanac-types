@@ -78,7 +78,7 @@ export function validateDoctypeAttrs(docData: DocTypeData, attrData: AttrTypeDat
 
 /**
  * Validate a note INSTANCE's attrs against its doctype's effective schema (from
- * `effectiveAttrs`) + the attrtype definitions. An expected attr that is missing →
+ * `actualAttrs`) + the attrtype definitions. An expected attr that is missing →
  * warning; a present attr whose value doesn't match the declared `type` → error.
  *
  * Value checks are basic (per-`type` format) and extensible. Wiki-REFERENCE resolution

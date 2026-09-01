@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 
-import type { DocOptsIndex } from '../src/lib/types';
-import { effectiveAttrs } from '../src/lib/resolve';
+import type { DocOptsIndex } from '../../src/lib/types';
+import { actualAttrs } from '../../src/lib/resolve';
 
 // "default applies to everything, overridable": every doctype implicitly inherits
 // the root type's attrs; its own list APPENDS (order: root first), and a `!attr`
 // entry EXCLUDES an inherited attr. Flat one-level rule for now — generalizes to
 // the semtree-projected hierarchy when the dynamic ontology lands.
-describe('effectiveAttrs', () => {
+describe('actualAttrs', () => {
   const types: DocOptsIndex = {
     'doc':        { path: '/', attrs: ['title', 'id', 'ctime', 'mtime', 'vtime'] },
     'entry':      { path: '/tree/entries/', attrs: ['hypernym', 'hyponym'] },
@@ -19,38 +19,38 @@ describe('effectiveAttrs', () => {
 
   it('a doctype with no attrs inherits the root set verbatim', () => {
     assert.deepStrictEqual(
-      effectiveAttrs(types, 'daily-note'),
+      actualAttrs(types, 'daily-note'),
       ['title', 'id', 'ctime', 'mtime', 'vtime']);
   });
 
   it('own attrs APPEND after the inherited set (no duplicates)', () => {
     assert.deepStrictEqual(
-      effectiveAttrs(types, 'entry'),
+      actualAttrs(types, 'entry'),
       ['title', 'id', 'ctime', 'mtime', 'vtime', 'hypernym', 'hyponym']);
     // `title` declared both places → appears once, in root position
     assert.deepStrictEqual(
-      effectiveAttrs(types, 'book'),
+      actualAttrs(types, 'book'),
       ['title', 'id', 'ctime', 'mtime', 'vtime', 'subtitle', 'author']);
   });
 
   it('`!attr` EXCLUDES an inherited attr (override by exclusion)', () => {
     assert.deepStrictEqual(
-      effectiveAttrs(types, 'scratch'),
+      actualAttrs(types, 'scratch'),
       ['title', 'id', 'ctime']);
     assert.deepStrictEqual(
-      effectiveAttrs(types, 'log'),
+      actualAttrs(types, 'log'),
       ['id', 'ctime', 'mtime', 'vtime', 'mood']);
   });
 
   it('the root type resolves to its own list (exclusions apply there too)', () => {
     assert.deepStrictEqual(
-      effectiveAttrs(types, 'doc'),
+      actualAttrs(types, 'doc'),
       ['title', 'id', 'ctime', 'mtime', 'vtime']);
   });
 
   it('unknown doctype → just the inherited root set', () => {
     assert.deepStrictEqual(
-      effectiveAttrs(types, 'nope'),
+      actualAttrs(types, 'nope'),
       ['title', 'id', 'ctime', 'mtime', 'vtime']);
   });
 
@@ -60,7 +60,7 @@ describe('effectiveAttrs', () => {
       'note': { path: '/notes/', attrs: ['mood'] },
     };
     assert.deepStrictEqual(
-      effectiveAttrs(t, 'note', { root: 'doc' }),
+      actualAttrs(t, 'note', { root: 'doc' }),
       ['title', 'id', 'mood']);
   });
 
@@ -69,11 +69,11 @@ describe('effectiveAttrs', () => {
       'doc': { attrs: 'title' as unknown as string[] },
       'x': { attrs: 'mood' as unknown as string[] },
     };
-    assert.deepStrictEqual(effectiveAttrs(t, 'x'), ['title', 'mood']);
+    assert.deepStrictEqual(actualAttrs(t, 'x'), ['title', 'mood']);
   });
 
   it('no root type declared → own attrs only', () => {
     const t: DocOptsIndex = { 'x': { attrs: ['a', '!b'] } };
-    assert.deepStrictEqual(effectiveAttrs(t, 'x'), ['a']);
+    assert.deepStrictEqual(actualAttrs(t, 'x'), ['a']);
   });
 });

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { applyCase, formatTitle, formatDateTime, generateId } from '../src/index';
+import { applyCase, formatTitle, formatDateTime, generateId } from '../../src/index';
 
 describe('compute', () => {
 

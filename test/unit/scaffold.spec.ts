@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { scaffold, fillPlaceholderBody } from '../src/index';
-import type { DocOpts } from '../src/index';
+import { scaffold, fillPlaceholderBody } from '../../src/index';
+import type { DocOpts } from '../../src/index';
 
 
 describe('scaffold', () => {

@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 
-import type { DocOptsIndex, AttrTypeData } from '../src/lib/types';
-import { project, effectiveAttrs } from '../src/lib/resolve';
-import { validateInstanceAttrs } from '../src/lib/validate';
+import type { DocOptsIndex, AttrTypeData } from '../../src/lib/types';
+import { project } from '../../src/lib/project';
+import { actualAttrs } from '../../src/lib/resolve';
+import { validateInstanceAttrs } from '../../src/lib/validate';
 
 // Minimal dynamic ontology: the doctype hierarchy is PROJECTED from a supplied semtree
 // (a child->parent map of the garden), not a hand-authored type_tree. project() walks
 // the tree keeping only REGISTERED doctype ancestors — non-doctype intermediate nodes
-// contribute nothing. effectiveAttrs unions attrs along that chain (root `doc` applies
+// contribute nothing. actualAttrs unions attrs along that chain (root `doc` applies
 // to everything). validateInstanceAttrs checks a note's attrs against the schema.
 
 describe('project (semtree -> doctype ancestry)', () => {
@@ -37,7 +38,7 @@ describe('project (semtree -> doctype ancestry)', () => {
     assert.ok(!project(parents, docTypeOpts)['scifi'].includes('genre'));   // the crux
   });
 
-  it('a doctype with no tree node → just itself (doc = root type, applied by effectiveAttrs)', () => {
+  it('a doctype with no tree node → just itself (doc = root type, applied by actualAttrs)', () => {
     assert.deepStrictEqual(project(parents, docTypeOpts)['doc'], ['doc']);
   });
 
@@ -59,7 +60,7 @@ describe('project (semtree -> doctype ancestry)', () => {
   });
 });
 
-describe('effectiveAttrs with a projected chain', () => {
+describe('actualAttrs with a projected chain', () => {
   const types: DocOptsIndex = {
     doc:   { attrs: ['title', 'id'] },
     book:  { attrs: ['author', 'pdate'] },
@@ -68,25 +69,25 @@ describe('effectiveAttrs with a projected chain', () => {
 
   it('additive inheritance along the doctype chain (book > scifi)', () => {
     assert.deepStrictEqual(
-      effectiveAttrs(types, 'scifi', { chain: ['doc', 'book', 'scifi'] }),
+      actualAttrs(types, 'scifi', { chain: ['doc', 'book', 'scifi'] }),
       ['title', 'id', 'author', 'pdate', 'science-topics']);
   });
 
   it('a mid-chain doctype gets only its ancestors (book → doc + book)', () => {
     assert.deepStrictEqual(
-      effectiveAttrs(types, 'book', { chain: ['doc', 'book'] }),
+      actualAttrs(types, 'book', { chain: ['doc', 'book'] }),
       ['title', 'id', 'author', 'pdate']);
   });
 
   it('root `doc` applies even if the chain omits it', () => {
     assert.deepStrictEqual(
-      effectiveAttrs(types, 'scifi', { chain: ['book', 'scifi'] }),
+      actualAttrs(types, 'scifi', { chain: ['book', 'scifi'] }),
       ['title', 'id', 'author', 'pdate', 'science-topics']);
   });
 
   it('no chain → flat root + self (backward-compatible)', () => {
     assert.deepStrictEqual(
-      effectiveAttrs(types, 'book'),
+      actualAttrs(types, 'book'),
       ['title', 'id', 'author', 'pdate']);
   });
 
@@ -97,7 +98,7 @@ describe('effectiveAttrs with a projected chain', () => {
       scifi: { attrs: ['!id', 'science-topics'] },
     };
     assert.deepStrictEqual(
-      effectiveAttrs(t, 'scifi', { chain: ['doc', 'book', 'scifi'] }),
+      actualAttrs(t, 'scifi', { chain: ['doc', 'book', 'scifi'] }),
       ['title', 'author', 'science-topics']);
   });
 });
