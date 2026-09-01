@@ -7,18 +7,18 @@ color  = "#31AF31"
 attrs  = ['title', 'id', 'ctime', 'mtime', 'vtime']
 
 [index]
-path   = "/bonsai/index/"
+path   = "/tree/index/"
 prefix = "i."
 emoji  = "🗄"
-# emoji = "🪵" ; bonsai.trunk
+# emoji = "🪵" ; tree.trunk
 color  = "#F0C61F"
 attrs  = []
 
 [entry]
-path   = "/bonsai/entries/"
+path   = "/tree/entries/"
 emoji  = "🏷"
 color  = "#31AF31"
-# emoji  = "🍃"; bonsai.leaf
+# emoji  = "🍃"; tree.leaf
 attrs = ['hypernym', 'hyponym', 'synonym', 'antonym']
 
 # todo: should example types be added by default?

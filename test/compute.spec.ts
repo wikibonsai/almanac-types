@@ -40,7 +40,7 @@ describe('compute', () => {
 
   describe('formatTitle', () => {
     it('strips the path + .md, then cases', () => {
-      assert.strictEqual(formatTitle('/vault/bonsai/entries/my-note.md', 'Title Case'), 'My Note');
+      assert.strictEqual(formatTitle('/vault/tree/entries/my-note.md', 'Title Case'), 'My Note');
       assert.strictEqual(formatTitle('deep_work-notes', 'kebab-case'), 'deep-work-notes');
     });
   });

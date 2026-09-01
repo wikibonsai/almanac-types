@@ -144,6 +144,17 @@ const filled: string = fillPlaceholderData(':date.daily', {
 // filled = '2024-01-15.daily'
 ```
 
+#### `fillPlaceholderBody()`
+
+Body-side fill: `:title` plus the date vocab, **globally** (headings and repeated tokens all fill; filenames use `fillPlaceholderData`, which replaces only the first occurrence). `:id` is never filled — the durable id is stamped at write-time, into the attr block only.
+
+```typescript
+import { fillPlaceholderBody } from 'almanac';
+
+const filled: string = fillPlaceholderBody('# :title\n\n:date', 'My Note', new Date(2024, 0, 15));
+// filled = '# My Note\n\n2024-01-15'
+```
+
 #### `convertPlaceholderToRegex()`
 
 ```typescript
@@ -151,6 +162,56 @@ import { convertPlaceholderToRegex } from 'almanac';
 
 const regex: RegExp = convertPlaceholderToRegex(':date.', 'prefix');
 // regex = /^\d{4}-\d{2}-\d{2}\./
+```
+
+### Scaffold
+
+#### `scaffold()`
+
+Generate a new note's skeleton from a doctype's `DocOpts` — content-*generation* only; file-*writing* is the caller's job.
+
+```typescript
+import { scaffold } from 'almanac';
+
+const res = scaffold(
+  { path: '/books/', prefix: 'bk.', attrs: ['title', 'author'] },  // DocOpts (pass the EFFECTIVE attrs — see effectiveAttrs)
+  'deep-work',                                                     // base name
+  { id: 'abc123', date: new Date() },                              // placeholder data
+  ': author :: TODO\n\n# :title\n',                               // optional template (body may open with an attr block)
+  'Deep Work',                                                     // optional explicit title
+  { ensureId: true, camlFormat: { format: 'pretty', prefix: true } },
+);
+// res.filename = 'bk.deep-work'
+// res.attrs    = { title: 'Deep Work', id: 'abc123', author: 'TODO' }
+// res.body     = '# :title\n'   (template attr block STRIPPED)
+// res.content  = ': title  :: Deep Work\n: id     :: abc123\n: author :: TODO\n\n# :title\n'
+```
+
+`ScaffoldOpts`:
+
+- **`ensureId`** — `id` is ALWAYS in the block (blank unless `placeholder.id`), after `title` when present; the write layer stamps the durable id in place.
+- **`camlFormat`** — serialize `content`'s attr block through [caml-mkdn](https://github.com/wikibonsai/caml-mkdn)'s `dump` in the vault's `caml_space` / `caml_prefix` style. Absent → a simple unaligned hand-format.
+
+#### Attr Resolution
+
+A generated note's attrs resolve across three layers — the result always carries exactly **one** attrbox:
+
+1. **Inherited schema** — the doctype's ancestors in the type projection (`effectiveAttrs` with a `project()` chain): root-most first, first occurrence wins position, no duplicates, `!attr` anywhere in the chain excludes that attr globally.
+2. **Own schema** — the doctype's `attrs` list appends after the inherited set (`effectiveAttrs` output = layers 1+2, passed as `docOpts.attrs`).
+3. **Template attr block** — a template may OPEN with caml attr lines (`splitTemplateAttrs`); they resolve against the schema: template-only keys append (template order), a **non-blank** template value overrides the scaffold default, a blank one is a no-op (the auto-filled `title` survives). `id` is scaffold-owned — a template id value is ignored — and the block is stripped from the body.
+
+Value precedence, lowest → highest: scaffold defaults (blank keys, auto `title`, `placeholder.id`) → non-blank template values. Attr lines past the first body line are body, not schema.
+
+#### `splitTemplateAttrs()`
+
+The template splitter, exported for reuse (e.g. a lint pass flagging attr-bearing templates):
+
+```typescript
+import { splitTemplateAttrs } from 'almanac';
+
+const { attrs, body } = splitTemplateAttrs(': tldr :: TODO\n\n# Heading\n');
+// attrs = [['tldr', 'TODO']]
+// body  = '# Heading\n'
 ```
 
 ### Checks
@@ -220,10 +281,10 @@ path = "/daily"
 ### DocType Properties
 
 - **`attr`** — whether to use metadata in doctype resolution. When set to `true`, the metadata resolution step is included for that doctype. If you omit `attr` on every doctype, frontmatter `type` is ignored for resolution entirely.
-- **`attrs`** — polymorphic: array of inline attribute names (e.g. `['title', 'author']`) or a string template reference (e.g. `"t.book"`). Template takes precedence at runtime if both exist.
+- **`attrs`** — the doctype's attr schema: array of attribute names (e.g. `['title', 'author']`; a bare string is a single name). Prefix a name with `!` to EXCLUDE an inherited attr. Template-declared attrs resolve against this schema at scaffold time — see Attr Resolution above.
 - **`color`** — display color. Hex string, e.g. `"#FF0000"`.
 - **`emoji`** — display emoji. String, e.g. `"🏷"`.
-- **`template`** — template file reference. String.
+- **`template`** — template file reference (stem; the consumer resolves `<templateDir>/<templatePrefix><template>.md`). Templates are body-first, but MAY open with an attr block — it resolves against the schema instead of doubling up (see Attr Resolution).
 - **`root`** — root path override. String.
 - **`suffix`** — filename suffix. String.
 - **`path`** — directory path for this type. String, e.g. `"/books/"`.

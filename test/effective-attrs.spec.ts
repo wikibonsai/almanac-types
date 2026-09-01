@@ -10,7 +10,7 @@ import { effectiveAttrs } from '../src/lib/resolve';
 describe('effectiveAttrs', () => {
   const types: DocOptsIndex = {
     'doc':        { path: '/', attrs: ['title', 'id', 'ctime', 'mtime', 'vtime'] },
-    'entry':      { path: '/bonsai/entries/', attrs: ['hypernym', 'hyponym'] },
+    'entry':      { path: '/tree/entries/', attrs: ['hypernym', 'hyponym'] },
     'book':       { path: '/books/', attrs: ['title', 'subtitle', 'author'] },
     'daily-note': { path: '/daily-note/' },                       // no attrs at all
     'scratch':    { path: '/scratch/', attrs: ['!vtime', '!mtime'] },
