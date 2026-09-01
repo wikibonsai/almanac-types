@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { scaffold } from '../src/index';
+import { scaffold, fillPlaceholderBody } from '../src/index';
 import type { DocOpts } from '../src/index';
 
 
@@ -151,6 +151,75 @@ describe('scaffold', () => {
       assert.deepStrictEqual(Object.keys(res.attrs), ['title', 'tldr']);
     });
 
+  });
+
+  // consumer policy knobs (moved down from tendr-app, 2026-09-01): id-presence
+  // + caml serialization style live HERE so every consumer shares them.
+  describe('scaffold opts', () => {
+
+    it('ensureId: id ALWAYS in the block, blank, after title', () => {
+      const res = scaffold({ attrs: ['title', 'tldr'] }, 'foo', {}, undefined, undefined, { ensureId: true });
+      assert.deepStrictEqual(Object.keys(res.attrs), ['title', 'id', 'tldr']);
+      assert.strictEqual(res.attrs['id'], '');
+    });
+
+    it('ensureId with no title → id first', () => {
+      const res = scaffold({ attrs: ['tldr'] }, 'foo', {}, undefined, undefined, { ensureId: true });
+      assert.deepStrictEqual(Object.keys(res.attrs), ['id', 'tldr']);
+    });
+
+    it('ensureId is a no-op when the schema already declares id', () => {
+      const res = scaffold({ attrs: ['id', 'title'] }, 'foo', { id: 'X' }, undefined, undefined, { ensureId: true });
+      assert.deepStrictEqual(Object.keys(res.attrs), ['id', 'title']);
+      assert.strictEqual(res.attrs['id'], 'X');
+    });
+
+    it('camlFormat: content serializes via caml.dump (pretty aligns keys, lines trimmed)', () => {
+      const res = scaffold({ attrs: ['title', 'tldr'] }, 'foo', {}, 'body\n', undefined,
+        { camlFormat: { format: 'pretty', prefix: true } });
+      assert.strictEqual(res.content, ': title :: foo\n: tldr  ::\n\nbody\n');
+    });
+
+    it('camlFormat pad + no prefix', () => {
+      const res = scaffold({ attrs: ['title'] }, 'foo', {}, undefined, undefined,
+        { camlFormat: { format: 'pad', prefix: false } });
+      assert.strictEqual(res.content, 'title :: foo\n\n');
+    });
+
+  });
+
+});
+
+// body-side placeholder fill (moved down from tendr-app's wizard, 2026-09-01):
+// fills :title + the date vocab GLOBALLY (headings, repeated tokens); filenames
+// use fillPlaceholderData (first occurrence only). :id is never filled — the
+// durable id is stamped at write-time into the attr block only.
+describe('fillPlaceholderBody', () => {
+
+  const d: Date = new Date('2020-01-02T03:04:00');
+
+  it('fills :title into headings, every occurrence', () => {
+    assert.strictEqual(fillPlaceholderBody('# :title\n\n:title again', 'My Note', d), '# My Note\n\nMy Note again');
+  });
+
+  it('fills the date vocab', () => {
+    assert.strictEqual(fillPlaceholderBody(':date :year-:month-:day :hour::minute', 'x', d), '2020-01-02 2020-01-02 03:04');
+  });
+
+  it('keeps $-sequences in titles verbatim (replacer fn, no regex magic)', () => {
+    assert.strictEqual(fillPlaceholderBody(':title', 'a$&b', d), 'a$&b');
+  });
+
+  it('leaves longer identifiers alone (:titlecase is not :title)', () => {
+    assert.strictEqual(fillPlaceholderBody(':titlecase', 'x', d), ':titlecase');
+  });
+
+  it('does NOT fill :id', () => {
+    assert.strictEqual(fillPlaceholderBody(':id', 'x', d), ':id');
+  });
+
+  it('no-op on placeholder-free bodies', () => {
+    assert.strictEqual(fillPlaceholderBody('plain', 'x', d), 'plain');
   });
 
 });

@@ -1,3 +1,5 @@
+import * as caml from 'caml-mkdn';
+
 import { addAffixes } from './affix';
 import { fillPlaceholderData } from './placeholder';
 import type { DocOpts, PlaceholderData } from './types';
@@ -8,6 +10,23 @@ export interface ScaffoldResult {
   attrs: Record<string, string>; // resolved attr keys (schema + template), auto fields stamped
   body: string;                  // template body with any leading attr block STRIPPED
   content: string;               // CAML attr block + body
+}
+
+/** trug `[format]` caml attr-line shape (caml_space / caml_prefix) */
+export interface CamlFormat {
+  format: 'pretty' | 'pad' | 'none';
+  prefix: boolean;
+}
+
+/** consumer policy knobs (moved down from tendr-app, 2026-09-01) */
+export interface ScaffoldOpts {
+  /** `id` ALWAYS in the block, BLANK unless placeholder.id — after `title`
+   *  when present. The write layer stamps the durable id in place. */
+  ensureId?: boolean;
+  /** serialize `content`'s attr block through caml-mkdn's dump (the canonical
+   *  CAML serializer) in the vault's style; absent = the simple unaligned
+   *  hand-format (backward-compatible). */
+  camlFormat?: CamlFormat;
 }
 
 /** a leading single-line caml attr line: `: key :: value` (prefix colon optional) */
@@ -62,6 +81,7 @@ export function scaffold(
   placeholder: PlaceholderData = {},
   templateBody?: string,
   title?: string,
+  scaffoldOpts?: ScaffoldOpts,
 ): ScaffoldResult {
   // filename: apply the doctype's prefix/suffix, then fill any :id/:date placeholders.
   const filename: string = fillPlaceholderData(
@@ -84,6 +104,14 @@ export function scaffold(
       attrs[key] = '';
     }
   }
+  // id-presence policy: id in the block regardless of schema, after title
+  if (scaffoldOpts?.ensureId && !('id' in attrs)) {
+    const entries: [string, string][] = Object.entries(attrs);
+    const at: number = entries.length > 0 && entries[0][0] === 'title' ? 1 : 0;
+    entries.splice(at, 0, ['id', placeholder.id ?? '']);
+    for (const key of Object.keys(attrs)) { delete attrs[key]; }
+    for (const [key, value] of entries) { attrs[key] = value; }
+  }
   // template-attr resolution: leading attr block → merge, strip from body
   const split = splitTemplateAttrs(templateBody ?? '');
   for (const [key, value] of split.attrs) {
@@ -95,10 +123,24 @@ export function scaffold(
     }
   }
   const body: string = split.body;
-  // content: CAML attr block, a blank line, then the body.
-  const attrBlock: string = Object.entries(attrs)
-    .map(([key, value]: [string, string]): string => (': ' + key + ' :: ' + value).trimEnd())
-    .join('\n');
+  // content: CAML attr block, a blank line, then the body. With a camlFormat,
+  // the block rides caml-mkdn's dump (blank values dump with a trailing
+  // space → trim line ends); without, the simple hand-format stands.
+  let attrBlock: string;
+  if (scaffoldOpts?.camlFormat && Object.keys(attrs).length > 0) {
+    attrBlock = caml.dump(attrs, {
+      format: scaffoldOpts.camlFormat.format,
+      prefix: scaffoldOpts.camlFormat.prefix,
+    })
+      .split('\n')
+      .map((line: string): string => line.trimEnd())
+      .join('\n')
+      .replace(/\n+$/, '');
+  } else {
+    attrBlock = Object.entries(attrs)
+      .map(([key, value]: [string, string]): string => (': ' + key + ' :: ' + value).trimEnd())
+      .join('\n');
+  }
   const content: string = attrBlock ? (attrBlock + '\n\n' + body) : body;
   return { filename, attrs, body, content };
 }

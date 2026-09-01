@@ -59,3 +59,26 @@ export function fillPlaceholderData(str: string, data: PlaceholderData = {}): st
     .replace(/(?::hour)/, padZero(hour))
     .replace(/(?::minute)/, padZero(minute));
 }
+
+/**
+ * Fill BODY placeholders: `:title` plus the date vocab (:date :year :month
+ * :day :hour :minute), GLOBALLY — headings and repeated tokens all fill
+ * (filenames use fillPlaceholderData, which replaces only the first
+ * occurrence). Guards trailing letters (`:titlecase` stays literal) and
+ * inserts the title via a replacer fn so `$`-sequences in titles stay
+ * verbatim. `:id` is deliberately NOT filled — the durable id is stamped at
+ * write-time, into the attr block only.
+ */
+export function fillPlaceholderBody(body: string, title: string, date: Date = new Date()): string {
+  const yyyy: string = String(date.getFullYear());
+  const mm: string = padZero(date.getMonth() + 1);
+  const dd: string = padZero(date.getDate());
+  return body
+    .replace(/:title(?![A-Za-z])/g, (): string => title)
+    .replace(/:minute(?![A-Za-z])/g, padZero(date.getMinutes()))
+    .replace(/:month(?![A-Za-z])/g, mm)
+    .replace(/:hour(?![A-Za-z])/g, padZero(date.getHours()))
+    .replace(/:date(?![A-Za-z])/g, `${yyyy}-${mm}-${dd}`)
+    .replace(/:day(?![A-Za-z])/g, dd)
+    .replace(/:year(?![A-Za-z])/g, yyyy);
+}

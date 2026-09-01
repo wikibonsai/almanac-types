@@ -39,9 +39,10 @@
   },
   "dependencies": {
     "@iarna/toml": "^2.2.5",
+    "caml-mkdn": "^0.0.12",
+    "caudex": "^0.0.11",
     "js-yaml": "^4.1.0",
-    "nanoid": "^3.3.4",
-    "caudex": "^0.0.11"
+    "nanoid": "^3.3.4"
   },
   "devDependencies": {
     "@babel/core": "^7.20.2",

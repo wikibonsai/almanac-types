@@ -23,10 +23,13 @@ export {
 
 export {
   scaffold,
+  splitTemplateAttrs,
 } from './lib/scaffold';
 
 export type {
   ScaffoldResult,
+  ScaffoldOpts,
+  CamlFormat,
 } from './lib/scaffold';
 
 export {
@@ -48,6 +51,7 @@ export {
   padZero,
   convertPlaceholderToRegex,
   fillPlaceholderData,
+  fillPlaceholderBody,
 } from './lib/placeholder';
 
 export type {

@@ -1298,6 +1298,13 @@ arrify@^1.0.1:
   resolved "https://registry.yarnpkg.com/arrify/-/arrify-1.0.1.tgz#898508da2226f380df904728456849c1501a4b0d"
   integrity sha512-3CYzex9M9FGQjCGMGyi6/31c8GJbgb0qGyrx5HWxPd0aCwh4cB2YjMb2Xf9UuoogrMrlO9cTqnB5rI5GHZTcUA==
 
+async-mutex@^0.4.0:
+  version "0.4.1"
+  resolved "https://registry.yarnpkg.com/async-mutex/-/async-mutex-0.4.1.tgz#bccf55b96f2baf8df90ed798cb5544a1f6ee4c2c"
+  integrity sha512-WfoBo4E/TbCX1G95XTjbWTE3X2XLG0m1Xbv2cwOtuPdyH9CZvnaA5nCt1ucjaKEgW2A5IF71hxrRhr83Je5xjA==
+  dependencies:
+    tslib "^2.4.0"
+
 babel-plugin-polyfill-corejs2@^0.4.14, babel-plugin-polyfill-corejs2@^0.4.15:
   version "0.4.16"
   resolved "https://registry.yarnpkg.com/babel-plugin-polyfill-corejs2/-/babel-plugin-polyfill-corejs2-0.4.16.tgz#a1321145f6cde738b0a412616b6bcf77f143ab36"
@@ -1434,10 +1441,25 @@ camelcase@^6.0.0, camelcase@^6.3.0:
   resolved "https://registry.yarnpkg.com/camelcase/-/camelcase-6.3.0.tgz#5685b95eb209ac9c0c177467778c9c84df58ba9a"
   integrity sha512-Gmy6FhYlCY7uOElZUSbxo2UCDH8owEk996gkbrpsgGtrJLM3J7jGxl9Ic7Qwwj4ivOE5AWZWRMecDdF7hqGjFA==
 
+caml-mkdn@^0.0.12:
+  version "0.0.12"
+  resolved "https://registry.yarnpkg.com/caml-mkdn/-/caml-mkdn-0.0.12.tgz#280e8622f681cfb2921957c9b3bc75738cc051bd"
+  integrity sha512-G0+ZVDlw0r63v0vwxFTP5+2wrrADxbT1sHUSl3aEtREc0NJrynJmGC6xbk8bmGhm/UndOPQcQXxK+JvP4pVp0A==
+  dependencies:
+    escape-mkdn "^0.0.3"
+
 caniuse-lite@^1.0.30001653, caniuse-lite@^1.0.30001759:
   version "1.0.30001778"
   resolved "https://registry.yarnpkg.com/caniuse-lite/-/caniuse-lite-1.0.30001778.tgz#79a8a124e3473a20b70616497b987c30d06570a0"
   integrity sha512-PN7uxFL+ExFJO61aVmP1aIEG4i9whQd4eoSCebav62UwDyp5OHh06zN4jqKSMePVgxHifCw1QJxdRkA1Pisekg==
+
+caudex@^0.0.11:
+  version "0.0.11"
+  resolved "https://registry.yarnpkg.com/caudex/-/caudex-0.0.11.tgz#0845e971a9c441013a0df20acb9769bab418b6d5"
+  integrity sha512-k/Tz+6/uqfhFDUrgW9EtgLOlHWRxbw6ug4YoVktWvNPxDh2NbmhFhON0uFiz98otTFSrxSalIJGXnR8jilTUSw==
+  dependencies:
+    async-mutex "^0.4.0"
+    nanoid "^3.3.4"
 
 chalk@^4.0.0, chalk@^4.1.0:
   version "4.1.2"
@@ -1673,6 +1695,11 @@ escalade@^3.1.1, escalade@^3.2.0:
   version "3.2.0"
   resolved "https://registry.yarnpkg.com/escalade/-/escalade-3.2.0.tgz#011a3f69856ba189dffa7dc8fcce99d2a87903e5"
   integrity sha512-WUj2qlxaQtO4g6Pq5c29GTcWGDyd8itL8zTlipgECz3JesAiiOKotd8JU6otB3PACgG6xkJUyVhboMS+bje/jA==
+
+escape-mkdn@^0.0.3:
+  version "0.0.3"
+  resolved "https://registry.yarnpkg.com/escape-mkdn/-/escape-mkdn-0.0.3.tgz#518ffda8e9f9ced0888baee05e120aee60f25ad8"
+  integrity sha512-c4v1FQEXTpMokLf7GzxSQHoDbcjJdy+YlWIAmGLNhblefN6g4GsLTtxSuD6GkZx2H8FhzMSoPk5zMvwhZRuzOg==
 
 escape-string-regexp@5.0.0:
   version "5.0.0"
@@ -3129,7 +3156,7 @@ tslib@^1.8.1:
   resolved "https://registry.yarnpkg.com/tslib/-/tslib-1.14.1.tgz#cf2d38bdc34a134bcaf1091c41f6619e2f672d00"
   integrity sha512-Xni35NKzjgMrwevysHTCArtLDpPvye8zV/0E4EyYn43P7/7qvQwPh9BGkHewbMulVntbigmcT7rdX3BNo9wRJg==
 
-tslib@^2.6.1:
+tslib@^2.4.0, tslib@^2.6.1:
   version "2.8.1"
   resolved "https://registry.yarnpkg.com/tslib/-/tslib-2.8.1.tgz#612efe4ed235d567e8aba5f2a5fab70280ade83f"
   integrity sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==
