@@ -97,4 +97,60 @@ describe('scaffold', () => {
 
   });
 
+  // template-attr RESOLUTION (RULED 2026-09-01): a template MAY open with an
+  // attr block; it resolves against the schema instead of doubling up.
+  //   - keys: schema order first, template-only keys APPEND after
+  //   - values: a non-blank template value WINS over the scaffold default
+  //     (except `id`, which stays scaffold-owned — stamped at write-time)
+  //   - the attr block is STRIPPED from the body: exactly ONE attrbox
+  describe('template attrs resolve against the schema', () => {
+
+    const opts: DocOpts = { attrs: ['title', 'tldr'] };
+
+    it('template-declared attr block is stripped from the body (single attrbox)', () => {
+      const res = scaffold(opts, 'foo', {}, ': title ::\n: tldr ::\n\n# Heading\n\nbody\n');
+      assert.strictEqual(res.body, '# Heading\n\nbody\n');
+      assert.strictEqual(res.content, ': title :: foo\n: tldr ::\n\n# Heading\n\nbody\n');
+    });
+
+    it('template-only keys append after the schema keys, template order', () => {
+      const res = scaffold(opts, 'foo', {}, ': synonym ::\n: antonym ::\n\nbody\n');
+      assert.deepStrictEqual(Object.keys(res.attrs), ['title', 'tldr', 'synonym', 'antonym']);
+    });
+
+    it('a non-blank template value overrides the scaffold default', () => {
+      const res = scaffold(opts, 'foo', {}, ': tldr :: TODO fill me\n\nbody\n');
+      assert.strictEqual(res.attrs['tldr'], 'TODO fill me');
+    });
+
+    it('a BLANK template value does not clobber the auto-filled title', () => {
+      const res = scaffold(opts, 'foo', {}, ': title ::\n\nbody\n');
+      assert.strictEqual(res.attrs['title'], 'foo');
+    });
+
+    it('`id` stays scaffold-owned — a template id value is ignored', () => {
+      const res = scaffold({ attrs: ['id', 'title'] }, 'foo', { id: 'REAL' }, ': id :: FAKE\n\nbody\n');
+      assert.strictEqual(res.attrs['id'], 'REAL');
+    });
+
+    it('attr lines mid-body are BODY, not schema (only the leading block resolves)', () => {
+      const res = scaffold(opts, 'foo', {}, '# Heading\n\n: key :: value\n');
+      assert.strictEqual(res.attrs['key'], undefined);
+      assert.ok(res.body.includes(': key :: value'));
+    });
+
+    it('body-only templates pass through untouched (the common case)', () => {
+      const res = scaffold(opts, 'foo', {}, '# Heading\n\nbody\n');
+      assert.strictEqual(res.body, '# Heading\n\nbody\n');
+      assert.deepStrictEqual(Object.keys(res.attrs), ['title', 'tldr']);
+    });
+
+    it('no template → body empty, schema attrs only', () => {
+      const res = scaffold(opts, 'foo');
+      assert.strictEqual(res.body, '');
+      assert.deepStrictEqual(Object.keys(res.attrs), ['title', 'tldr']);
+    });
+
+  });
+
 });

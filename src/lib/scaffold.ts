@@ -5,22 +5,52 @@ import type { DocOpts, PlaceholderData } from './types';
 
 export interface ScaffoldResult {
   filename: string;              // base name with prefix/suffix applied + placeholders filled
-  attrs: Record<string, string>; // schema attr keys (docOpts.attrs), auto fields stamped
-  content: string;               // CAML attr block + template body
+  attrs: Record<string, string>; // resolved attr keys (schema + template), auto fields stamped
+  body: string;                  // template body with any leading attr block STRIPPED
+  content: string;               // CAML attr block + body
+}
+
+/** a leading single-line caml attr line: `: key :: value` (prefix colon optional) */
+const RGX_ATTR_LINE: RegExp = /^:?\s*([A-Za-z][\w-]*)\s*::\s*(.*)$/;
+
+/** Split a template's LEADING attr block (caml single-line attrs + surrounding
+ *  blank lines) from its body. Attr lines past the first body line are body. */
+export function splitTemplateAttrs(templateBody: string): {
+  attrs: [string, string][],
+  body: string,
+} {
+  const lines: string[] = templateBody.split('\n');
+  const attrs: [string, string][] = [];
+  let i: number = 0;
+  for (; i < lines.length; i++) {
+    const line: string = lines[i];
+    if (line.trim() === '') { continue; }             // blanks inside/after the block
+    const m: RegExpMatchArray | null = line.match(RGX_ATTR_LINE);
+    if (!m) { break; }                                // first body line — stop
+    attrs.push([m[1], m[2].trimEnd()]);
+  }
+  // body starts at the first non-attr line; leading blanks between block and body drop
+  return { attrs, body: lines.slice(i).join('\n') };
 }
 
 /**
  * Generate a new note's skeleton from a doctype's `DocOpts` — content-*generation*
- * only; file-*writing* is the caller's job (mirrors the init split). Attr keys come
- * from `docOpts.attrs` (the schema), NOT from parsing a template file: templates are
- * body-only (per "attrs are schema, templates are body"). Auto-fills `title` (from the
- * name) and `id` (from the placeholder); every other key is left blank so it stays
- * discoverable. No `type_tree`/inheritance is consulted — a single doctype's `DocOpts`.
+ * only; file-*writing* is the caller's job (mirrors the init split).
+ *
+ * Attr keys come from `docOpts.attrs` (the schema). A template MAY open with an
+ * attr block — it RESOLVES against the schema instead of doubling up (RULED
+ * 2026-09-01): template-only keys append after the schema keys, a non-blank
+ * template value wins over the scaffold default (except `id`, which stays
+ * scaffold-owned — stamped at write-time), and the block is stripped from the
+ * body so the result carries exactly ONE attrbox. Auto-fills `title` (from the
+ * name) and `id` (from the placeholder); every other key is left blank so it
+ * stays discoverable. No `type_tree`/inheritance is consulted here — pass the
+ * effective (inherited) list in `docOpts.attrs` (see `effectiveAttrs`).
  *
  * @param docOpts     - the resolved doctype's config
  * @param name        - the new note's base name (caller-normalized)
  * @param placeholder - `{ id, date }` used to fill filename placeholders + the `id` attr
- * @param templateBody - optional body-only template string, appended after the attrs
+ * @param templateBody - optional template string; a leading attr block resolves as above
  * @param title       - optional explicit `title` attr value (verbatim). When omitted,
  *                      the title is derived by un-slugifying `name`. The caller owns
  *                      title *formatting* (Title Case / kebab / …) — a config concern —
@@ -54,13 +84,23 @@ export function scaffold(
       attrs[key] = '';
     }
   }
-  // content: CAML attr block, a blank line, then the template body.
-  const attrBlock: string = keys
-    .map((key: string): string => (': ' + key + ' :: ' + attrs[key]).trimEnd())
+  // template-attr resolution: leading attr block → merge, strip from body
+  const split = splitTemplateAttrs(templateBody ?? '');
+  for (const [key, value] of split.attrs) {
+    if (key === 'id') { continue; }                   // scaffold-owned
+    if (!(key in attrs)) {
+      attrs[key] = value;                             // template-only key appends
+    } else if (value !== '') {
+      attrs[key] = value;                             // explicit value wins
+    }
+  }
+  const body: string = split.body;
+  // content: CAML attr block, a blank line, then the body.
+  const attrBlock: string = Object.entries(attrs)
+    .map(([key, value]: [string, string]): string => (': ' + key + ' :: ' + value).trimEnd())
     .join('\n');
-  const body: string = templateBody ?? '';
   const content: string = attrBlock ? (attrBlock + '\n\n' + body) : body;
-  return { filename, attrs, content };
+  return { filename, attrs, body, content };
 }
 
 /** turn a slugified base name back into a human title (hyphens → spaces). */
