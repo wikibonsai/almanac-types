@@ -29,8 +29,18 @@ export interface ScaffoldOpts {
   camlFormat?: CamlFormat;
 }
 
-/** a leading single-line caml attr line: `: key :: value` (prefix colon optional) */
-const RGX_ATTR_LINE: RegExp = /^:?\s*([A-Za-z][\w-]*)\s*::\s*(.*)$/;
+/** a leading single-line caml attr line: `: key :: value` — composed from
+ *  caml-mkdn's canonical pieces (KEY_PRFX / KEY charset / COL, incl. the
+ *  escaped-`\::` guard). The VALUE stays permissive (`.*`) rather than
+ *  caml's VAL_LINE: wiki-valued attr lines (`: related :: [[x]]`) are still
+ *  metadata here — caml's own LINE.KEY excludes bracketed values because
+ *  those belong to wikirefs. */
+const RGX_ATTR_LINE: RegExp = new RegExp(
+  '^' + caml.RGX.MARKER.KEY_PRFX.source + '?'
+      + caml.RGX.CAP_GRP.KEY.source
+      + caml.RGX.MARKER.COL.source
+      + '(.*)$',
+);
 
 /** Split a template's LEADING attr block (caml single-line attrs + surrounding
  *  blank lines) from its body. Attr lines past the first body line are body. */
@@ -46,7 +56,7 @@ export function splitTemplateAttrs(templateBody: string): {
     if (line.trim() === '') { continue; }             // blanks inside/after the block
     const m: RegExpMatchArray | null = line.match(RGX_ATTR_LINE);
     if (!m) { break; }                                // first body line — stop
-    attrs.push([m[1], m[2].trimEnd()]);
+    attrs.push([m[1].trim(), (m[2] ?? '').trimEnd()]);   // caml KEY captures trailing spaces
   }
   // body starts at the first non-attr line; leading blanks between block and body drop
   return { attrs, body: lines.slice(i).join('\n') };

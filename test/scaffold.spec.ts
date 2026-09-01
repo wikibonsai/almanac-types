@@ -139,6 +139,17 @@ describe('scaffold', () => {
       assert.ok(res.body.includes(': key :: value'));
     });
 
+    it('an escaped \\:: delimiter is BODY, not an attr (caml COL escape guard)', () => {
+      const res = scaffold(opts, 'foo', {}, 'look \\:: at this\n\nbody\n');
+      assert.strictEqual(res.attrs['look'], undefined);
+      assert.ok(res.body.includes('look \\:: at this'));
+    });
+
+    it('spaced keys parse (caml KEY charset)', () => {
+      const res = scaffold(opts, 'foo', {}, ': my key :: val\n\nbody\n');
+      assert.strictEqual(res.attrs['my key'], 'val');
+    });
+
     it('body-only templates pass through untouched (the common case)', () => {
       const res = scaffold(opts, 'foo', {}, '# Heading\n\nbody\n');
       assert.strictEqual(res.body, '# Heading\n\nbody\n');
