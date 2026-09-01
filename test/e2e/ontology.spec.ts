@@ -10,7 +10,7 @@ import { validateInstanceAttrs } from '../../src/lib/validate';
 // contribute nothing. actualAttrs unions attrs along that chain (root `doc` applies
 // to everything). validateInstanceAttrs checks a note's attrs against the schema.
 
-describe('project (semtree -> doctype ancestry)', () => {
+describe('ontology: project (semtree -> doctype ancestry)', () => {
   // registered doctypes; the `[index]` doctype supplies the index-node prefix.
   const docTypeOpts: DocOptsIndex = {
     doc:   { attrs: ['title', 'id'] },
@@ -59,7 +59,7 @@ describe('project (semtree -> doctype ancestry)', () => {
   });
 });
 
-describe('actualAttrs with a projected chain', () => {
+describe('ontology: actualAttrs with a projected chain', () => {
   const types: DocOptsIndex = {
     doc:   { attrs: ['title', 'id'] },
     book:  { attrs: ['author', 'pdate'] },
@@ -102,7 +102,7 @@ describe('actualAttrs with a projected chain', () => {
   });
 });
 
-describe('validateInstanceAttrs (schema validation)', () => {
+describe('ontology: validateInstanceAttrs (schema validation)', () => {
   const attrData: AttrTypeData = {
     title:   { type: 'string' },
     author:  { type: 'string' },
