@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 import type { DocOptsIndex } from '../../src/lib/types';
-import { actualAttrs } from '../../src/lib/resolve';
+import { actualAttrs } from '../../src/lib/ontology';
 
 // "default applies to everything, overridable": every doctype implicitly inherits
 // the root type's attrs; its own list APPENDS (order: root first), and a `!attr`

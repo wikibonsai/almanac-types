@@ -13,12 +13,12 @@ export {
 
 export {
   resolve,
-  actualAttrs,
 } from './lib/resolve';
 
 export {
+  actualAttrs,
   project,
-} from './lib/project';
+} from './lib/ontology';
 
 export {
   isCreatable,

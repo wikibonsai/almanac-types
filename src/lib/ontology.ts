@@ -1,11 +1,15 @@
 /**
- * The semtree -> doctype-ancestry projection (the almanac<-semtree contract's
- * data handoff): consumers flatten their garden tree into a plain parent-map;
- * almanac derives the type-inheritance chains from it — no semtree/caudex
- * dependency in either direction.
+ * The dynamic ontology — type inheritance derived from the garden tree
+ * (the almanac<-semtree contract): consumers flatten their semtree into a
+ * plain parent-map; `project()` derives each doctype's ancestry chain from
+ * it, and `actualAttrs()` folds attrs down that chain. No semtree/caudex
+ * dependency in either direction. The pair is one operation in two phases:
+ *
+ *   actualAttrs(opts, name, { chain: project(parents, opts)[name] })
  */
 
 import type { DocOpts, DocOptsIndex } from './types';
+import { NODE_TYPE_DEFAULT } from './types';
 
 /** Candidate semtree node filenames for a doctype, most-specific first: an explicit
  *  `node` override, else `indexPrefix + name` (the index node, e.g. `i.book`), else the
@@ -66,4 +70,51 @@ export function project(
     skeleton[dt] = chain;
   }
   return skeleton;
+}
+
+/**
+ * Resolve a doctype's EFFECTIVE attr schema by additive inheritance up its doctype
+ * chain. With a projected `chain` (from `project()`) the walk follows the semtree's
+ * registered-doctype ancestry; without one it falls back to the flat one-level rule
+ * (root + self). The root type applies to everything, so it is always first. Each
+ * doctype's list APPENDS (deduped, root-most first); a `!attr` entry anywhere in the
+ * chain EXCLUDES that attr ("override by exclusion").
+ *
+ * @param typeOpts  - the type options index
+ * @param name      - the doctype to resolve
+ * @param opts.root  - the root type name (default: NODE_TYPE_DEFAULT)
+ * @param opts.chain - the projected doctype ancestry (root-most first, incl. name)
+ */
+export function actualAttrs(
+  typeOpts: DocOptsIndex,
+  name: string,
+  opts?: { root?: string; chain?: string[] },
+): string[] {
+  const root: string = opts?.root ?? NODE_TYPE_DEFAULT;
+  const norm = (attrs: string[] | string | undefined): string[] =>
+    attrs === undefined ? [] : (Array.isArray(attrs) ? attrs : [attrs]);
+
+  // the inheritance chain, root-most first (root always applies).
+  let chain: string[];
+  if (opts?.chain && opts.chain.length) {
+    chain = opts.chain.includes(root) ? [...opts.chain] : [root, ...opts.chain];
+  } else {
+    chain = (name === root) ? [name] : [root, name];
+  }
+
+  const excluded: Set<string> = new Set();
+  for (const link of chain)
+    for (const attr of norm(typeOpts?.[link]?.attrs))
+      if (attr.startsWith('!')) excluded.add(attr.slice(1));
+
+  const out: string[] = [];
+  for (const link of chain) {
+    for (const attr of norm(typeOpts?.[link]?.attrs)) {
+      if (attr.startsWith('!')) continue;
+      if (excluded.has(attr)) continue;
+      if (out.includes(attr)) continue;
+      out.push(attr);
+    }
+  }
+  return out;
 }

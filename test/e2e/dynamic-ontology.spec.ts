@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 
 import type { DocOptsIndex, AttrTypeData } from '../../src/lib/types';
-import { project } from '../../src/lib/project';
-import { actualAttrs } from '../../src/lib/resolve';
+import { project, actualAttrs } from '../../src/lib/ontology';
 import { validateInstanceAttrs } from '../../src/lib/validate';
 
 // Minimal dynamic ontology: the doctype hierarchy is PROJECTED from a supplied semtree
