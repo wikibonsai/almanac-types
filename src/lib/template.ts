@@ -13,7 +13,7 @@
  * `t.`-prefixed file elsewhere, stays live. The dir matches as whole path
  * segments (`/template/` ≠ `/not-template/` ≠ `/templates/`).
  */
-export function isTemplateFile(path: string, templateDir: string, templatePrefix: string): boolean {
+export function isTemplate(path: string, templateDir: string, templatePrefix: string): boolean {
   if (!path.endsWith('.md')) return false;
   const basename: string = path.split('/').pop() ?? '';
   if (templatePrefix.length > 0 && !basename.startsWith(templatePrefix)) return false;

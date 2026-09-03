@@ -25,7 +25,7 @@ export {
 } from './lib/creatable';
 
 export {
-  isTemplateFile,
+  isTemplate,
 } from './lib/template';
 
 export {
