@@ -103,3 +103,18 @@ export function generateId(opts: { alphabet?: string; size?: number } = {}): str
   const alphabet: string = opts.alphabet ?? '';
   return (alphabet.length > 0) ? customAlphabet(alphabet, size)() : nanoid(size);
 }
+
+/** The canonical caml timestamp: `YYYY-MM-DD HH:mm:ss ±HH:MM` (local time +
+ *  utc offset) — what the computed timestamp attrs (ctime/mtime/vtime) stamp.
+ *  (Migrated from tendr-app's interim; the compute-fn REGISTRY binding —
+ *  attr `compute` names → implementations — is the hook-bus arc.) */
+export function formatTimestamp(d: Date = new Date()): string {
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  const date: string = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const time: string = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  const offset: number = -d.getTimezoneOffset();
+  const sign: string = offset >= 0 ? '+' : '-';
+  const offH: string = pad(Math.floor(Math.abs(offset) / 60));
+  const offM: string = pad(Math.abs(offset) % 60);
+  return `${date} ${time} ${sign}${offH}:${offM}`;
+}

@@ -12,7 +12,7 @@ export function padZero(num: number): string {
 
 /**
  * Convert a placeholder string to a regex pattern.
- * Replaces :id, :date, :year, :month, :day, :hour, :minute with patterns.
+ * Replaces :id, :zettel, :date, :year, :month, :day, :hour, :minute, :second with patterns.
  */
 export function convertPlaceholderToRegex(
   str: string,
@@ -24,12 +24,14 @@ export function convertPlaceholderToRegex(
   let replacements: string = str
     .replace(/\./g, '\\.')
     .replace(/(?::id)/, idPattern)
+    .replace(/(?::zettel)/, '\\d{14}(?!\\d)')
     .replace(/(?::date)/, '\\d{4}-\\d{2}-\\d{2}')
     .replace(/(?::year)/, '\\d{4}')
     .replace(/(?::month)/, '\\d{2}')
     .replace(/(?::day)/, '\\d{2}')
     .replace(/(?::hour)/, '\\d{2}')
-    .replace(/(?::minute)/, '\\d{2}');
+    .replace(/(?::minute)/, '\\d{2}')
+    .replace(/(?::second)/, '\\d{2}');
   replacements = kind === 'prefix' ? '^' + replacements : replacements;
   replacements = kind === 'suffix' ? replacements + '$' : replacements;
   return new RegExp(replacements);
@@ -37,7 +39,9 @@ export function convertPlaceholderToRegex(
 
 /**
  * Fill placeholder data in a string.
- * Replaces :id, :date, :year, :month, :day, :hour, :minute with actual values.
+ * Replaces :id, :zettel, :date, :year, :month, :day, :hour, :minute, :second with actual values.
+ * (`:zettel` = the 14-digit zettelkasten timestamp `YYYYMMDDHHmmss` — second
+ * resolution, so agent-speed note creation doesn't collide within a minute.)
  *
  * @param str - string with placeholders
  * @param data - data object with id and/or date
@@ -50,19 +54,24 @@ export function fillPlaceholderData(str: string, data: PlaceholderData = {}): st
   const day = now.getDate();
   const hour = now.getHours();
   const minute = now.getMinutes();
+  const second = now.getSeconds();
+  const zettel: string = year.toString() + padZero(month) + padZero(day)
+    + padZero(hour) + padZero(minute) + padZero(second);
   return str
     .replace(/(?::id)/, id)
+    .replace(/(?::zettel)/, zettel)
     .replace(/(?::date)/, year.toString() + '-' + padZero(month) + '-' + padZero(day))
     .replace(/(?::year)/, year.toString())
     .replace(/(?::month)/, padZero(month))
     .replace(/(?::day)/, padZero(day))
     .replace(/(?::hour)/, padZero(hour))
-    .replace(/(?::minute)/, padZero(minute));
+    .replace(/(?::minute)/, padZero(minute))
+    .replace(/(?::second)/, padZero(second));
 }
 
 /**
- * Fill BODY placeholders: `:title` plus the date vocab (:date :year :month
- * :day :hour :minute), GLOBALLY — headings and repeated tokens all fill
+ * Fill BODY placeholders: `:title` plus the date vocab (:zettel :date :year
+ * :month :day :hour :minute :second), GLOBALLY — headings and repeated tokens all fill
  * (filenames use fillPlaceholderData, which replaces only the first
  * occurrence). Guards trailing letters (`:titlecase` stays literal) and
  * inserts the title via a replacer fn so `$`-sequences in titles stay
@@ -73,11 +82,16 @@ export function fillPlaceholderBody(body: string, title: string, date: Date = ne
   const yyyy: string = String(date.getFullYear());
   const mm: string = padZero(date.getMonth() + 1);
   const dd: string = padZero(date.getDate());
+  const hh: string = padZero(date.getHours());
+  const min: string = padZero(date.getMinutes());
+  const ss: string = padZero(date.getSeconds());
   return body
     .replace(/:title(?![A-Za-z])/g, (): string => title)
-    .replace(/:minute(?![A-Za-z])/g, padZero(date.getMinutes()))
+    .replace(/:zettel(?![A-Za-z])/g, `${yyyy}${mm}${dd}${hh}${min}${ss}`)
+    .replace(/:second(?![A-Za-z])/g, ss)
+    .replace(/:minute(?![A-Za-z])/g, min)
     .replace(/:month(?![A-Za-z])/g, mm)
-    .replace(/:hour(?![A-Za-z])/g, padZero(date.getHours()))
+    .replace(/:hour(?![A-Za-z])/g, hh)
     .replace(/:date(?![A-Za-z])/g, `${yyyy}-${mm}-${dd}`)
     .replace(/:day(?![A-Za-z])/g, dd)
     .replace(/:year(?![A-Za-z])/g, yyyy);

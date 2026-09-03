@@ -161,15 +161,19 @@ const stripped: string = stripAffixes('e.my-entry', 'e.', undefined);
 
 Prefix and suffix strings can contain placeholders that are filled at runtime or matched via regex:
 
-| Placeholder | Description         | Example Output |
-|-------------|---------------------|----------------|
-| `:id`       | Generated ID        | `abc123`       |
-| `:date`     | ISO date            | `2024-01-15`   |
-| `:year`     | 4-digit year        | `2024`         |
-| `:month`    | 2-digit month       | `01`           |
-| `:day`      | 2-digit day         | `15`           |
-| `:hour`     | 2-digit hour        | `09`           |
-| `:minute`   | 2-digit minute      | `05`           |
+| Placeholder | Description         | Example Output   |
+|-------------|---------------------|------------------|
+| `:id`       | Generated ID        | `abc123`         |
+| `:zettel`   | Zettelkasten timestamp (14-digit) | `20240115090305` |
+| `:date`     | ISO date            | `2024-01-15`     |
+| `:year`     | 4-digit year        | `2024`           |
+| `:month`    | 2-digit month       | `01`             |
+| `:day`      | 2-digit day         | `15`             |
+| `:hour`     | 2-digit hour        | `09`             |
+| `:minute`   | 2-digit minute      | `05`             |
+| `:second`   | 2-digit second      | `07`             |
+
+The classic 12-digit zettelkasten id (`YYYYMMDDHHmm`) is composable from the date vocab: `:year:month:day:hour:minute`.
 
 #### `fillPlaceholderData()`
 

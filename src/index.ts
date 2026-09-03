@@ -39,6 +39,7 @@ export {
   applyCase,
   formatTitle,
   formatDateTime,
+  formatTimestamp,
   generateId,
 } from './lib/compute';
 

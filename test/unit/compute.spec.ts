@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { applyCase, formatTitle, formatDateTime, generateId } from '../../src/index';
+import { applyCase, formatTitle, formatDateTime, formatTimestamp, generateId } from '../../src/index';
 
 describe('compute', () => {
 
@@ -114,6 +114,14 @@ describe('compute', () => {
     });
     it('generates unique ids', () => {
       assert.notStrictEqual(generateId(), generateId());
+    });
+  });
+
+
+  describe('formatTimestamp', () => {
+    it('canonical caml timestamp shape: YYYY-MM-DD HH:mm:ss ±HH:MM', () => {
+      assert.match(formatTimestamp(new Date(2026, 8, 3, 10, 4, 5)),
+        /^2026-09-03 10:04:05 [+-]\d{2}:\d{2}$/);
     });
   });
 
