@@ -25,6 +25,10 @@ export {
 } from './lib/creatable';
 
 export {
+  isTemplateFile,
+} from './lib/template';
+
+export {
   scaffold,
   splitTemplateAttrs,
 } from './lib/scaffold';
