@@ -136,6 +136,27 @@ describe('almanac', () => {
         assert.strictEqual(data.resAttr, true);
       });
 
+      it('parses the icon field', () => {
+        const content = '[entry]\n'
+                      + 'icon = "🏷"\n';
+        const data: DocTypeData = loadDocTypesFromString(content, '.toml');
+        assert.strictEqual(data.types!.entry?.icon, '🏷');
+      });
+
+      it('accepts legacy "emoji" key as an "icon" alias', () => {
+        const content = '[entry]\n'
+                      + 'emoji = "🏷"\n';
+        const data: DocTypeData = loadDocTypesFromString(content, '.toml');
+        assert.strictEqual(data.types!.entry?.icon, '🏷');
+      });
+
+      it('"icon" wins when both "icon" and legacy "emoji" are present', () => {
+        const content = '[entry]\n'
+                      + 'icon = "🌱"\n'
+                      + 'emoji = "🏷"\n';
+        const data: DocTypeData = loadDocTypesFromString(content, '.toml');
+        assert.strictEqual(data.types!.entry?.icon, '🌱');
+      });
 
     });
 

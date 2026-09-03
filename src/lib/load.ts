@@ -26,7 +26,15 @@ function finalizeDocTypeData(raw: Record<string, unknown>): DocTypeData {
   for (const [key, val] of Object.entries(raw)) {
     // every object section is a doctype; non-object top-level keys are ignored
     if (val && typeof val === 'object' && !Array.isArray(val)) {
-      types[key] = val as DocOpts;
+      const opts: DocOpts = val as DocOpts;
+      // `emoji` → `icon` legacy alias (no warning — silently accepted)
+      // The field holds the doctype's display symbol; renamed since it will
+      // eventually hold custom svg icons, not just emoji. `icon` wins when
+      // both are present; a lone `emoji` still populates `icon`.
+      if (opts.emoji !== undefined && opts.icon === undefined) {
+        opts.icon = opts.emoji;
+      }
+      types[key] = opts;
     }
   }
   if (Object.keys(types).length > 0) {

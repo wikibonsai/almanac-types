@@ -8,6 +8,9 @@ export interface DocOpts {
   suffix?: string;
   color?: string;
   template?: string;
+  // the doctype's display symbol — an emoji today, eventually custom svg
+  icon?: string;
+  /** @deprecated Use `icon` instead. */
   emoji?: string;
   root?: string;
   attrs?: string[] | string;

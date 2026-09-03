@@ -28,16 +28,16 @@ attrs  = ['title', 'id', 'ctime', 'mtime', 'vtime']
 [index]
 path   = "/tree/index/"
 prefix = "i."
-emoji  = "🗄"
-# emoji = "🪵" ; tree.trunk
+icon   = "🗄"
+# icon = "🪵" ; tree.trunk
 color  = "#F0C61F"
 attrs  = []
 
 [entry]
 path   = "/tree/entries/"
-emoji  = "🏷"
+icon   = "🏷"
 color  = "#31AF31"
-# emoji  = "🍃"; tree.leaf
+# icon  = "🍃"; tree.leaf
 attrs = ['hypernym', 'hyponym', 'synonym', 'antonym']
 ```
 
@@ -76,7 +76,7 @@ const docData: DocTypeData = loadDocTypes('./t.doc.toml');
 //            + '        scifi\n'
 //            + '    ...',
 //   types: {
-//     entry: { path: '/bonsai/entries/', emoji: '🏷', attrs: ['hypernym', 'synonym', ...] },
+//     entry: { path: '/bonsai/entries/', icon: '🏷', attrs: ['hypernym', 'synonym', ...] },
 //     book:  { path: '/books/', prefix: 'bk.', attrs: ['title', 'author', ...] },
 //     ...
 //   },
@@ -321,7 +321,7 @@ path = "/daily"
 - **`attr`** — whether to use metadata in doctype resolution. When set to `true`, the metadata resolution step is included for that doctype. If you omit `attr` on every doctype, frontmatter `type` is ignored for resolution entirely.
 - **`attrs`** — the doctype's attr schema: array of attribute names (e.g. `['title', 'author']`; a bare string is a single name). Prefix a name with `!` to EXCLUDE an inherited attr. Template-declared attrs resolve against this schema at scaffold time — see Attr Resolution above.
 - **`color`** — display color. Hex string, e.g. `"#FF0000"`.
-- **`emoji`** — display emoji. String, e.g. `"🏷"`.
+- **`icon`** — display symbol. String, e.g. `"🏷"` (an emoji today, eventually custom svg). The legacy `emoji` key is still accepted as an alias; `icon` wins when both are present.
 - **`template`** — template file reference (stem; the consumer resolves `<templateDir>/<templatePrefix><template>.md`). Templates are body-first, but MAY open with an attr block — it resolves against the schema instead of doubling up (see Attr Resolution).
 - **`root`** — root path override. String.
 - **`suffix`** — filename suffix. String.
