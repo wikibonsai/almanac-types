@@ -6,6 +6,11 @@ export interface DocOpts {
   attr?: string;
   prefix?: string;
   suffix?: string;
+  // a name-generation pattern for the filename STEM (between prefix/suffix): `:zettel`,
+  // `:date`, the date vocab, etc. (filled by scaffold's placeholder pass), or a literal.
+  // When set, a doc of this type can be created with NO typed name — the whole filename is
+  // generated (daily notes, zettel logs): filename = prefix + fill(stem) + suffix.
+  stem?: string;
   color?: string;
   template?: string;
   // the doctype's display symbol — an emoji today, eventually custom svg

@@ -32,6 +32,22 @@ describe('scaffold', () => {
       assert.strictEqual(res.filename, '2020-01-02.log');
     });
 
+    // a doctype's `stem` is passed as the name; scaffold fills its placeholders — this is
+    // what lets a whole filename be generated with no typed name (daily notes, zettel logs).
+    it('fills a name-pattern stem (:date) + affixes', () => {
+      const res = scaffold(
+        { prefix: 'log.' },
+        ':date',
+        { date: new Date('2020-01-02T00:00:00') },
+      );
+      assert.strictEqual(res.filename, 'log.2020-01-02');
+    });
+
+    it('fills a :zettel stem into the 14-digit timestamp', () => {
+      const res = scaffold({}, ':zettel', { date: new Date('2020-01-02T03:04:05') });
+      assert.strictEqual(res.filename, '20200102030405');
+    });
+
   });
 
   describe('attrs', () => {
