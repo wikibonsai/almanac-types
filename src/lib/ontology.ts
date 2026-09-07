@@ -12,10 +12,10 @@ import type { DocOpts, DocOptsIndex } from './types';
 import { NODE_TYPE_DEFAULT } from './types';
 
 /** Candidate semtree node filenames for a doctype, most-specific first: an explicit
- *  `node` override, else `indexPrefix + name` (the index node, e.g. `i.book`), else the
+ *  `pin` override, else `indexPrefix + name` (the index node, e.g. `i.book`), else the
  *  bare `name` (gardens whose branch nodes aren't index-prefixed). */
-function nodeCandidates(doctype: string, opts: DocOpts | undefined, indexPrefix: string): string[] {
-  return opts?.node ? [opts.node] : [indexPrefix + doctype, doctype];
+function pinCandidates(doctype: string, opts: DocOpts | undefined, indexPrefix: string): string[] {
+  return opts?.pin ? [opts.pin] : [indexPrefix + doctype, doctype];
 }
 
 /**
@@ -44,14 +44,14 @@ export function project(
   // any candidate node filename -> its doctype (reverse map, for ancestor lookup)
   const nodeToDoctype: Record<string, string> = {};
   for (const dt of registered)
-    for (const cand of nodeCandidates(dt, docTypeOpts[dt], indexPrefix))
+    for (const cand of pinCandidates(dt, docTypeOpts[dt], indexPrefix))
       nodeToDoctype[cand] = dt;
 
   const skeleton: Record<string, string[]> = {};
   for (const dt of registered) {
     // the doctype's own node — first candidate present in the tree
     let node: string | undefined;
-    for (const cand of nodeCandidates(dt, docTypeOpts[dt], indexPrefix)) {
+    for (const cand of pinCandidates(dt, docTypeOpts[dt], indexPrefix)) {
       if (cand in parents) { node = cand; break; }
     }
     if (node === undefined) { skeleton[dt] = [dt]; continue; }   // no tree node → just itself

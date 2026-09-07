@@ -46,8 +46,8 @@ describe('ontology: project (semtree -> doctype ancestry)', () => {
     assert.deepStrictEqual(project(bare, docTypeOpts)['scifi'], ['book', 'scifi']);
   });
 
-  it('honors an explicit `node` override on the doctype opts', () => {
-    const opts: DocOptsIndex = { ...docTypeOpts, book: { attrs: ['author'], node: 'i.tomes' } };
+  it('honors an explicit `pin` override on the doctype opts', () => {
+    const opts: DocOptsIndex = { ...docTypeOpts, book: { attrs: ['author'], pin: 'i.tomes' } };
     const p: Record<string, string> = { 'i.tomes': '', 'i.scifi': 'i.tomes' };
     assert.deepStrictEqual(project(p, opts)['scifi'], ['book', 'scifi']);
   });

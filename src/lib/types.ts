@@ -21,7 +21,7 @@ export interface DocOpts {
   attrs?: string[] | string;
   // explicit semtree node for this doctype (overrides the default `indexPrefix + name`
   // → bare-name resolution used by project()); mirrors `template`.
-  node?: string;
+  pin?: string;
 }
 
 export interface DocOptsIndex {

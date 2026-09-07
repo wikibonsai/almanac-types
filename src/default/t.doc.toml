@@ -1,35 +1,50 @@
 # doctypes — flat sections. the type hierarchy is read from the garden semtree
 # (projected onto the doctype nodes) at load time.
 
+# [name]
+#! identifiers
+# icon     = "📜"
+# color    = "#F0C611"
+#! path + file
+# path     = "/"
+# prefix   = "i."
+# stem     = ":date"
+# suffix   = "-md"
+#! ontology
+# template = "{{name}}.md"
+# node     = "t.name"
+# attrs    = ['title', 'id', 'ctime', 'mtime', 'vtime']
+
 [doc]
-path   = "/"
 color  = "#31AF31"
+path   = "/"
+stem   = ":zettel"
 attrs  = ['title', 'id', 'ctime', 'mtime', 'vtime']
 
 [index]
+# icon = "🪵" ; tree.trunk
+icon   = "🗄"
 path   = "/tree/index/"
 prefix = "i."
-icon   = "🗄"
-# icon = "🪵" ; tree.trunk
 color  = "#F0C61F"
 attrs  = []
 
 [entry]
-path   = "/tree/entries/"
+# icon  = "🍃"; tree.leaf
 icon   = "🏷"
 color  = "#31AF31"
-# icon  = "🍃"; tree.leaf
+path   = "/tree/entries/"
 attrs = ['hypernym', 'hyponym', 'synonym', 'antonym']
 
 # todo: should example types be added by default?
 
 [book]
+icon   = "📚"
 path   = "/books/"
 prefix = "bk."
-icon   = "📚"
 attrs  = ['title', 'subtitle', 'author', 'pdate']
 
 [daily-note]
-path   = "/daily-note/"
 icon   = "📆"
+path   = "/daily-note/"
 attrs  = ['title', 'id', 'ctime', 'mtime', 'vtime']
