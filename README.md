@@ -70,11 +70,6 @@ import { loadDocTypes } from 'almanac';
 const docData: DocTypeData = loadDocTypes('./t.doc.toml');
 // docData = {
 //   resAttr: false,  // true if any doctype sets `attr`
-//   type_tree: 'default\n'
-//            + '    entry\n'
-//            + '    book\n'
-//            + '        scifi\n'
-//            + '    ...',
 //   types: {
 //     entry: { path: '/bonsai/entries/', icon: '🏷', attrs: ['hypernym', 'synonym', ...] },
 //     book:  { path: '/books/', prefix: 'bk.', attrs: ['title', 'author', ...] },
@@ -84,7 +79,6 @@ const docData: DocTypeData = loadDocTypes('./t.doc.toml');
 ```
 
 - **`resAttr`**: whether to check file metadata during the doctype resolution process (i.e. check CAML or YAML for the doctype declaration).
-- **`type_tree`**: a hierarchical organization of doctypes.
 - **`types`**: a `DocOptsIndex` containing doctypes and their [properties](#doctype-properties).
 
 #### `loadAttrTypes()`
@@ -291,16 +285,6 @@ const skipped: CheckResult = check(docData, relData, { skip: ['sync-pairs'] });
 ```toml
 # t.doc.toml
 
-# type hierarchy defined as a semtree string
-type_tree = """
-default
-  entry
-  book
-    scifi
-    non-fiction
-  person
-"""
-
 # type definitions (flat sections)
 [entry]
 prefix = "e."
@@ -339,10 +323,6 @@ Doctypes are resolved with the following precedence:
 1. **`prefix`** — filename starts with the type's prefix
 2. **`attr`** — only if `attr` is set for the doctype in `t.doc.toml`. For those types, the metadata key passed to `resolve()` (default `type`) must equal that doctype’s name.
 3. **`path`** — file is in the type's directory
-
-### Why `type_tree` instead of TOML or YAML nesting?
-
-Type hierarchy is defined as a semtree string rather than TOML or YAML nesting to avoid namespace collisions between type names and property names. With nested sections, `book.color` could mean "book's color property" or "a child type called color under book." With a semtree string for hierarchy and flat sections for properties, there is no ambiguity.
 
 ### Doc kind/status defaults
 
