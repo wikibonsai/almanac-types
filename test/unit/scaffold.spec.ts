@@ -84,21 +84,27 @@ describe('scaffold', () => {
 
   });
 
-  describe('content', () => {
+  // engine: 'caml' (the default) → a `: key :: value` attrbox. Mirror of `engine: yaml` below.
+  describe('engine: caml (default)', () => {
 
-    it('CAML attr block + blank line + template body', () => {
+    it('emits a CAML attrbox + blank line + body', () => {
       const res = scaffold({ attrs: ['title'] }, 'foo', {}, '# Heading\n\nbody\n');
       assert.strictEqual(res.content, ': title :: foo\n\n# Heading\n\nbody\n');
     });
 
-    it('attrs, no body → attr block + trailing blank line', () => {
+    it('attrs, no body → attrbox + trailing blank line', () => {
       const res = scaffold({ attrs: ['title'] }, 'foo');
       assert.strictEqual(res.content, ': title :: foo\n\n');
     });
 
-    it('blank attr values render as `: key ::` (no trailing space)', () => {
+    it('blank attr values render as a bare `: key ::` (no trailing space)', () => {
       const res = scaffold({ attrs: ['title', 'author'] }, 'my-note');
       assert.strictEqual(res.content, ': title :: my note\n: author ::\n\n');
+    });
+
+    it('places a blank id after title (ensureId) as a caml line', () => {
+      const res = scaffold({ attrs: ['title'] }, 'foo', {}, undefined, 'Foo', { ensureId: true });
+      assert.strictEqual(res.content, ': title :: Foo\n: id ::\n\n');
     });
 
     it('no attrs → body only', () => {
