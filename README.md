@@ -148,6 +148,16 @@ const skipped: CheckResult = check(docData, relData, { skip: ['sync-pairs'] });
 
 Inspect and manipulate type prefixes and suffixes. These handle both literal strings and placeholder-based patterns (like `:date.`).
 
+#### Stem (generated names)
+
+When a note is created with no typed name, its base name comes from the doctype's **`stem`** (a `DocOpts` field) — the generated-filename model is:
+
+```
+filename = prefix + fill(stem) + suffix
+```
+
+`fill` resolves the stem's placeholder tokens (`:date`, `:zettel`, …) via [`fillPlaceholderData`](#fillplaceholderdata) below; a literal stem (`stem = "readme"`) is used verbatim. So `[daily-note]` with `stem = ":date"` yields `2026-09-03`, and `[log]` with `prefix = "log."` + `stem = ":zettel"` yields `log.20260903093015`. A **typed name always wins** — the stem only fires for nameless creates (daily notes, zettel logs). Almanac supplies the pieces (`prefixes`/`suffixes`, `fillPlaceholderData`); the consumer assembles the name.
+
 #### `prefixes()` / `suffixes()`
 
 ```typescript
@@ -338,6 +348,7 @@ path = "/daily"
 - **`suffix`** — filename suffix. String.
 - **`path`** — directory path for this type. String, e.g. `"/books/"`.
 - **`prefix`** — filename prefix. String, e.g. `"e."`, `"bk."`, or placeholder `":date."`.
+- **`stem`** — filename GENERATOR for nameless creates (daily notes, zettel logs): the base name is `prefix + fill(stem) + suffix`. Literal (`"readme"`) or a placeholder pattern (`":date"`, `":zettel"`). A typed name overrides it. See Affixes / Placeholders.
 
 ### DocType Resolution
 
