@@ -26,18 +26,18 @@ color  = "#31AF31"
 attrs  = ['title', 'id', 'ctime', 'mtime', 'vtime']
 
 [index]
+# icon = "🪵" ; tree.trunk
+icon   = "🗄"
 path   = "/tree/index/"
 prefix = "i."
-icon   = "🗄"
-# icon = "🪵" ; tree.trunk
 color  = "#F0C61F"
 attrs  = []
 
 [entry]
-path   = "/tree/entries/"
+# icon  = "🍃"; tree.leaf
 icon   = "🏷"
 color  = "#31AF31"
-# icon  = "🍃"; tree.leaf
+path   = "/tree/entries/"
 attrs = ['hypernym', 'hyponym', 'synonym', 'antonym']
 ```
 
@@ -116,7 +116,7 @@ const type: string = resolve(typeOpts, 'e.my-entry');
 
 ### Checks
 
-Validates doctype and attrtype data for internal consistency. Returns a `CheckResult` with `errors` (broken invariants) and `warnings` (suspicious but not broken).
+Validates doctype and attrtype data for internal consistency. Returns a `CheckResult` with `warnings` (suspicious but not broken) and `errors` (broken invariants).
 
 | Skip name | Level | Description |
 |-----------|-------|-------------|
@@ -132,149 +132,8 @@ import type { CheckResult } from 'almanac';
 
 const result: CheckResult = check(docData, relData);
 // result = {
-//   errors:   [{ rule: 'sync-pairs', message: '"foo" syncs to "bar" but "bar" does not exist' }],
-//   warnings: [{ rule: 'type-overrides', message: 'Named section [stale] does not match any type' }],
-// }
-```
-
-Skip specific validators with the `skip` option:
-
-```typescript
-const skipped: CheckResult = check(docData, relData, { skip: ['sync-pairs'] });
-// skipped = { errors: [...], warnings: [...] }  // sync-pairs errors omitted
-```
-
-### Affixes
-
-Inspect and manipulate type prefixes and suffixes. These handle both literal strings and placeholder-based patterns (like `:date.`).
-
-#### `prefixes()` / `suffixes()`
-
-```typescript
-import { prefixes, suffixes } from 'almanac';
-
-const allPrefixes: string[] = prefixes(typeOpts);
-// allPrefixes = ['i.', 'e.', 'bk.', 'p.']
-const allSuffixes: string[] = suffixes(typeOpts);
-// allSuffixes = []
-```
-
-#### `hasAffix()`
-
-```typescript
-import { hasAffix } from 'almanac';
-
-const [unfixed, affixed]: [string, string] = hasAffix(typeOpts, 'e.my-entry');
-// unfixed = 'my-entry', affixed = 'e.'
-```
-
-#### `addAffixes()` / `stripAffixes()`
-
-```typescript
-import { addAffixes, stripAffixes } from 'almanac';
-
-const withPrefix: string = addAffixes('my-entry', 'e.', undefined);
-// withPrefix = 'e.my-entry'
-const stripped: string = stripAffixes('e.my-entry', 'e.', undefined);
-// stripped = 'my-entry'
-```
-
-### Placeholders
-
-Prefix and suffix strings can contain placeholders that are filled at runtime or matched via regex:
-
-| Placeholder | Description         | Example Output   |
-|-------------|---------------------|------------------|
-| `:id`       | Generated ID        | `abc123`         |
-| `:zettel`   | Zettelkasten timestamp (14-digit) | `20240115090305` |
-| `:date`     | ISO date            | `2024-01-15`     |
-| `:year`     | 4-digit year        | `2024`           |
-| `:month`    | 2-digit month       | `01`             |
-| `:day`      | 2-digit day         | `15`             |
-| `:hour`     | 2-digit hour        | `09`             |
-| `:minute`   | 2-digit minute      | `05`             |
-| `:second`   | 2-digit second      | `07`             |
-
-The classic 12-digit zettelkasten id (`YYYYMMDDHHmm`) is composable from the date vocab: `:year:month:day:hour:minute`.
-
-#### `fillPlaceholderData()`
-
-```typescript
-import { fillPlaceholderData } from 'almanac';
-
-const filled: string = fillPlaceholderData(':date.daily', {
-  date: new Date(2024, 0, 15),
-});
-// filled = '2024-01-15.daily'
-```
-
-#### `fillPlaceholderBody()`
-
-Body-side fill: `:title` plus the date vocab, **globally** (headings and repeated tokens all fill; filenames use `fillPlaceholderData`, which replaces only the first occurrence). `:id` is never filled — the durable id is stamped at write-time, into the attr block only.
-
-```typescript
-import { fillPlaceholderBody } from 'almanac';
-
-const filled: string = fillPlaceholderBody('# :title\n\n:date', 'My Note', new Date(2024, 0, 15));
-// filled = '# My Note\n\n2024-01-15'
-```
-
-#### `convertPlaceholderToRegex()`
-
-```typescript
-import { convertPlaceholderToRegex } from 'almanac';
-
-const regex: RegExp = convertPlaceholderToRegex(':date.', 'prefix');
-// regex = /^\d{4}-\d{2}-\d{2}\./
-```
-
-### Compute
-
-Helpers that generate attribute values — the implementations behind `compute` bindings in `t.attr.toml` (an attribute declared with `compute = "created"` gets its value generated rather than hand-typed): `generateId` (a nanoid), `formatDateTime`, `applyCase` / `formatTitle`, and `formatTimestamp`, which produces the standard timestamp format used by created/modified/viewed attributes:
-
-```typescript
-import { formatTimestamp } from 'almanac';
-
-formatTimestamp(new Date());  // '2026-09-03 10:04:05 -04:00'  (YYYY-MM-DD HH:mm:ss ±HH:MM)
-```
-
-Almanac only generates the values. Writing them into a document's attribute lines is [caml-mkdn](https://github.com/wikibonsai/caml-mkdn)'s job (see its `update()`).
-
-### Templates
-
-#### `isTemplate()`
-
-Tells you whether a file path is a template file rather than a regular note. Template files are skeletons for notes that haven't been created yet — their empty attribute lines and `:placeholder` tokens are meant to stay as-is until a new note is spawned from them. Tools that automatically fill attribute values (id or timestamp stamping, title syncing on rename) should check this predicate and leave template files alone, or they'll corrupt the skeleton.
-
-A path counts as a template only when all three hold: it's a `.md` file, it sits inside the configured template directory, and its name starts with the configured template prefix. The directory matches as a whole path segment (`/template/` does not match `/not-template/`).
-
-```typescript
-import { isTemplate } from 'almanac';
-
-isTemplate('/vault/template/t.book.md', '/template/', 't.');  // true
-isTemplate('/vault/template/README.md', '/template/', 't.');  // false (no prefix)
-```
-
-### Checks
-
-Validates doctype and attrtype data for internal consistency. Returns a `CheckResult` with `errors` (broken invariants) and `warnings` (suspicious but not broken).
-
-| Skip name | Level | Description |
-|-----------|-------|-------------|
-| `sync-pairs` | error | Sync targets must exist and sync back reciprocally |
-| `type-tree` | warning | Tree nodes and flat sections should match; skips HTML comments |
-| `doctype-attrs` | warning | Attrs in doctype definitions should exist in attrtype types |
-
-#### `check()`
-
-```typescript
-import { check } from 'almanac';
-import type { CheckResult } from 'almanac';
-
-const result: CheckResult = check(docData, relData);
-// result = {
-//   errors:   [{ rule: 'sync-pairs', message: '"foo" syncs to "bar" but "bar" does not exist' }],
-//   warnings: [{ rule: 'type-overrides', message: 'Named section [stale] does not match any type' }],
+//   errors:   [{ rule: 'sync-pair-missing', message: '"foo" syncs to "bar" but "bar" does not exist' }],
+//   warnings: [{ rule: 'attr-unknown', message: 'Doctype "book" references attr "isbn" which is not in attrtype types' }],
 // }
 ```
 
@@ -383,15 +242,15 @@ Attr-line WRITING is not almanac's job — [caml-mkdn](https://github.com/wikibo
 
 ### Templates
 
-#### `isTemplateFile()`
+#### `isTemplate()`
 
 The "mention, not use" gate: template files (`<templateDir>/<templatePrefix><name>.md`) LOOK like live vault content, but their attr lines and `:placeholder` tokens are quoted material for notes yet to be created — computed-attr behaviors (id/timestamp stamping, title sync-on-rename) must skip them. Requires dir AND prefix AND `.md`; the dir matches whole path segments.
 
 ```typescript
-import { isTemplateFile } from 'almanac';
+import { isTemplate } from 'almanac';
 
-isTemplateFile('/vault/template/t.book.md', '/template/', 't.');  // true
-isTemplateFile('/vault/template/README.md', '/template/', 't.');  // false (no prefix)
+isTemplate('/vault/template/t.book.md', '/template/', 't.');  // true
+isTemplate('/vault/template/README.md', '/template/', 't.');  // false (no prefix)
 ```
 
 ### Scaffold
