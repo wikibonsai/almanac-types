@@ -171,7 +171,6 @@ Validates doctype and attrtype data for internal consistency. Returns a `CheckRe
 | Skip name | Level | Description |
 |-----------|-------|-------------|
 | `sync-pairs` | error | Sync targets must exist and sync back reciprocally |
-| `type-tree` | warning | Tree nodes and flat sections should match; skips HTML comments |
 | `doctype-attrs` | warning | Attrs in doctype definitions should exist in attrtype types |
 
 #### `check()`
