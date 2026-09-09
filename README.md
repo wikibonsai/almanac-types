@@ -3,7 +3,7 @@
 [![A WikiBonsai Project](https://img.shields.io/badge/%F0%9F%8E%8B-A%20WikiBonsai%20Project-brightgreen)](https://github.com/wikibonsai/wikibonsai)
 [![NPM package](https://img.shields.io/npm/v/@wikibonsai/almanac)](https://npmjs.org/package/@wikibonsai/almanac)
 
-`almanc` is a type system that reads doctypes (`t.doc.toml`) and attrtypes (`t.attr.toml`) with tree information ([`semtree`](https://github.com/wikibonsai/semtree)). Supports type resolution, affixes, placeholders, and validation.
+`almanac` is a type system that reads doctypes (`t.doc.toml`) and attrtypes (`t.attr.toml`) with tree information ([`semtree`](https://github.com/wikibonsai/semtree)). Supports type resolution, affixes, placeholders, and validation.
 
 Supports both TOML and YAML formats.
 
@@ -17,14 +17,12 @@ $ npm install @wikibonsai/almanac
 
 ## Use
 
+### DocType File Structure
+
 ```toml
 # t.doc.toml
 
-[doc]
-path   = "/"
-color  = "#31AF31"
-attrs  = ['title', 'id', 'ctime', 'mtime', 'vtime']
-
+# type definitions (flat sections)
 [index]
 # icon = "🪵" ; tree.trunk
 icon   = "🗄"
@@ -39,23 +37,75 @@ icon   = "🏷"
 color  = "#31AF31"
 path   = "/tree/entries/"
 attrs = ['hypernym', 'hyponym', 'synonym', 'antonym']
+
+[book]
+path = "/books/"
+prefix = "bk."
+attrs = ['title', 'subtitle', 'author']
+
+[daily]
+prefix = ":date."
+path = "/daily"
 ```
+
+#### DocType Properties
+
+- **`attr`** — whether to use metadata in doctype resolution. When set to `true`, the metadata resolution step is included for that doctype. If you omit `attr` on every doctype, frontmatter `type` is ignored for resolution entirely.
+- **`attrs`** — the doctype's attr schema: array of attribute names (e.g. `['title', 'author']`; a bare string is a single name). Prefix a name with `!` to EXCLUDE an inherited attr. Template-declared attrs resolve against this schema at scaffold time — see [Attr Resolution](#attr-resolution) below.
+- **`color`** — display color. Hex string, e.g. `"#FF0000"`.
+- **`icon`** — display symbol. String, e.g. `"🏷"` (an emoji today, eventually custom svg). The legacy `emoji` key is still accepted as an alias; `icon` wins when both are present.
+- **`template`** — template file reference (stem; the consumer resolves `<templateDir>/<templatePrefix><template>.md`). Templates are body-first, but MAY open with an attr block — it resolves against the schema instead of doubling up (see [Attr Resolution](#attr-resolution) below).
+- **`root`** — root path override. String.
+- **`suffix`** — filename suffix. String.
+- **`path`** — directory path for this type. String, e.g. `"/books/"`.
+- **`prefix`** — filename prefix. String, e.g. `"e."`, `"bk."`, or placeholder `":date."`.
+- **`stem`** — filename GENERATOR for nameless creates (daily notes, zettel logs): the base name is `prefix + fill(stem) + suffix`. Literal (`"readme"`) or a placeholder pattern (`":date"`, `":zettel"`). A typed name overrides it. See Affixes / Placeholders.
+
+#### DocType Resolution
+
+Doctypes are resolved with the following precedence:
+
+1. **`prefix`** — filename starts with the type's prefix
+2. **`attr`** — only if `attr` is set for the doctype in `t.doc.toml`. For those types, the metadata key passed to `resolve()` (default `type`) must equal that doctype’s name.
+3. **`path`** — file is in the type's directory
+
+#### Doc kind/status defaults
+
+Doc kind categories (default, template, media, zombie) and status categories (orphan, isolate) are config-level concerns — see [trug](https://github.com/wikibonsai/trug)'s `[doc]` section.
+
+### AttrType File Structure
+
+The file is a **map** — each attr name is a key, its value an inline table of props.
 
 ```toml
 # t.attr.toml
 
-ctime    = { type = "timestamp", compute = "created"                        }
-id       = { type = "string",    compute = "id"                             }
-mtime    = { type = "timestamp", compute = "modified"                       }
-title    = { type = "string",                           case = "lower case" }
-vtime    = { type = "timestamp", compute = "viewed"                         }
+antonym  = { sync = "antonym" }
+author   = {}
+hypernym = { sync = "hyponym", target = "entry", color = "#FF0000" }
+hyponym  = { sync = "hypernym", target = "entry", color = "#FF0000" }
+id       = { compute = "id" }
+synonym  = { sync = "synonym" }
+title    = { case = "lower case" }
 ```
 
-Tree information can be built from the [`semtree`](https://github.com/wikibonsai/semtree) package.
+Keep each entry an inline table (`name = { … }`); if you expand a long one to an
+`[name]` section, those sections must come *after* all inline top-level keys.
+
+#### AttrType Properties
+
+Each value is an `AttrType` (the `name` is the map key, so it isn't a field):
+
+- **`sync`** — (optional) bidirectional sync partner. String. Symmetric when self-referencing (e.g. `synonym` syncs with `synonym`); asymmetric when cross-referencing (e.g. `hypernym` syncs with `hyponym` and vice versa) — editing one side auto-updates the other.
+- **`compute`** — (optional) a function-name string binding this attr to a compute-function from the function index (e.g. `"created"` stamps a creation timestamp, `"open"` makes the URI OS-openable). See `[attr]` in [trug](https://github.com/wikibonsai/trug)'s config.
+- **`case`** — (optional) how a value (e.g. the `title`) is cased. One of the `Case` set.
+- **`target`** — (optional) constrains which doctype this attr can point to. String, e.g. `author` targets `person`.
+- **`color`** — (optional) display color. Hex string.
+- **`directional`** — (optional) whether the relation is directional. Boolean.
 
 ### Load
 
-Load doctype and attrtype definitions from TOML or YAML manifest files. If the doctype file doesn't exist, `loadDocTypes` returns a finalized empty manifest (`{ usesAttrResolution: false }`) so you can fall back to built-in defaults.
+Load doctype and attrtype definitions from TOML or YAML manifest files. If the doctype file doesn't exist, `loadDocTypes` returns a finalized empty manifest (`{ resAttr: false }`) so you can fall back to built-in defaults.
 
 #### `loadDocTypes()`
 
@@ -312,82 +362,3 @@ const { attrs, body } = splitTemplateAttrs(': tldr :: TODO\n\n# Heading\n');
 // attrs = [['tldr', 'TODO']]
 // body  = '# Heading\n'
 ```
-
-## DocType File Structure
-
-```toml
-# t.doc.toml
-
-# type definitions (flat sections)
-[entry]
-prefix = "e."
-color = "#FF0000"
-
-[book]
-path = "/books/"
-prefix = "bk."
-attrs = ['title', 'subtitle', 'author']
-
-[scifi]
-path = "/books/sci-fi"
-attr = true
-
-[daily]
-prefix = ":date."
-path = "/daily"
-```
-
-### DocType Properties
-
-- **`attr`** — whether to use metadata in doctype resolution. When set to `true`, the metadata resolution step is included for that doctype. If you omit `attr` on every doctype, frontmatter `type` is ignored for resolution entirely.
-- **`attrs`** — the doctype's attr schema: array of attribute names (e.g. `['title', 'author']`; a bare string is a single name). Prefix a name with `!` to EXCLUDE an inherited attr. Template-declared attrs resolve against this schema at scaffold time — see Attr Resolution above.
-- **`color`** — display color. Hex string, e.g. `"#FF0000"`.
-- **`icon`** — display symbol. String, e.g. `"🏷"` (an emoji today, eventually custom svg). The legacy `emoji` key is still accepted as an alias; `icon` wins when both are present.
-- **`template`** — template file reference (stem; the consumer resolves `<templateDir>/<templatePrefix><template>.md`). Templates are body-first, but MAY open with an attr block — it resolves against the schema instead of doubling up (see Attr Resolution).
-- **`root`** — root path override. String.
-- **`suffix`** — filename suffix. String.
-- **`path`** — directory path for this type. String, e.g. `"/books/"`.
-- **`prefix`** — filename prefix. String, e.g. `"e."`, `"bk."`, or placeholder `":date."`.
-- **`stem`** — filename GENERATOR for nameless creates (daily notes, zettel logs): the base name is `prefix + fill(stem) + suffix`. Literal (`"readme"`) or a placeholder pattern (`":date"`, `":zettel"`). A typed name overrides it. See Affixes / Placeholders.
-
-### DocType Resolution
-
-Doctypes are resolved with the following precedence:
-
-1. **`prefix`** — filename starts with the type's prefix
-2. **`attr`** — only if `attr` is set for the doctype in `t.doc.toml`. For those types, the metadata key passed to `resolve()` (default `type`) must equal that doctype’s name.
-3. **`path`** — file is in the type's directory
-
-### Doc kind/status defaults
-
-Doc kind categories (default, template, media, zombie) and status categories (orphan, isolate) are config-level concerns —- see [trug](https://github.com/wikibonsai/trug)'s `[doc]` section.
-
-## AttrType File Structure
-
-The file is a **map** — each attr name is a key, its value an inline table of props.
-
-```toml
-# t.attr.toml
-
-antonym  = { sync = "antonym" }
-author   = {}
-hypernym = { sync = "hyponym", target = "entry", color = "#FF0000" }
-hyponym  = { sync = "hypernym", target = "entry", color = "#FF0000" }
-id       = { compute = "id" }
-synonym  = { sync = "synonym" }
-title    = { case = "lower case" }
-```
-
-Keep each entry an inline table (`name = { … }`); if you expand a long one to an
-`[name]` section, those sections must come *after* all inline top-level keys.
-
-### AttrType Properties
-
-Each value is an `AttrType` (the `name` is the map key, so it isn't a field):
-
-- **`sync`** — (optional) bidirectional sync partner. String. Symmetric when self-referencing (e.g. `synonym` syncs with `synonym`); asymmetric when cross-referencing (e.g. `hypernym` syncs with `hyponym` and vice versa) — editing one side auto-updates the other.
-- **`compute`** — (optional) a function-name string binding this attr to a compute-function from the function index (e.g. `"created"` stamps a creation timestamp, `"open"` makes the URI OS-openable). See `[attr]` in [trug](https://github.com/wikibonsai/trug)'s config.
-- **`case`** — (optional) how a value (e.g. the `title`) is cased. One of the `Case` set.
-- **`target`** — (optional) constrains which doctype this attr can point to. String, e.g. `author` targets `person`.
-- **`color`** — (optional) display color. Hex string.
-- **`directional`** — (optional) whether the relation is directional. Boolean.
