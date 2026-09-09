@@ -18,15 +18,34 @@ export interface CamlFormat {
   prefix: boolean;
 }
 
+/** which attr syntax a new note's block is written in. */
+export type AttrEngine = 'caml' | 'yaml';
+
 /** consumer policy knobs (moved down from tendr-app, 2026-09-01) */
 export interface ScaffoldOpts {
   /** `id` ALWAYS in the block, BLANK unless placeholder.id — after `title`
    *  when present. The write layer stamps the durable id in place. */
   ensureId?: boolean;
-  /** serialize `content`'s attr block through caml-mkdn's dump (the canonical
+  /** attr-block syntax: `caml` (default) → a `: key :: value` attrbox; `yaml` →
+   *  a leading `---` frontmatter block. Honors the vault's attrEngine so a
+   *  yaml-configured vault creates yaml-native notes. */
+  engine?: AttrEngine;
+  /** serialize the CAML attr block through caml-mkdn's dump (the canonical
    *  CAML serializer) in the vault's style; absent = the simple unaligned
-   *  hand-format (backward-compatible). */
+   *  hand-format (backward-compatible). Ignored under `engine: 'yaml'`. */
   camlFormat?: CamlFormat;
+}
+
+/** Serialize an ordered attr map as a `---` YAML frontmatter block. Blank values emit a bare
+ *  `key:`; values that aren't plain scalars (contain `: # [ ] { }` etc., a `[[wikilink]]`, edge
+ *  whitespace, or a yaml keyword) are double-quoted so the frontmatter round-trips. */
+function dumpYamlFrontmatter(attrs: Record<string, string>): string {
+  const NEEDS_QUOTE: RegExp = /[:#[\]{}&*!|>'"%@`,]|^\s|\s$|^(?:true|false|null|yes|no|~)$/i;
+  const lines: string[] = Object.entries(attrs).map(([key, value]: [string, string]): string => {
+    if (value === '') return `${key}:`;
+    return `${key}: ${NEEDS_QUOTE.test(value) ? JSON.stringify(value) : value}`;
+  });
+  return '---\n' + lines.join('\n') + '\n---';
 }
 
 /** a leading single-line caml attr line: `: key :: value` — composed from
@@ -133,11 +152,13 @@ export function scaffold(
     }
   }
   const body: string = split.body;
-  // content: CAML attr block, a blank line, then the body. With a camlFormat,
-  // the block rides caml-mkdn's dump (blank values dump with a trailing
-  // space → trim line ends); without, the simple hand-format stands.
+  // content: the attr block, a blank line, then the body. YAML → a `---` frontmatter
+  // block; CAML → an attrbox (via caml-mkdn's dump in the vault's style, or the simple
+  // hand-format). Blank values dump with a trailing space → trim line ends.
   let attrBlock: string;
-  if (scaffoldOpts?.camlFormat && Object.keys(attrs).length > 0) {
+  if (scaffoldOpts?.engine === 'yaml' && Object.keys(attrs).length > 0) {
+    attrBlock = dumpYamlFrontmatter(attrs);
+  } else if (scaffoldOpts?.camlFormat && Object.keys(attrs).length > 0) {
     attrBlock = caml.dump(attrs, {
       format: scaffoldOpts.camlFormat.format,
       prefix: scaffoldOpts.camlFormat.prefix,

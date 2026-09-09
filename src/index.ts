@@ -37,6 +37,7 @@ export type {
   ScaffoldResult,
   ScaffoldOpts,
   CamlFormat,
+  AttrEngine,
 } from './lib/scaffold';
 
 export {

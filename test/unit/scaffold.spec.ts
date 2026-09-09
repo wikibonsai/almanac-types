@@ -113,6 +113,39 @@ describe('scaffold', () => {
 
   });
 
+  // engine: 'yaml' → a `---` frontmatter block instead of a caml attrbox (the vault's
+  // attrEngine flows through so a yaml vault creates yaml-native notes).
+  describe('engine: yaml', () => {
+
+    it('emits a `---` frontmatter block + blank line + body', () => {
+      const res = scaffold({ attrs: ['title'] }, 'foo', {}, '# Heading\n\nbody\n', 'Foo', { engine: 'yaml' });
+      assert.strictEqual(res.content, '---\ntitle: Foo\n---\n\n# Heading\n\nbody\n');
+    });
+
+    it('blank attr values render as a bare `key:`', () => {
+      const res = scaffold({ attrs: ['title', 'author'] }, 'my-note', {}, undefined, undefined, { engine: 'yaml' });
+      assert.strictEqual(res.content, '---\ntitle: my note\nauthor:\n---\n\n');
+    });
+
+    it('places a blank id after title (ensureId) as frontmatter', () => {
+      const res = scaffold({ attrs: ['title'] }, 'foo', {}, undefined, 'Foo', { engine: 'yaml', ensureId: true });
+      assert.strictEqual(res.content, '---\ntitle: Foo\nid:\n---\n\n');
+    });
+
+    it('quotes values that are not plain scalars (colon, wikilink)', () => {
+      const colon = scaffold({ attrs: ['title'] }, 'x', {}, undefined, 'Note: Sub', { engine: 'yaml' });
+      assert.strictEqual(colon.content, '---\ntitle: "Note: Sub"\n---\n\n');
+      const wiki = scaffold({ attrs: ['related'] }, 'n', {}, ': related :: [[x]]\n\nbody', undefined, { engine: 'yaml' });
+      assert.strictEqual(wiki.content, '---\nrelated: "[[x]]"\n---\n\nbody');
+    });
+
+    it('no attrs → body only (no empty frontmatter)', () => {
+      const res = scaffold({}, 'foo', {}, 'just a body', undefined, { engine: 'yaml' });
+      assert.strictEqual(res.content, 'just a body');
+    });
+
+  });
+
   // template-attr RESOLUTION (RULED 2026-09-01): a template MAY open with an
   // attr block; it resolves against the schema instead of doubling up.
   //   - keys: schema order first, template-only keys APPEND after
