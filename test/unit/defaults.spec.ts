@@ -31,6 +31,32 @@ describe('defaults (single source = src/default/*.toml)', () => {
     assert.ok((DEFAULT_DOCTYPES as any).types, 'doctypes parsed');
   });
 
+  // formerly config.toml [doc.kind.template] — a doctype ROW is its honest home
+  // (template is a doc ROLE, not a substrate kind; see design--doc-roles.md)
+  it('ships a template doctype row (migrated from config.toml [doc.kind.template])', () => {
+    /* eslint-disable @typescript-eslint/no-explicit-any */
+    const types = (DEFAULT_DOCTYPES as any).types as Record<string, any>;
+    assert.ok(types['template'], 'template doctype present');
+    assert.strictEqual(types['template'].prefix, 't.');
+    assert.strictEqual(types['template'].path, '/template/');
+    assert.strictEqual(types['template'].icon, '🧩');
+    assert.deepStrictEqual(types['template'].attrs, []);
+  });
+
+  // formerly config.toml [attr] pointer-bindings — declared on the row instead
+  it('ships def as an attrtype row; id carries its compute params as sibling keys', () => {
+    /* eslint-disable @typescript-eslint/no-explicit-any */
+    const attrs = DEFAULT_ATTRTYPES as Record<string, any>;
+    assert.strictEqual(attrs.def?.type, 'string');
+    // nanoid size rides the id row (the per-attr param pattern: `case` on title,
+    // `format` on timestamps); generateId()'s signature ({ alphabet?, size? }) IS
+    // the row-key shape. the default is spelled explicitly — the default file is
+    // self-documenting. alphabet omitted = nanoid url-safe default.
+    assert.strictEqual(attrs.id?.compute, 'id');
+    assert.strictEqual(attrs.id?.size, 21);
+    assert.strictEqual(attrs.id?.alphabet, undefined);
+  });
+
   it('ships a daily-note doctype whose filename is the bare YYYY-MM-DD date', () => {
     /* eslint-disable @typescript-eslint/no-explicit-any */
     const types = (DEFAULT_DOCTYPES as any).types as Record<string, any>;

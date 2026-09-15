@@ -36,6 +36,16 @@ color  = "#31AF31"
 path   = "/tree/entries/"
 attrs = ['hypernym', 'hyponym', 'synonym', 'antonym']
 
+# formerly config.toml [doc.kind.template] — a doctype ROW is its honest home
+# (template is a doc ROLE, not a substrate kind; see design--doc-roles.md).
+# prefix precedence means `t.*` files resolve to this type.
+[template]
+icon   = "🧩"
+color  = "#F8F0E3"
+path   = "/template/"
+prefix = "t."
+attrs  = []
+
 # todo: should example types be added by default?
 
 [book]
