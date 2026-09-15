@@ -69,14 +69,20 @@ export interface AttrType {
   sync?: string;
   // binds this attr to a compute-FUNCTION (by name) from the function index — e.g.
   // `compute = "created"` stamps a creation timestamp, `compute = "open"` makes the attr's
-  // URI OS-openable. Always a function-name string; params ride as sibling keys (→ ctx.args)
-  // and the function's hook + kind live tendr-core-side.
+  // URI OS-openable. Always a function-name string; params ride as sibling keys (typed
+  // below — a row is directly assignable as `compute()`'s ComputeOpts) and the function's
+  // hook + kind live tendr-core-side.
   // (Design: _roadmap/design--compute-functions.md.)
   compute?: string;
   case?: Case;
   target?: string;
   color?: string;
   directional?: boolean;
+  // compute params (sibling keys; mirror compute.ts ComputeOpts):
+  /** nanoid custom alphabet (`compute = "id"`); empty/absent → url-safe default. */
+  alphabet?: string;
+  /** nanoid length (`compute = "id"`); absent → 21. */
+  size?: number;
 }
 
 /** `t.attr.toml` as a map: attr name → its type. */

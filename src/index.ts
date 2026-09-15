@@ -46,7 +46,10 @@ export {
   formatDateTime,
   formatTimestamp,
   generateId,
+  compute,
+  CREATE_COMPUTES,
 } from './lib/compute';
+export type { ComputeContext, ComputeOpts } from './lib/compute';
 
 export {
   prefixes,

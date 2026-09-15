@@ -84,7 +84,7 @@ antonym  = { sync = "antonym" }
 author   = {}
 hypernym = { sync = "hyponym", target = "entry", color = "#FF0000" }
 hyponym  = { sync = "hypernym", target = "entry", color = "#FF0000" }
-id       = { compute = "id" }
+id       = { compute = "id", size = 21 }
 synonym  = { sync = "synonym" }
 title    = { case = "lower case" }
 ```
@@ -97,11 +97,12 @@ Keep each entry an inline table (`name = { … }`); if you expand a long one to 
 Each value is an `AttrType` (the `name` is the map key, so it isn't a field):
 
 - **`sync`** — (optional) bidirectional sync partner. String. Symmetric when self-referencing (e.g. `synonym` syncs with `synonym`); asymmetric when cross-referencing (e.g. `hypernym` syncs with `hyponym` and vice versa) — editing one side auto-updates the other.
-- **`compute`** — (optional) a function-name string binding this attr to a compute-function from the function index (e.g. `"created"` stamps a creation timestamp, `"open"` makes the URI OS-openable). See `[attr]` in [trug](https://github.com/wikibonsai/trug)'s config.
+- **`compute`** — (optional) a function-name string binding this attr to a compute-function from the registry (e.g. `"created"` stamps a creation timestamp, `"id"` generates a nanoid). Params ride the row as sibling keys — see [`compute()`](#compute-1) below.
 - **`case`** — (optional) how a value (e.g. the `title`) is cased. One of the `Case` set.
 - **`target`** — (optional) constrains which doctype this attr can point to. String, e.g. `author` targets `person`.
 - **`color`** — (optional) display color. Hex string.
 - **`directional`** — (optional) whether the relation is directional. Boolean.
+- **`size`** / **`alphabet`** — (optional) compute params for `compute = "id"`: nanoid length (default 21) and custom alphabet (default url-safe). The pattern generalizes: each compute-function's params are sibling keys on its row.
 
 ### Load
 
@@ -289,7 +290,32 @@ const regex: RegExp = convertPlaceholderToRegex(':date.', 'prefix');
 
 ### Compute
 
-Pure compute-fn implementations the attr registry binds to (`compute` names in `t.attr.toml`): `generateId` (nanoid), `formatDateTime`, `applyCase`/`formatTitle`, and `formatTimestamp` — the canonical caml timestamp the computed timestamp attrs (ctime/mtime/vtime) stamp:
+#### `compute()`
+
+The compute-fn **registry**: dispatches a `compute` name (from a `t.attr.toml` row) to its value function. This is what consumers drive instead of hand-wiring per-attr calls — the schema decides *which* attrs are computed; the caller decides *when* (create / save / view hooks stay consumer-side, as does writing the value into content).
+
+```typescript
+import { compute } from 'almanac';
+import type { ComputeContext, ComputeOpts } from 'almanac';
+
+compute('created', { date: new Date() });        // '2026-09-15 10:04:05 -04:00'
+compute('id', {});                               // 'V1StGXR8_Z5jdHi6B-myT'  (21-char nanoid)
+compute('id', {}, { size: 8, alphabet: 'abc' }); // 'abcbacab'               (row params steer)
+compute('created', {});                          // undefined — no ctx.date (almanac never reads the clock)
+compute('nope', {});                             // undefined — unknown name; caller skips the attr
+```
+
+- **`name`** — the row's `compute` string. Registered: `id` (generative, write-once) · `created` / `modified` / `viewed` / `published` (→ `formatTimestamp(ctx.date)`). `open` is identity-index kind (no stampable value) and unregistered.
+- **`ctx`** — `ComputeContext`: runtime inputs the *caller* supplies (`date` for the timestamp computes; absent → `undefined`, for determinism).
+- **`opts`** — `ComputeOpts` (`{ size?, alphabet? }`): the per-attr compute params. All-optional, so an `AttrType` **row is directly assignable** — pass the row straight through and its sibling keys (`id = { compute = "id", size = 8 }`) steer the function.
+
+#### `CREATE_COMPUTES`
+
+The create-hook set — the computes whose value seeds at file **creation**, sharing one birth instant (`created` = `modified` = `viewed` at birth): `['created', 'modified', 'viewed']`. `published` is excluded (publishing is its own event); `id` seeds at create too but through the consumer's durable-id channel. Consumers gate their create-time stamping on this set so app + cli can't drift.
+
+#### Value functions
+
+The pure implementations the registry binds to: `generateId` (nanoid), `formatDateTime`, `applyCase`/`formatTitle`, and `formatTimestamp` — the canonical caml timestamp the computed timestamp attrs (ctime/mtime/vtime) stamp:
 
 ```typescript
 import { formatTimestamp } from 'almanac';

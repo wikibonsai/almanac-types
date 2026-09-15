@@ -106,8 +106,7 @@ export function generateId(opts: { alphabet?: string; size?: number } = {}): str
 
 /** The canonical caml timestamp: `YYYY-MM-DD HH:mm:ss ±HH:MM` (local time +
  *  utc offset) — what the computed timestamp attrs (ctime/mtime/vtime) stamp.
- *  (Migrated from tendr-app's interim; the compute-fn REGISTRY binding —
- *  attr `compute` names → implementations — is the hook-bus arc.) */
+ *  (Migrated from tendr-app's interim.) */
 export function formatTimestamp(d: Date = new Date()): string {
   const pad = (n: number): string => String(n).padStart(2, '0');
   const date: string = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -117,4 +116,70 @@ export function formatTimestamp(d: Date = new Date()): string {
   const offH: string = pad(Math.floor(Math.abs(offset) / 60));
   const offM: string = pad(Math.abs(offset) % 60);
   return `${date} ${time} ${sign}${offH}:${offM}`;
+}
+
+// ---------------------------------------------------------------- registry
+// The compute-fn REGISTRY: `compute` names (from t.attr.toml rows) → the value fns
+// above. This is the dispatch consumers drive instead of hand-wiring per-attr calls —
+// the schema decides WHICH attrs get stamped; the caller decides WHEN (hooks — create /
+// save / view — stay consumer-side, as does writing the value into content).
+// Params ride the attr's ROW as sibling keys (`id = { compute = "id", size = 21 }`) —
+// the row object is passed straight through as the fn's opts.
+
+/** The computes whose value seeds at file CREATION, sharing ONE birth instant
+ *  (created = modified = viewed at birth — identical stamps, not three clock reads).
+ *  `id` is not listed: it seeds at create too, but through the index's durable-id
+ *  channel (ensureId), not attr-line seeding. `published` is EXCLUDED — publishing
+ *  is its own (future) event. The full hook-bus (which event fires which compute)
+ *  is tendr-core's arc; this names just the create set so app + cli can't drift. */
+export const CREATE_COMPUTES: readonly string[] = ['created', 'modified', 'viewed'];
+
+/** runtime inputs a compute fn may need; the CALLER supplies them (almanac never
+ *  reads the clock — determinism). */
+export interface ComputeContext {
+  /** the instant to stamp (create time, fs mtime, view time) — required by the
+   *  timestamp computes; absent → they return undefined. */
+  date?: Date;
+}
+
+/** per-attr compute params — the sibling keys a t.attr.toml row may carry
+ *  (`id = { compute = "id", size = 21, alphabet = "…" }`). All optional, so an
+ *  `AttrType` row is directly assignable: the row IS the opts. */
+export interface ComputeOpts {
+  /** nanoid custom alphabet (id); empty/absent → nanoid's url-safe default. */
+  alphabet?: string;
+  /** nanoid length (id); absent → 21. */
+  size?: number;
+}
+
+/**
+ * Dispatch a `compute` name to its value fn. Returns the computed value, or
+ * `undefined` when the name is unknown or the ctx lacks what the fn needs —
+ * the caller skips stamping that attr.
+ *
+ * Registered: `id` (generative, write-once; `opts` = the attr row, so `size` /
+ * `alphabet` sibling keys steer nanoid) · `created` / `modified` / `viewed` /
+ * `published` (→ `formatTimestamp(ctx.date)`). NOT registered: `open` — an
+ * identity-index kind with no create-time value (see design--computed-attrs.md).
+ */
+export function compute(
+  name: string,
+  ctx: ComputeContext,
+  opts?: ComputeOpts,
+): string | undefined {
+  switch (name) {
+    case 'id': {
+      // guards stay: rows come from user TOML, so junk (`size = "12"`) is possible
+      const size: number | undefined = (typeof opts?.size === 'number') ? opts.size : undefined;
+      const alphabet: string | undefined = (typeof opts?.alphabet === 'string') ? opts.alphabet : undefined;
+      return generateId({ alphabet, size });
+    }
+    case 'created':
+    case 'modified':
+    case 'viewed':
+    case 'published':
+      return ctx.date ? formatTimestamp(ctx.date) : undefined;
+    default:
+      return undefined;
+  }
 }

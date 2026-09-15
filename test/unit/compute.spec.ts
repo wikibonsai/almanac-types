@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { applyCase, formatTitle, formatDateTime, formatTimestamp, generateId } from '../../src/index';
+import { applyCase, formatTitle, formatDateTime, formatTimestamp, generateId, compute, CREATE_COMPUTES } from '../../src/index';
+import type { AttrType } from '../../src/index';
 
 describe('compute', () => {
 
@@ -122,6 +123,57 @@ describe('compute', () => {
     it('canonical caml timestamp shape: YYYY-MM-DD HH:mm:ss ±HH:MM', () => {
       assert.match(formatTimestamp(new Date(2026, 8, 3, 10, 4, 5)),
         /^2026-09-03 10:04:05 [+-]\d{2}:\d{2}$/);
+    });
+  });
+
+  // the registry: compute-NAME (from a t.attr.toml row's `compute =`) → value fn,
+  // with the row itself as the params object (sibling keys) + a caller-supplied ctx.
+  // This is the dispatch consumers (app file-ops, cli add) drive instead of
+  // hand-wiring per-attr calls — schema says so, not code.
+  describe('compute (the compute-fn registry)', () => {
+
+    describe('id', () => {
+      it('dispatches to generateId with defaults', () => {
+        const id: string | undefined = compute('id', {});
+        assert.ok(id);
+        assert.match(id!, /^[A-Za-z0-9_-]{21}$/);
+      });
+      it('row params steer generation — an AttrType row IS assignable as the opts', () => {
+        const row: AttrType = { type: 'string', compute: 'id', size: 8 } as AttrType;
+        const id: string | undefined = compute('id', {}, row);   // no cast — ComputeOpts is all-optional
+        assert.strictEqual(id!.length, 8);
+      });
+      it('custom alphabet rides the row too', () => {
+        const id: string | undefined = compute('id', {}, { alphabet: 'ab', size: 12 });
+        assert.match(id!, /^[ab]{12}$/);
+      });
+    });
+
+    describe('timestamps (created / modified / viewed / published)', () => {
+      const date: Date = new Date(2026, 8, 15, 10, 4, 5);
+      for (const name of ['created', 'modified', 'viewed', 'published']) {
+        it(`${name} → formatTimestamp(ctx.date)`, () => {
+          assert.strictEqual(compute(name, { date }), formatTimestamp(date));
+        });
+      }
+      it('no ctx.date → undefined (almanac never reads the clock — determinism)', () => {
+        assert.strictEqual(compute('created', {}), undefined);
+      });
+    });
+
+    it('unknown compute name → undefined (caller skips the attr)', () => {
+      assert.strictEqual(compute('nope', { date: new Date(2026, 0, 1) }), undefined);
+      // `open` is identity-index kind — no create-time value; unregistered for now
+      assert.strictEqual(compute('open', {}), undefined);
+    });
+
+    describe('CREATE_COMPUTES (the create-hook set)', () => {
+      it('is the birth trio — created/modified/viewed share one instant at file creation', () => {
+        assert.deepStrictEqual([...CREATE_COMPUTES].sort(), ['created', 'modified', 'viewed']);
+      });
+      it('excludes `published` — publishing is its own (future) event, not birth', () => {
+        assert.ok(!CREATE_COMPUTES.includes('published'));
+      });
     });
   });
 
