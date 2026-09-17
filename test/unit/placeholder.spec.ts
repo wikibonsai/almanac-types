@@ -6,6 +6,7 @@ import {
   fillPlaceholderBody,
 } from '../../src/index';
 
+
 describe('placeholder', () => {
 
   // a fixed local instant: 2020-01-05 09:03:07
@@ -37,6 +38,7 @@ describe('placeholder', () => {
       assert.strictEqual(rgx.test('07.note'), true);
       assert.strictEqual(rgx.test('7.note'), false);
     });
+
   });
 
   describe(':zettel', () => {
@@ -78,6 +80,7 @@ describe('placeholder', () => {
       const rgx: RegExp = convertPlaceholderToRegex(':zettel-', 'prefix');
       assert.strictEqual(rgx.test(filled + 'note'), true);
     });
+
   });
 
   describe('existing vocab regression', () => {
@@ -92,5 +95,7 @@ describe('placeholder', () => {
     it(':date still fills hyphenated', () => {
       assert.strictEqual(fillPlaceholderData(':date', { date }), '2020-01-05');
     });
+
   });
+
 });

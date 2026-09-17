@@ -3,6 +3,7 @@ import { customAlphabet, nanoid } from 'nanoid';
 import type { Case } from './types';
 import { padZero } from './placeholder';
 
+
 /**
  * Pure value functions for `compute` attrs — whatever derives an attr's value for a given
  * setting (title, later timestamps, etc.). Generic primitives (like `addAffixes` /
@@ -40,7 +41,8 @@ export function formatTitle(filename: string, c: Case): string {
   return applyCase(stem, c);
 }
 
-// ---------------------------------------------------------------- timestamps
+// timestamps
+
 // The VALUE function for the `compute` time attrs (ctime / mtime / vtime). Pure: the
 // caller supplies the Date (create time, fs mtime, or visit time) — almanac never reads
 // the clock (keeps it deterministic + workflow-safe). LOCAL time. The format is a token
@@ -90,7 +92,8 @@ export function formatDateTime(date: Date, format: string): string {
     .replace(/Z/g, `${offSign}${offHH}:${offMM}`);
 }
 
-// ---------------------------------------------------------------- id
+// id
+
 // The VALUE function for the `id` attr (nanoid). UNLIKE the derivations above this is
 // GENERATIVE, not a pure derivation — the id attr is write-ONCE (set on create, never
 // re-derived), so its non-determinism can't cause a save-loop. `alphabet` empty → nanoid's
@@ -118,7 +121,8 @@ export function formatTimestamp(d: Date = new Date()): string {
   return `${date} ${time} ${sign}${offH}:${offM}`;
 }
 
-// ---------------------------------------------------------------- registry
+// registry
+
 // The compute-fn REGISTRY: `compute` names (from t.attr.toml rows) → the value fns
 // above. This is the dispatch consumers drive instead of hand-wiring per-attr calls —
 // the schema decides WHICH attrs get stamped; the caller decides WHEN (hooks — create /

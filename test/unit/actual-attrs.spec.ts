@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import type { DocOptsIndex } from '../../src/lib/types';
 import { actualAttrs } from '../../src/lib/ontology';
 
+
 // "default applies to everything, overridable": every doctype implicitly inherits
 // the root type's attrs; its own list APPENDS (order: root first), and a `!attr`
 // entry EXCLUDES an inherited attr. Flat one-level rule for now — generalizes to
 // the semtree-projected hierarchy when the dynamic ontology lands.
-describe('actualAttrs', () => {
+describe('actual-attrs', () => {
+
   const types: DocOptsIndex = {
     'doc':        { path: '/', attrs: ['title', 'id', 'ctime', 'mtime', 'vtime'] },
     'entry':      { path: '/tree/entries/', attrs: ['hypernym', 'hyponym'] },
@@ -76,4 +78,5 @@ describe('actualAttrs', () => {
     const t: DocOptsIndex = { 'x': { attrs: ['a', '!b'] } };
     assert.deepStrictEqual(actualAttrs(t, 'x'), ['a']);
   });
+
 });

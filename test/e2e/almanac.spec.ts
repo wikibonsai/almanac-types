@@ -22,7 +22,7 @@ import {
 
 import { loadDocTypes, loadAttrTypes, DEFAULT_DOCTYPES, DEFAULT_ATTRTYPES } from '../../src/node';
 
-import type { DocOptsIndex, DocTypeData, AttrTypeData } from '../../src/index';
+import type { DocOpts, DocOptsIndex, DocTypeData, AttrTypeData } from '../../src/index';
 
 
 describe('almanac', () => {
@@ -40,12 +40,12 @@ describe('almanac', () => {
       // nested types
       assert.ok(DEFAULT_DOCTYPES.types);
       // the root doctype is named `doc` (renamed from `default`, 2026-08-11)
-      const dflt = DEFAULT_DOCTYPES.types!.doc;
+      const dflt: DocOpts = DEFAULT_DOCTYPES.types!.doc;
       assert.ok(dflt);
       assert.strictEqual(dflt.path, '/');
       assert.strictEqual(dflt.color, '#31AF31');
       assert.deepStrictEqual(dflt.attrs, ['title', 'id', 'ctime', 'mtime', 'vtime']);
-      const book = DEFAULT_DOCTYPES.types!.book;
+      const book: DocOpts = DEFAULT_DOCTYPES.types!.book;
       assert.ok(book);
       assert.strictEqual(book.prefix, 'bk.');
       assert.ok(book.attrs!.includes('author'));
@@ -57,8 +57,8 @@ describe('almanac', () => {
     });
 
     it('DEFAULT_ATTRTYPES', () => {
-      const attrs = DEFAULT_ATTRTYPES;   // a map: attr name -> type
-      const names = Object.keys(attrs);
+      const attrs: AttrTypeData = DEFAULT_ATTRTYPES;   // a map: attr name -> type
+      const names: string[] = Object.keys(attrs);
       // all attrs present
       assert.ok(names.includes('hypernym'));
       assert.ok(names.includes('hyponym'));
@@ -85,7 +85,7 @@ describe('almanac', () => {
   describe('resAttr', () => {
 
     it('sets resAttr via loadDocTypesFromString', () => {
-      const content = '[entry]\n'
+      const content: string = '[entry]\n'
                     + 'prefix = "e."\n'
                     + '\n'
                     + '[tagged]\n'
@@ -101,7 +101,7 @@ describe('almanac', () => {
     describe('toml', () => {
 
       it('parses type definitions', () => {
-        const content = '[entry]\n'
+        const content: string = '[entry]\n'
                       + 'prefix = "e."\n'
                       + 'color = "#FF0000"\n'
                       + '\n'
@@ -118,7 +118,7 @@ describe('almanac', () => {
       });
 
       it('sets resAttr when any doctype sets attr', () => {
-        const content = '[entry]\n'
+        const content: string = '[entry]\n'
                       + 'prefix = "e."\n'
                       + 'attr = true\n';
         const data: DocTypeData = loadDocTypesFromString(content, '.toml');
@@ -126,7 +126,7 @@ describe('almanac', () => {
       });
 
       it('sets resAttr for nested doctype tables', () => {
-        const content = '[book]\n'
+        const content: string = '[book]\n'
                       + 'path = "/books/"\n'
                       + '\n'
                       + '[book.scifi]\n'
@@ -137,21 +137,21 @@ describe('almanac', () => {
       });
 
       it('parses the icon field', () => {
-        const content = '[entry]\n'
+        const content: string = '[entry]\n'
                       + 'icon = "🏷"\n';
         const data: DocTypeData = loadDocTypesFromString(content, '.toml');
         assert.strictEqual(data.types!.entry?.icon, '🏷');
       });
 
       it('accepts legacy "emoji" key as an "icon" alias', () => {
-        const content = '[entry]\n'
+        const content: string = '[entry]\n'
                       + 'emoji = "🏷"\n';
         const data: DocTypeData = loadDocTypesFromString(content, '.toml');
         assert.strictEqual(data.types!.entry?.icon, '🏷');
       });
 
       it('"icon" wins when both "icon" and legacy "emoji" are present', () => {
-        const content = '[entry]\n'
+        const content: string = '[entry]\n'
                       + 'icon = "🌱"\n'
                       + 'emoji = "🏷"\n';
         const data: DocTypeData = loadDocTypesFromString(content, '.toml');
@@ -163,7 +163,7 @@ describe('almanac', () => {
     describe('yaml', () => {
 
       it('parses type definitions', () => {
-        const content = 'entry:\n'
+        const content: string = 'entry:\n'
                       + '  prefix: "e."\n'
                       + '  color: "#FF0000"\n'
                       + 'journal:\n'
@@ -192,8 +192,8 @@ describe('almanac', () => {
     });
 
     it('loads toml file', () => {
-      const filePath = path.join(tmpDir, 't.doc.toml');
-      const content = '[entry]\n'
+      const filePath: string = path.join(tmpDir, 't.doc.toml');
+      const content: string = '[entry]\n'
                     + 'prefix = "e."\n';
       fs.writeFileSync(filePath, content);
       const data: DocTypeData = loadDocTypes(filePath);
@@ -201,7 +201,7 @@ describe('almanac', () => {
     });
 
     it('returns finalized empty manifest for nonexistent file', () => {
-      const data = loadDocTypes('/nonexistent/t.doc.toml');
+      const data: DocTypeData = loadDocTypes('/nonexistent/t.doc.toml');
       assert.deepStrictEqual(data, { resAttr: false });
     });
 
@@ -212,7 +212,7 @@ describe('almanac', () => {
     describe('toml', () => {
 
       it('parses the attr map (name = key)', () => {
-        const content = 'hypernym = { sync = "hyponym" }\n'
+        const content: string = 'hypernym = { sync = "hyponym" }\n'
                       + 'author = {}\n'
                       + 'id = { compute = "id" }\n';
         const data: AttrTypeData = loadAttrTypesFromString(content, '.toml');
@@ -223,7 +223,7 @@ describe('almanac', () => {
       });
 
       it('parses the compute function-name binding', () => {
-        const content = 'ctime = { compute = "created" }\n';
+        const content: string = 'ctime = { compute = "created" }\n';
         const data: AttrTypeData = loadAttrTypesFromString(content, '.toml');
         assert.strictEqual(data.ctime.compute, 'created');
       });
@@ -241,7 +241,7 @@ describe('almanac', () => {
     describe('yaml', () => {
 
       it('parses the attr map (name = key)', () => {
-        const content = 'hypernym:\n'
+        const content: string = 'hypernym:\n'
                       + '  sync: hyponym\n'
                       + 'see-also: {}\n';
         const data: AttrTypeData = loadAttrTypesFromString(content, '.yaml');
@@ -267,15 +267,15 @@ describe('almanac', () => {
     });
 
     it('loads toml file', () => {
-      const filePath = path.join(tmpDir, 't.attr.toml');
-      const content = 'hypernym = { sync = "hyponym" }\n';
+      const filePath: string = path.join(tmpDir, 't.attr.toml');
+      const content: string = 'hypernym = { sync = "hyponym" }\n';
       fs.writeFileSync(filePath, content);
       const data: AttrTypeData = loadAttrTypes(filePath);
       assert.strictEqual(data.hypernym.sync, 'hyponym');
     });
 
     it('returns empty for nonexistent file', () => {
-      const data = loadAttrTypes('/nonexistent/t.attr.toml');
+      const data: AttrTypeData = loadAttrTypes('/nonexistent/t.attr.toml');
       assert.deepStrictEqual(data, {});
     });
 
@@ -291,42 +291,42 @@ describe('almanac', () => {
     };
 
     it('resolves by prefix (highest precedence)', () => {
-      const result = resolve(typeOpts, 'e.my-entry');
+      const result: string = resolve(typeOpts, 'e.my-entry');
       assert.strictEqual(result, 'entry');
     });
 
     it('resolves by attr (second precedence)', () => {
-      const result = resolve(typeOpts, 'some-file', undefined, undefined, { type: 'tagged' });
+      const result: string = resolve(typeOpts, 'some-file', undefined, undefined, { type: 'tagged' });
       assert.strictEqual(result, 'tagged');
     });
 
     it('resolves by path (lowest precedence)', () => {
-      const result = resolve(typeOpts, 'my-note', '/ws/notes/my-note', '/ws');
+      const result: string = resolve(typeOpts, 'my-note', '/ws/notes/my-note', '/ws');
       assert.strictEqual(result, 'note');
     });
 
     it('returns default when no match', () => {
-      const result = resolve(typeOpts, 'random-file');
+      const result: string = resolve(typeOpts, 'random-file');
       assert.strictEqual(result, NODE_TYPE_DEFAULT);
     });
 
     it('returns default for empty typeOpts', () => {
-      const result = resolve({}, 'anything');
+      const result: string = resolve({}, 'anything');
       assert.strictEqual(result, NODE_TYPE_DEFAULT);
     });
 
     it('prefix takes precedence over attr', () => {
-      const result = resolve(typeOpts, 'e.my-entry', undefined, undefined, { type: 'tagged' });
+      const result: string = resolve(typeOpts, 'e.my-entry', undefined, undefined, { type: 'tagged' });
       assert.strictEqual(result, 'entry');
     });
 
     it('attr value must match type name', () => {
-      const result = resolve(typeOpts, 'some-file', undefined, undefined, { type: 'entry' });
+      const result: string = resolve(typeOpts, 'some-file', undefined, undefined, { type: 'entry' });
       assert.strictEqual(result, NODE_TYPE_DEFAULT);
     });
 
     it('resolves placeholder prefix', () => {
-      const result = resolve(typeOpts, '2024-01-15.daily');
+      const result: string = resolve(typeOpts, '2024-01-15.daily');
       assert.strictEqual(result, 'journal');
     });
 
@@ -342,7 +342,7 @@ describe('almanac', () => {
     describe('prefixes()', () => {
 
       it('returns all prefixes', () => {
-        const result = prefixes(typeOpts);
+        const result: string[] = prefixes(typeOpts);
         assert.deepStrictEqual(result, ['e.']);
       });
 
@@ -351,7 +351,7 @@ describe('almanac', () => {
     describe('suffixes()', () => {
 
       it('returns all suffixes', () => {
-        const result = suffixes(typeOpts);
+        const result: string[] = suffixes(typeOpts);
         assert.deepStrictEqual(result, ['.rev']);
       });
 
@@ -360,19 +360,19 @@ describe('almanac', () => {
     describe('hasAffix()', () => {
 
       it('detects prefix', () => {
-        const [unfixed, affixed] = hasAffix(typeOpts, 'e.my-entry');
+        const [unfixed, affixed]: [string, string] = hasAffix(typeOpts, 'e.my-entry');
         assert.strictEqual(unfixed, 'my-entry');
         assert.strictEqual(affixed, 'e.my-entry');
       });
 
       it('detects suffix', () => {
-        const [unfixed, affixed] = hasAffix(typeOpts, 'my-doc.rev');
+        const [unfixed, affixed]: [string, string] = hasAffix(typeOpts, 'my-doc.rev');
         assert.strictEqual(unfixed, 'my-doc');
         assert.strictEqual(affixed, 'my-doc.rev');
       });
 
       it('returns same for no affix', () => {
-        const [unfixed, affixed] = hasAffix(typeOpts, 'plain-file');
+        const [unfixed, affixed]: [string, string] = hasAffix(typeOpts, 'plain-file');
         assert.strictEqual(unfixed, 'plain-file');
         assert.strictEqual(affixed, 'plain-file');
       });
@@ -389,27 +389,27 @@ describe('almanac', () => {
     describe('addAffixes()', () => {
 
       it('adds prefix', () => {
-        const result = addAffixes('my-entry', 'e.', undefined);
+        const result: string = addAffixes('my-entry', 'e.', undefined);
         assert.strictEqual(result, 'e.my-entry');
       });
 
       it('adds suffix', () => {
-        const result = addAffixes('my-doc', undefined, '.rev');
+        const result: string = addAffixes('my-doc', undefined, '.rev');
         assert.strictEqual(result, 'my-doc.rev');
       });
 
       it('adds both', () => {
-        const result = addAffixes('doc', 'pre-', '-suf');
+        const result: string = addAffixes('doc', 'pre-', '-suf');
         assert.strictEqual(result, 'pre-doc-suf');
       });
 
       it('does not double-add prefix', () => {
-        const result = addAffixes('e.my-entry', 'e.', undefined);
+        const result: string = addAffixes('e.my-entry', 'e.', undefined);
         assert.strictEqual(result, 'e.my-entry');
       });
 
       it('does not double-add suffix', () => {
-        const result = addAffixes('my-doc.rev', undefined, '.rev');
+        const result: string = addAffixes('my-doc.rev', undefined, '.rev');
         assert.strictEqual(result, 'my-doc.rev');
       });
 
@@ -423,12 +423,12 @@ describe('almanac', () => {
     describe('stripAffixes()', () => {
 
       it('strips prefix', () => {
-        const result = stripAffixes('e.my-entry', 'e.', undefined);
+        const result: string = stripAffixes('e.my-entry', 'e.', undefined);
         assert.strictEqual(result, 'my-entry');
       });
 
       it('strips suffix', () => {
-        const result = stripAffixes('my-doc.rev', undefined, '.rev');
+        const result: string = stripAffixes('my-doc.rev', undefined, '.rev');
         assert.strictEqual(result, 'my-doc');
       });
 
@@ -458,18 +458,18 @@ describe('almanac', () => {
     describe('convertPlaceholderToRegex()', () => {
 
       it('converts :date placeholder for prefix', () => {
-        const rgx = convertPlaceholderToRegex(':date.', 'prefix');
+        const rgx: RegExp = convertPlaceholderToRegex(':date.', 'prefix');
         assert.ok(rgx.test('2024-01-15.'));
         assert.ok(!rgx.test('not-a-date.'));
       });
 
       it('converts :year placeholder for suffix', () => {
-        const rgx = convertPlaceholderToRegex('.:year', 'suffix');
+        const rgx: RegExp = convertPlaceholderToRegex('.:year', 'suffix');
         assert.ok(rgx.test('.2024'));
       });
 
       it('converts :id placeholder', () => {
-        const rgx = convertPlaceholderToRegex(':id-', 'prefix');
+        const rgx: RegExp = convertPlaceholderToRegex(':id-', 'prefix');
         assert.ok(rgx.test('abc123-'));
       });
 
@@ -484,31 +484,31 @@ describe('almanac', () => {
     describe('fillPlaceholderData()', () => {
 
       it('fills :id', () => {
-        const result = fillPlaceholderData(':id.test', { id: 'abc123' });
+        const result: string = fillPlaceholderData(':id.test', { id: 'abc123' });
         assert.strictEqual(result, 'abc123.test');
       });
 
       it('fills :date', () => {
-        const date = new Date(2024, 0, 15); // Jan 15 2024
-        const result = fillPlaceholderData(':date.daily', { date });
+        const date: Date = new Date(2024, 0, 15); // Jan 15 2024
+        const result: string = fillPlaceholderData(':date.daily', { date });
         assert.strictEqual(result, '2024-01-15.daily');
       });
 
       it('fills :year, :month, :day', () => {
-        const date = new Date(2024, 2, 5); // Mar 5 2024
-        const result = fillPlaceholderData(':year-:month-:day', { date });
+        const date: Date = new Date(2024, 2, 5); // Mar 5 2024
+        const result: string = fillPlaceholderData(':year-:month-:day', { date });
         assert.strictEqual(result, '2024-03-05');
       });
 
       it('fills :hour, :minute', () => {
-        const date = new Date(2024, 0, 1, 9, 5);
-        const result = fillPlaceholderData(':hour::minute', { date });
+        const date: Date = new Date(2024, 0, 1, 9, 5);
+        const result: string = fillPlaceholderData(':hour::minute', { date });
         assert.strictEqual(result, '09:05');
       });
 
       it('uses current date when no date provided', () => {
-        const result = fillPlaceholderData(':year');
-        const year = new Date().getFullYear().toString();
+        const result: string = fillPlaceholderData(':year');
+        const year: string = new Date().getFullYear().toString();
         assert.strictEqual(result, year);
       });
 

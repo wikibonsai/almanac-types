@@ -9,7 +9,7 @@ import {
 import type { CheckResult, DocTypeData, AttrTypeData } from '../../src/index';
 
 
-describe('almanac validate', () => {
+describe('validate', () => {
 
   describe('validateSyncPairs', () => {
 
@@ -60,6 +60,7 @@ describe('almanac validate', () => {
       const result: CheckResult = validateSyncPairs(attrData);
       assert.strictEqual(result.errors.length, 0);
     });
+
   });
 
   // projection / chain-walk / instance validation → dynamic-ontology.spec.ts
@@ -112,6 +113,7 @@ describe('almanac validate', () => {
       const result: CheckResult = validateDoctypeAttrs(docData, attrData);
       assert.strictEqual(result.warnings.length, 0);
     });
+
   });
 
   describe('check (combined)', () => {
@@ -144,5 +146,7 @@ describe('almanac validate', () => {
       assert.strictEqual(result.errors.length, 0);
       assert.strictEqual(result.warnings.length, 0);
     });
+
   });
+
 });
