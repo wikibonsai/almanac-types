@@ -1,4 +1,4 @@
-import type { NODE } from '@wikibonsai/kernel-contract';
+import { NODE } from '@wikibonsai/kernel-contract';
 import type { DocOpts } from './types';
 
 /**
@@ -13,10 +13,11 @@ import type { DocOpts } from './types';
  *
  * The state vocabulary (`NODE.STATE`) comes straight from `@wikibonsai/kernel-contract` —
  * the single, declaration-only source — so almanac neither re-declares it nor routes it
- * through caudex. `import type` erases at runtime, so no engine is pulled.
+ * through caudex. kernel-contract is declaration-only (frozen consts, no engine), so
+ * branching on `NODE.STATE.*` values pulls no runtime engine.
  * See design--wikiref-hardening.md.
  */
 export function isCreatable(state: NODE.STATE, doctype?: DocOpts): boolean {
   void doctype; // v0: reserved for v2 doctype-aware policy
-  return state === 'zombie' || state === 'void';
+  return state === NODE.STATE.ZOMBIE || state === NODE.STATE.VOID;
 }
