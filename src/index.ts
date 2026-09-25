@@ -25,6 +25,12 @@ export {
 } from './lib/creatable';
 
 export {
+  resolveMotif,
+  resolveRefMotif,
+} from './lib/motif';
+export type { Motif, Icon } from './lib/motif';
+
+export {
   isTemplate,
 } from './lib/template';
 
