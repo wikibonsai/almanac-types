@@ -368,7 +368,7 @@ const res = scaffold(
 
 #### Attr Resolution
 
-A generated note's attrs resolve across three layers — the result always carries exactly **one** attrbox:
+A generated note's attrs resolve across three layers and the result always carries exactly **one** attrbox:
 
 1. **Inherited schema** — the doctype's ancestors in the type projection (`actualAttrs` with a `project()` chain): root-most first, first occurrence wins position, no duplicates, `!attr` anywhere in the chain excludes that attr globally.
 2. **Own schema** — the doctype's `attrs` list appends after the inherited set (`actualAttrs` output = layers 1+2, passed as `docOpts.attrs`).
@@ -387,3 +387,67 @@ const { attrs, body } = splitTemplateAttrs(': tldr :: TODO\n\n# Heading\n');
 // attrs = [['tldr', 'TODO']]
 // body  = '# Heading\n'
 ```
+
+### Mutate
+
+Engine-transparent attr mutation: one verb set over BOTH attr engines — CAML `: key :: value` attr lines and YAML `---` frontmatter. All verbs are content-first (`(content, key, ...)`), format-preserving, and NEVER inject a key: a doc's declared attrs are the write surface (adding keys is the scaffold/schema layer's job).
+
+Engine handling: **auto-detect from the content by default; `opts.engine` narrows to a single target.** A doc holding both yaml frontmatter and caml attrs with `{ engine: 'caml' }` only has its caml touched.
+
+```typescript
+interface MutateOpts {
+  engine?: AttrEngine;   // 'caml' | 'yaml'; absent = auto-detect
+  ifEmpty?: boolean;     // write-once: only fill a BLANK value
+}
+```
+
+#### `getVal()`
+
+Read a key's value — with `engine`, only that engine; otherwise caml first, yaml fallback (first defined wins). `undefined` when declared in neither (caml counts a valueless `: key ::` as undefined; yaml returns `''` for a blank `key:`).
+
+```typescript
+import { getVal } from 'almanac';
+
+getVal(': type :: entry\n\nbody', 'type');            // 'entry'
+getVal('---\ntype: entry\n---\nbody', 'type');        // 'entry' (yaml fallback)
+getVal(bothDoc, 'type', { engine: 'yaml' });          // reads ONLY the frontmatter
+```
+
+#### `setVal()`
+
+Write a DECLARED key's value; `ifEmpty` = write-once (fill only a blank). Dispatch: `engine` if given, else whichever engine declares the key (caml checked first). `null` when declared in neither engine (or, with `ifEmpty`, already filled).
+
+```typescript
+import { setVal } from 'almanac';
+
+setVal(': type :: entry\n', 'type', 'note');                      // ': type :: note\n'
+setVal(': ctime ::\n', 'ctime', '2026', { ifEmpty: true });       // ': ctime :: 2026\n'
+setVal(': ctime :: 2020\n', 'ctime', '2026', { ifEmpty: true });  // null (preserved)
+setVal('body', 'ctime', '2026');                                  // null (never injects)
+```
+
+#### `updateVal()`
+
+Like `setVal` but writes ONLY when the value actually changes — the save-loop-safe "reflect a changed value" verb (no `ifEmpty` semantics). `null` when absent OR already equal (including byte-identical round-trips of caml-typed values like datetimes).
+
+```typescript
+import { updateVal } from 'almanac';
+
+updateVal(': mtime :: 2026-01-01\n', 'mtime', '2026-01-02');  // ': mtime :: 2026-01-02\n'
+updateVal(': mtime :: 2026-01-01\n', 'mtime', '2026-01-01');  // null (no change)
+```
+
+#### `renameKey()`
+
+Rename the key token, value preserved. With `engine`, only that engine; otherwise BOTH engines present. Returns content (unchanged when no match — a string, not null, mirroring caml-mkdn's `renameKey`).
+
+```typescript
+import { renameKey } from 'almanac';
+
+renameKey(': type :: entry\n', 'type', 'kind');   // ': kind :: entry\n'
+renameKey(bothDoc, 'type', 'kind');               // renames caml AND yaml
+```
+
+#### `seedAttrIfEmpty()`
+
+Format-preserving write-ONCE seed (create-time `ctime`/`mtime`/`vtime`): alias for `setVal(content, key, value, { ifEmpty: true })` — fills a key only when DECLARED and BLANK, in whichever engine the note uses, so a copied file / template's explicit values are never clobbered.

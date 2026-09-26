@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { scaffold, fillPlaceholderBody } from '../../src/index';
+import { scaffold, fillPlaceholderBody, seedAttrIfEmpty } from '../../src/index';
 import type { DocOpts, ScaffoldResult } from '../../src/index';
 
 
@@ -286,6 +286,103 @@ describe('scaffold', () => {
       assert.strictEqual(fillPlaceholderBody('plain', 'x', d), 'plain');
     });
 
+  });
+
+});
+
+// write-once seed (create-time): fills a DECLARED, BLANK attr in whichever engine the
+// note uses (CAML `ifEmpty` OR a blank YAML `key:`); null when absent or already filled.
+describe('seedAttrIfEmpty', () => {
+
+  describe('caml engine', () => {
+    it('fills a declared-but-blank caml attr', () => {
+      const out: string | null = seedAttrIfEmpty(
+          ': ctime ::\n'
+        + '\n'
+        + 'body',
+        'ctime',
+        '2026-01-01',
+      );
+      assert.notStrictEqual(out, null);
+      assert.ok((out as string).includes('2026-01-01'));
+    });
+
+    it('does NOT overwrite an already-filled caml attr (write-once)', () => {
+      assert.strictEqual(
+        seedAttrIfEmpty(
+            ': ctime :: 2020-01-01\n'
+          + '\n'
+          + 'body',
+          'ctime',
+          '2026-01-01',
+        ),
+        null,
+      );
+    });
+  });
+
+  describe('yaml frontmatter engine', () => {
+    it('fills a declared-but-blank yaml key', () => {
+      assert.strictEqual(
+        seedAttrIfEmpty(
+            '---\n'
+          + 'ctime:\n'
+          + '---\n'
+          + 'body',
+          'ctime',
+          '2026-01-01',
+        ),
+          '---\n'
+        + 'ctime: 2026-01-01\n'
+        + '---\n'
+        + 'body',
+      );
+    });
+
+    it('quotes a YAML-ambiguous value when seeding', () => {
+      assert.strictEqual(
+        seedAttrIfEmpty(
+            '---\n'
+          + 'flag:\n'
+          + '---\n',
+          'flag',
+          'true',
+        ),
+          '---\n'
+        + 'flag: "true"\n'
+        + '---\n',
+      );
+    });
+
+    it('does NOT overwrite a non-blank yaml value (write-once)', () => {
+      assert.strictEqual(
+        seedAttrIfEmpty(
+            '---\n'
+          + 'ctime: 2020\n'
+          + '---\n',
+          'ctime',
+          '2026',
+        ),
+        null,
+      );
+    });
+
+    it('returns null when the key is absent from the frontmatter', () => {
+      assert.strictEqual(
+        seedAttrIfEmpty(
+            '---\n'
+          + 'title: x\n'
+          + '---\n',
+          'ctime',
+          '2026',
+        ),
+        null,
+      );
+    });
+  });
+
+  it('returns null when the note declares the attr in neither engine', () => {
+    assert.strictEqual(seedAttrIfEmpty('plain body, no attrs', 'ctime', '2026'), null);
   });
 
 });

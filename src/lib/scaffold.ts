@@ -1,6 +1,7 @@
 import * as caml from 'caml-mkdn';
 
 import { addAffixes } from './affix';
+import type { AttrEngine } from './attrs';
 import { fillPlaceholderData } from './placeholder';
 import type { DocOpts, PlaceholderData } from './types';
 
@@ -18,8 +19,8 @@ export interface CamlFormat {
   prefix: boolean;
 }
 
-/** which attr syntax a new note's block is written in. */
-export type AttrEngine = 'caml' | 'yaml';
+// which attr syntax a new note's block is written in — the same `AttrEngine`
+// the mutate verbs target (defined in ./attrs, re-exported via the index).
 
 /** consumer policy knobs (moved down from tendr-app, 2026-09-01) */
 export interface ScaffoldOpts {

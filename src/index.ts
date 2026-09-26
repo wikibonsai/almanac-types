@@ -43,8 +43,21 @@ export type {
   ScaffoldResult,
   ScaffoldOpts,
   CamlFormat,
-  AttrEngine,
 } from './lib/scaffold';
+
+export {
+  getVal,
+  setVal,
+  updateVal,
+  renameKey,
+  seedAttrIfEmpty,
+  initAttrs,
+} from './lib/attrs';
+
+export type {
+  MutateOpts,
+  AttrEngine,
+} from './lib/attrs';
 
 export {
   applyCase,

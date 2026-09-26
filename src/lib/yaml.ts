@@ -1,0 +1,88 @@
+import { escapeRegex } from '@wikibonsai/twine-utils';
+
+
+// yaml primitives (regex over the frontmatter block ONLY)
+
+/** whether content opens with a CLOSED `---` yaml frontmatter block. */
+export function hasYamlFrontmatter(content: string): boolean {
+  return content.startsWith('---') && content.indexOf('\n---', 3) !== -1;
+}
+
+/** Quote a value that would be ambiguous as a bare YAML scalar. */
+export function yamlScalar(value: string): string {
+  const ambiguous: boolean =
+    value === ''
+    || /^[\s>|@`"'!%&*?:,\-[\]{}#]/.test(value)   // leading indicator / whitespace
+    || /\s$/.test(value)                           // trailing whitespace
+    || /: /.test(value) || /:$/.test(value)        // colon-space or trailing colon
+    || / #/.test(value)                            // space-hash (inline comment)
+    || /^(?:true|false|null|yes|no|on|off|~)$/i.test(value); // yaml keywords
+  return ambiguous ? JSON.stringify(value) : value;
+}
+
+/** split content into its frontmatter block and body; null when no closed block. */
+export function splitFrontmatter(content: string): { frontmatter: string, body: string } | null {
+  if (!content.startsWith('---')) { return null; }
+  const closingIdx: number = content.indexOf('\n---', 3);
+  if (closingIdx === -1) { return null; }
+  const fmEnd: number = closingIdx + 4;
+  return { frontmatter: content.substring(0, fmEnd), body: content.substring(fmEnd) };
+}
+
+/** a frontmatter `key:` line (single `:` — the `(?!:)` guard excludes caml's `::`),
+ *  capturing the rest of the line as the value. */
+export function yamlKeyLineRegex(key: string): RegExp {
+  return new RegExp(`^([^\\S\\n]*${escapeRegex(key)}[^\\S\\n]*:)(?!:)([^\\n]*)$`, 'm');
+}
+
+/** read a frontmatter key's value; '' for a declared-but-blank `key:`;
+ *  undefined when absent or no frontmatter. Double-quoted scalars unquote. */
+export function yamlGetVal(content: string, key: string): string | undefined {
+  const split = splitFrontmatter(content);
+  if (split === null) { return undefined; }
+  const match: RegExpMatchArray | null = split.frontmatter.match(yamlKeyLineRegex(key));
+  if (match === null) { return undefined; }
+  const raw: string = match[2].trim();
+  if (raw.length >= 2 && raw.startsWith('"') && raw.endsWith('"')) {
+    try {
+      return JSON.parse(raw) as string;
+    } catch {
+      // not valid JSON-string quoting (e.g. `"a" b"`) — treat as a literal scalar
+      return raw;
+    }
+  }
+  return raw;
+}
+
+/** set a DECLARED frontmatter key's value; `ifEmpty` = only when blank.
+ *  Null when absent, no frontmatter, or (under `ifEmpty`) already filled.
+ *  NEVER injects a new `key:` line. */
+export function yamlSetVal(
+  content: string,
+  key: string,
+  value: string,
+  opts?: { ifEmpty?: boolean },
+): string | null {
+  const split = splitFrontmatter(content);
+  if (split === null) { return null; }
+  // `key:` followed by ONLY whitespace to end-of-line = a blank value; under
+  // `ifEmpty` a non-blank value must be preserved → no match → null.
+  const re: RegExp = opts?.ifEmpty
+    ? new RegExp(`^([^\\S\\n]*${escapeRegex(key)}[^\\S\\n]*:)(?!:)[^\\S\\n]*$`, 'm')
+    : yamlKeyLineRegex(key);
+  if (!re.test(split.frontmatter)) { return null; }
+  const safe: string = yamlScalar(value);
+  return split.frontmatter.replace(re, `$1 ${safe}`) + split.body;
+}
+
+/** rename a frontmatter key token, value preserved; content unchanged when
+ *  absent or no frontmatter. (ported from ripple-sync's renameYamlKey,
+ *  content-first arg order.) */
+export function yamlRenameKey(content: string, oldKey: string, newKey: string): string {
+  const split = splitFrontmatter(content);
+  if (split === null) { return content; }
+  const re: RegExp = new RegExp(`^([^\\S\\n]*)${escapeRegex(oldKey)}([^\\S\\n]*:)(?!:)`, 'gm');
+  const updated: string = split.frontmatter.replace(re, `$1${newKey}$2`);
+  if (updated === split.frontmatter) { return content; }
+  return updated + split.body;
+}
