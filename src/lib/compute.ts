@@ -1,6 +1,5 @@
 import { customAlphabet, nanoid } from 'nanoid';
 
-import type { Case } from './types';
 import { padZero } from './placeholder';
 
 
@@ -12,34 +11,9 @@ import { padZero } from './placeholder';
  * of almanac (caml-mkdn / tendr-core); this module is value-derivation only.
  */
 
-const up = (w: string): string => w.toUpperCase();
-const low = (w: string): string => w.toLowerCase();
-const cap = (w: string): string => w.charAt(0).toUpperCase() + w.slice(1); // preserve rest (acronyms)
-
-/** re-case a string: split on `-`, `_`, whitespace into words, then rejoin per `Case`. */
-export function applyCase(str: string, c: Case): string {
-  if (c === 'none') return str;
-  const words: string[] = str.split(/[-_\s]+/).filter((w: string): boolean => w.length > 0);
-  switch (c) {
-    case 'UPPER CASE': return words.map(up).join(' ');
-    case 'Title Case': return words.map(cap).join(' ');
-    case 'Train-Case': return words.map(cap).join('-');
-    case 'Macro_Case': return words.map(up).join('_');
-    case 'lower case': return words.map(low).join(' ');
-    case 'kebab-case':
-    case 'kabob-case': return words.map(low).join('-');
-    case 'snake_case': return words.map(low).join('_');
-    case 'camelCase':  return words.map((w: string, i: number): string => (i === 0 ? low(w) : cap(w))).join('');
-    case 'PascalCase': return words.map(cap).join('');
-    default:           return str;
-  }
-}
-
-/** compute a display `title` from a filename (strips path + `.md`), cased per `Case`. */
-export function formatTitle(filename: string, c: Case): string {
-  const stem: string = (filename.split('/').pop() ?? filename).replace(/\.md$/i, '');
-  return applyCase(stem, c);
-}
+// case conversion lives in @wikibonsai/twine-utils (the one canonical Case engine);
+// re-exported so almanac's compute API surface is unchanged.
+export { applyCase, formatTitle } from '@wikibonsai/twine-utils';
 
 // timestamps
 

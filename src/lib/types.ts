@@ -1,3 +1,5 @@
+import type { Case } from '@wikibonsai/twine-utils';
+
 // doctypes
 
 // precedence: prefix > attr > path
@@ -39,25 +41,10 @@ export interface DocTypeData {
 
 // how a string is re-cased — for compute values (title), and later attr-key / filename
 // casing. Declared per-attr in t.attr.toml via `case`.
-export type Case =
-  | 'UPPER CASE'
-  | 'Title Case'
-  | 'Train-Case'
-  | 'Macro_Case'
-  | 'lower case'
-  | 'kebab-case'
-  | 'kabob-case'  // deprecated misspelling — accepted as a 'kebab-case' alias
-  | 'snake_case'
-  | 'camelCase'
-  | 'PascalCase'
-  | 'none';
-
-/** the case options, in display order (for settings dropdowns).
- *  NB: the legacy 'kabob-case' alias is accepted on input but not offered. */
-export const CASES: readonly Case[] = [
-  'UPPER CASE', 'Title Case', 'Train-Case', 'Macro_Case', 'lower case',
-  'kebab-case', 'snake_case', 'camelCase', 'PascalCase', 'none',
-];
+// the one canonical Case union + display list live in @wikibonsai/twine-utils; imported
+// above for local use (AttrType.case) + re-exported so almanac's type surface is unchanged.
+export type { Case };
+export { CASES } from '@wikibonsai/twine-utils';
 
 // An attr type — keyed by attr NAME in t.attr.toml (the map is the file). `sync` / `case`
 // are behavior fields; `compute` binds a behavior; `target` / `color` / `directional`
