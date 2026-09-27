@@ -64,6 +64,10 @@ export {
 } from './lib/yaml';
 
 export {
+  isOpenableUri,
+} from './lib/open';
+
+export {
   applyCase,
   formatTitle,
   formatDateTime,
