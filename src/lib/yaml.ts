@@ -29,6 +29,13 @@ export function splitFrontmatter(content: string): { frontmatter: string, body: 
   return { frontmatter: content.substring(0, fmEnd), body: content.substring(fmEnd) };
 }
 
+/** Strip a leading YAML frontmatter block, returning the body with leading newlines
+ *  trimmed; unchanged when there's no closed block. CAML (unfenced) survives. */
+export function stripFrontmatter(content: string): string {
+  const split = splitFrontmatter(content);
+  return split ? split.body.replace(/^\n+/, '') : content;
+}
+
 /** a frontmatter `key:` line (single `:` — the `(?!:)` guard excludes caml's `::`),
  *  capturing the rest of the line as the value. */
 export function yamlKeyLineRegex(key: string): RegExp {

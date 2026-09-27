@@ -60,6 +60,10 @@ export type {
 } from './lib/attrs';
 
 export {
+  stripFrontmatter,
+} from './lib/yaml';
+
+export {
   applyCase,
   formatTitle,
   formatDateTime,
