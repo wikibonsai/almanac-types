@@ -1,7 +1,4 @@
 import assert from 'node:assert/strict';
-import fs from 'fs';
-import path from 'path';
-import os from 'os';
 
 import {
   loadDocTypesFromString,
@@ -20,9 +17,7 @@ import {
   fillPlaceholderData,
 } from '../../src/index';
 
-import { loadDocTypes, loadAttrTypes, DEFAULT_DOCTYPES, DEFAULT_ATTRTYPES } from '../../src/node';
-
-import type { DocOpts, DocOptsIndex, DocTypeData, AttrTypeData } from '../../src/index';
+import type { DocOptsIndex, DocTypeData, AttrTypeData } from '../../src/index';
 
 
 describe('almanac-types', () => {
@@ -36,48 +31,8 @@ describe('almanac-types', () => {
     // Doc kind/status defaults (default/template/media/zombie, orphan/isolate)
     // live in trug's [doc] config section — see trug/test/load.spec.ts
 
-    it('DEFAULT_DOCTYPES loaded from t.doc.toml', () => {
-      // nested types
-      assert.ok(DEFAULT_DOCTYPES.types);
-      // the root doctype is named `doc` (renamed from `default`, 2026-08-11)
-      const dflt: DocOpts = DEFAULT_DOCTYPES.types!.doc;
-      assert.ok(dflt);
-      assert.strictEqual(dflt.path, '/');
-      assert.strictEqual(dflt.color, '#31AF31');
-      assert.deepStrictEqual(dflt.attrs, ['title', 'id', 'ctime', 'mtime', 'vtime']);
-      const book: DocOpts = DEFAULT_DOCTYPES.types!.book;
-      assert.ok(book);
-      assert.strictEqual(book.prefix, 'bk.');
-      assert.ok(book.attrs!.includes('author'));
-      assert.strictEqual(DEFAULT_DOCTYPES.resAttr, false);
-    });
-
     it('DEFAULT_ATTRTYPE_PATH', () => {
       assert.strictEqual(DEFAULT_ATTRTYPE_PATH, './t.attr.toml');
-    });
-
-    it('DEFAULT_ATTRTYPES', () => {
-      const attrs: AttrTypeData = DEFAULT_ATTRTYPES;   // a map: attr name -> type
-      const names: string[] = Object.keys(attrs);
-      // all attrs present
-      assert.ok(names.includes('hypernym'));
-      assert.ok(names.includes('hyponym'));
-      assert.ok(names.includes('synonym'));
-      assert.ok(names.includes('antonym'));
-      assert.ok(names.includes('ctime'));
-      assert.ok(names.includes('id'));
-      assert.ok(names.includes('title'));
-      assert.ok(names.includes('author'));
-      // sync pairs
-      assert.strictEqual(attrs.hypernym.sync, 'hyponym');
-      assert.strictEqual(attrs.synonym.sync, 'synonym');
-      // compute function-name bindings
-      assert.strictEqual(attrs.ctime.compute, 'created');
-      assert.strictEqual(attrs.author.compute, undefined);
-      // folded-in overrides (formerly a separate [hypernym] section)
-      assert.strictEqual(attrs.hypernym.target, 'entry');
-      // color is now an EMPTY documented column in the chart — no value shipped
-      assert.strictEqual(attrs.hypernym.color, undefined);
     });
 
   });
@@ -179,34 +134,6 @@ describe('almanac-types', () => {
 
   });
 
-  describe('loadDocTypes()', () => {
-
-    let tmpDir: string;
-
-    beforeEach(() => {
-      tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'almanac-test-'));
-    });
-
-    afterEach(() => {
-      fs.rmSync(tmpDir, { recursive: true, force: true });
-    });
-
-    it('loads toml file', () => {
-      const filePath: string = path.join(tmpDir, 't.doc.toml');
-      const content: string = '[entry]\n'
-                    + 'prefix = "e."\n';
-      fs.writeFileSync(filePath, content);
-      const data: DocTypeData = loadDocTypes(filePath);
-      assert.strictEqual(data.types!.entry?.prefix, 'e.');
-    });
-
-    it('returns finalized empty manifest for nonexistent file', () => {
-      const data: DocTypeData = loadDocTypes('/nonexistent/t.doc.toml');
-      assert.deepStrictEqual(data, { resAttr: false });
-    });
-
-  });
-
   describe('loadAttrTypesFromString()', () => {
 
     describe('toml', () => {
@@ -250,33 +177,6 @@ describe('almanac-types', () => {
         assert.ok('see-also' in data);
       });
 
-    });
-
-  });
-
-  describe('loadAttrTypes()', () => {
-
-    let tmpDir: string;
-
-    beforeEach(() => {
-      tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'almanac-rel-test-'));
-    });
-
-    afterEach(() => {
-      fs.rmSync(tmpDir, { recursive: true, force: true });
-    });
-
-    it('loads toml file', () => {
-      const filePath: string = path.join(tmpDir, 't.attr.toml');
-      const content: string = 'hypernym = { sync = "hyponym" }\n';
-      fs.writeFileSync(filePath, content);
-      const data: AttrTypeData = loadAttrTypes(filePath);
-      assert.strictEqual(data.hypernym.sync, 'hyponym');
-    });
-
-    it('returns empty for nonexistent file', () => {
-      const data: AttrTypeData = loadAttrTypes('/nonexistent/t.attr.toml');
-      assert.deepStrictEqual(data, {});
     });
 
   });

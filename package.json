@@ -22,15 +22,10 @@
       "types": "./dist/index.cjs.d.ts",
       "import": "./dist/index.esm.mjs",
       "require": "./dist/index.cjs.js"
-    },
-    "./node": {
-      "types": "./dist/node.cjs.d.ts",
-      "import": "./dist/node.esm.mjs",
-      "require": "./dist/node.cjs.js"
     }
   },
   "scripts": {
-    "build": "rollup -c && cp -r src/default dist/",
+    "build": "rollup -c",
     "clean": "npx del dist",
     "rebuild": "yarn clean && yarn build",
     "lint": "eslint ./src ./test --ext .ts",
