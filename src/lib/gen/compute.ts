@@ -1,14 +1,17 @@
 import { customAlphabet, nanoid } from 'nanoid';
 
 import { padZero } from './placeholder';
+import { getVal } from '../attr/attrs';
+import type { AttrTypeData } from '../types';
 
 
 /**
- * Pure value functions for `compute` attrs — whatever derives an attr's value for a given
- * setting (title, later timestamps, etc.). Generic primitives (like `addAffixes` /
- * `fillPlaceholderData`) so every face — app, cli, vscode, ssg — computes identically.
- * The WRITE of the value into content (caml/yaml) and the event orchestration stay out
- * of almanac (caml-mkdn / tendr-core); this module is value-derivation only.
+ * Handling for `compute` attrs — attrs bound to a built-in behavior via `compute = "…"`.
+ * Two kinds live here: value DERIVATION (title / timestamps / id — pure fns the caller
+ * stamps) and the `open` behavior's RESOLUTION (find the bound attr, read its value, hand
+ * back an OS-openable URL). Generic primitives so every face — app, cli, vscode, ssg —
+ * handles compute attrs identically. The WRITE of derived values into content (caml/yaml)
+ * and the event orchestration stay out of almanac (caml-mkdn / tendr-core).
  */
 
 // case conversion lives in @wikibonsai/twine-utils (the one canonical Case engine);
@@ -137,8 +140,8 @@ export interface ComputeOpts {
  *
  * Registered: `id` (generative, write-once; `opts` = the attr row, so `size` /
  * `alphabet` sibling keys steer nanoid) · `created` / `modified` / `viewed` /
- * `published` (→ `formatTimestamp(ctx.date)`). NOT registered: `open` — an
- * identity-index kind with no create-time value (see design--computed-attrs.md).
+ * `published` (→ `formatTimestamp(ctx.date)`). NOT registered: `open` — it RESOLVES an
+ * existing value rather than deriving one (see openAttrKey / resolveOpenTarget below).
  */
 export function compute(
   name: string,
@@ -160,4 +163,46 @@ export function compute(
     default:
       return undefined;
   }
+}
+
+// open (behavior)
+
+// `open` is a compute-bound behavior (`compute = "open"`) that, unlike the derivations above,
+// RESOLVES an existing attr value rather than producing one: given the manifest + a note's raw
+// content, find the attr bound to `open` and hand back its OS-openable URL. Engine-transparent
+// (caml OR yaml). The render-side affordance + the actual OS-open stay consumer-side.
+
+const OPENABLE_URI: RegExp = /^(?:file|https?|mailto):/i;
+
+/** whether a value is an OS-openable URI (explicit scheme: file / http(s) / mailto). */
+export function isOpenableUri(value: string): boolean {
+  return OPENABLE_URI.test(value.trim());
+}
+
+/** A note's resolved OPEN target: the OS-openable URL and the attr key it came from. */
+export interface OpenTarget {
+  key: string;
+  url: string;
+}
+
+/** The attr NAME bound to the `open` behavior (`compute = "open"`) in the manifest; '' when
+ *  none binds it. The keyword is the vault's choice — there is NO default. */
+export function openAttrKey(attrTypes: AttrTypeData): string {
+  return Object.keys(attrTypes).find((name: string): boolean => attrTypes[name]?.compute === 'open') ?? '';
+}
+
+/**
+ * Resolve a note's OPEN target from its RAW content: find the attr bound to `open`, read its
+ * value via getVal, and return { key, url } when it's an OS-openable URI (the first openable
+ * one if the attr holds a list). Null when no attr binds open, the note doesn't carry it, or
+ * the value isn't openable. Pure data — no DOM; the consumer hands `url` to the platform opener.
+ */
+export function resolveOpenTarget(content: string, attrTypes: AttrTypeData): OpenTarget | null {
+  const key: string = openAttrKey(attrTypes);
+  if (!key) { return null; }
+  const value: string | string[] | undefined = getVal(content, key);
+  const url: string | undefined = Array.isArray(value)
+    ? value.find((v: string): boolean => isOpenableUri(v))
+    : value;
+  return (typeof url === 'string' && isOpenableUri(url)) ? { key, url } : null;
 }

@@ -5,7 +5,7 @@ import {
   DEFAULT_ATTR_TOML,
   DEFAULT_DOCTYPES,
   DEFAULT_ATTRTYPES,
-} from '../../src/node';
+} from '../../../src/node';
 
 
 // Proves the SINGLE-SOURCE path: the .toml files in src/default/ are the one source,

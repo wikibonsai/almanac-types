@@ -1,9 +1,9 @@
 import * as caml from 'caml-mkdn';
 
-import { addAffixes } from './affix';
-import type { AttrEngine } from './attrs';
+import { addAffixes } from '../ontology/affix';
+import type { AttrEngine } from '../attr/attrs';
 import { fillPlaceholderData } from './placeholder';
-import type { DocOpts, PlaceholderData } from './types';
+import type { DocOpts, PlaceholderData } from '../types';
 
 
 export interface ScaffoldResult {

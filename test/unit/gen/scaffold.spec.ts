@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { scaffold, fillPlaceholderBody, seedAttrIfEmpty } from '../../src/index';
-import type { DocOpts, ScaffoldResult } from '../../src/index';
+import { scaffold, fillPlaceholderBody, seedAttrIfEmpty } from '../../../src/index';
+import type { DocOpts, ScaffoldResult } from '../../../src/index';
 
 
 describe('scaffold', () => {

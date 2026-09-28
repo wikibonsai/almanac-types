@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import toml from '@iarna/toml';
 
-import type { DocTypeData, AttrTypeData } from './types';
+import type { DocTypeData, AttrTypeData } from '../types';
 import { loadDocTypesFromString } from './load';
 
 // Default type manifests — SINGLE source of truth = the .toml files in src/default/,
@@ -11,7 +11,7 @@ import { loadDocTypesFromString } from './load';
 // via loadDocTypesFromString / loadAttrTypesFromString instead.)
 
 function findDefaultFile(filename: string): string {
-  const srcPath: string = path.join(__dirname, '..', 'default', filename);
+  const srcPath: string = path.join(__dirname, '..', '..', 'default', filename);
   if (fs.existsSync(srcPath)) return srcPath;
   const distPath: string = path.join(__dirname, 'default', filename);
   if (fs.existsSync(distPath)) return distPath;

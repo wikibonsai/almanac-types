@@ -1,7 +1,7 @@
 export {
   loadDocTypesFromString,
   loadAttrTypesFromString,
-} from './lib/load';
+} from './lib/schema/load';
 
 
 export {
@@ -13,37 +13,37 @@ export {
 
 export {
   resolve,
-} from './lib/resolve';
+} from './lib/ontology/resolve';
 
 export {
   actualAttrs,
   project,
-} from './lib/ontology';
+} from './lib/ontology/ontology';
 
 export {
   isCreatable,
-} from './lib/creatable';
+} from './lib/ontology/creatable';
 
 export {
   resolveMotif,
   resolveRefMotif,
-} from './lib/motif';
-export type { Motif, Icon } from './lib/motif';
+} from './lib/ontology/motif';
+export type { Motif, Icon } from './lib/ontology/motif';
 
 export {
   isTemplate,
-} from './lib/template';
+} from './lib/gen/template';
 
 export {
   scaffold,
   splitTemplateAttrs,
-} from './lib/scaffold';
+} from './lib/gen/scaffold';
 
 export type {
   ScaffoldResult,
   ScaffoldOpts,
   CamlFormat,
-} from './lib/scaffold';
+} from './lib/gen/scaffold';
 
 export {
   getVal,
@@ -52,23 +52,16 @@ export {
   renameKey,
   seedAttrIfEmpty,
   initAttrs,
-} from './lib/attrs';
+} from './lib/attr/attrs';
 
 export type {
   MutateOpts,
   AttrEngine,
-} from './lib/attrs';
+} from './lib/attr/attrs';
 
 export {
   stripFrontmatter,
-} from './lib/yaml';
-
-export {
-  isOpenableUri,
-  openAttrKey,
-  resolveOpenTarget,
-} from './lib/open';
-export type { OpenTarget } from './lib/open';
+} from './lib/attr/yaml';
 
 export {
   applyCase,
@@ -78,8 +71,11 @@ export {
   generateId,
   compute,
   CREATE_COMPUTES,
-} from './lib/compute';
-export type { ComputeContext, ComputeOpts } from './lib/compute';
+  isOpenableUri,
+  openAttrKey,
+  resolveOpenTarget,
+} from './lib/gen/compute';
+export type { ComputeContext, ComputeOpts, OpenTarget } from './lib/gen/compute';
 
 export {
   prefixes,
@@ -87,14 +83,14 @@ export {
   hasAffix,
   addAffixes,
   stripAffixes,
-} from './lib/affix';
+} from './lib/ontology/affix';
 
 export {
   padZero,
   convertPlaceholderToRegex,
   fillPlaceholderData,
   fillPlaceholderBody,
-} from './lib/placeholder';
+} from './lib/gen/placeholder';
 
 export type {
   DocOpts,
@@ -116,10 +112,10 @@ export {
   validateSyncPairs,
   validateDoctypeAttrs,
   validateInstanceAttrs,
-} from './lib/validate';
+} from './lib/schema/validate';
 
 export type {
   CheckResult,
   CheckMessage,
   CheckOpts,
-} from './lib/validate';
+} from './lib/schema/validate';

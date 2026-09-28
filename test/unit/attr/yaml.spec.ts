@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { stripFrontmatter } from '../../src/index';
+import { stripFrontmatter } from '../../../src/index';
 
 
 describe('yaml', () => {

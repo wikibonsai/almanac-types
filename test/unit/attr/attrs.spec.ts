@@ -7,8 +7,8 @@ import {
   renameKey,
   seedAttrIfEmpty,
   initAttrs,
-} from '../../src/index';
-import { hasYamlFrontmatter } from '../../src/lib/yaml';
+} from '../../../src/index';
+import { hasYamlFrontmatter } from '../../../src/lib/attr/yaml';
 
 
 // fixtures

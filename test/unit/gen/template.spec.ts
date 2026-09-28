@@ -4,7 +4,7 @@
  * behaviors (id/timestamp stamping, title sync-on-rename).
  */
 import assert from 'node:assert/strict';
-import { isTemplate } from '../../src/index';
+import { isTemplate } from '../../../src/index';
 
 
 describe('template', () => {

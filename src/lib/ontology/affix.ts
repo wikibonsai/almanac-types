@@ -1,5 +1,5 @@
-import type { DocOptsIndex } from './types';
-import { convertPlaceholderToRegex } from './placeholder';
+import type { DocOptsIndex } from '../types';
+import { convertPlaceholderToRegex } from '../gen/placeholder';
 
 
 /**

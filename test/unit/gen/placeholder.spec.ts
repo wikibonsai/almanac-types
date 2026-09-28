@@ -4,7 +4,7 @@ import {
   convertPlaceholderToRegex,
   fillPlaceholderData,
   fillPlaceholderBody,
-} from '../../src/index';
+} from '../../../src/index';
 
 
 describe('placeholder', () => {

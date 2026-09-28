@@ -1,8 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 
-import type { DocTypeData, AttrTypeData } from './types';
-import { DEFAULT_DOCTYPE_PATH, DEFAULT_ATTRTYPE_PATH } from './const';
+import type { DocTypeData, AttrTypeData } from '../types';
+import { DEFAULT_DOCTYPE_PATH, DEFAULT_ATTRTYPE_PATH } from '../const';
 import { loadDocTypesFromString, loadAttrTypesFromString } from './load';
 
 

@@ -4,9 +4,9 @@ import {
   check,
   validateSyncPairs,
   validateDoctypeAttrs,
-} from '../../src/index';
+} from '../../../src/index';
 
-import type { CheckResult, DocTypeData, AttrTypeData } from '../../src/index';
+import type { CheckResult, DocTypeData, AttrTypeData } from '../../../src/index';
 
 
 describe('validate', () => {

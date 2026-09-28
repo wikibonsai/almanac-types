@@ -1,5 +1,5 @@
 import { NODE } from '@wikibonsai/kernel-contract';
-import type { DocOpts } from './types';
+import type { DocOpts } from '../types';
 
 /**
  * Whether a wikiref target can be CREATED — i.e. hovering/clicking it should offer

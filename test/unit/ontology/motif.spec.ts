@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { resolveMotif, resolveRefMotif } from '../../src/index';
-import type { DocOptsIndex, AttrTypeData, Motif } from '../../src/index';
+import { resolveMotif, resolveRefMotif } from '../../../src/index';
+import type { DocOptsIndex, AttrTypeData, Motif } from '../../../src/index';
 
 
 // resolveMotif — the state ⊃ kind ⊃ type cascade → a node's presentation. The twin of

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { isOpenableUri, openAttrKey, resolveOpenTarget } from '../../src/index';
-import type { AttrTypeData } from '../../src/index';
+import { isOpenableUri, openAttrKey, resolveOpenTarget } from '../../../src/index';
+import type { AttrTypeData } from '../../../src/index';
 
 
 // fixtures

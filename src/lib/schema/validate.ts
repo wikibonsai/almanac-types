@@ -1,4 +1,4 @@
-import type { DocTypeData, AttrTypeData, AttrType } from './types';
+import type { DocTypeData, AttrTypeData, AttrType } from '../types';
 
 export interface CheckMessage {
   rule: string;

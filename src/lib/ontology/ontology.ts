@@ -8,8 +8,8 @@
  *   actualAttrs(opts, name, { chain: project(parents, opts)[name] })
  */
 
-import type { DocOpts, DocOptsIndex } from './types';
-import { NODE_TYPE_DEFAULT } from './types';
+import type { DocOpts, DocOptsIndex } from '../types';
+import { NODE_TYPE_DEFAULT } from '../types';
 
 /** Candidate semtree node filenames for a doctype, most-specific first: an explicit
  *  `pin` override, else `indexPrefix + name` (the index node, e.g. `i.book`), else the

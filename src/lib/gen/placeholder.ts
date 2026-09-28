@@ -1,5 +1,5 @@
-import type { PlaceholderData } from './types';
-import { DEFAULT_ID_ALPHABET, DEFAULT_ID_SIZE } from './const';
+import type { PlaceholderData } from '../types';
+import { DEFAULT_ID_ALPHABET, DEFAULT_ID_SIZE } from '../const';
 
 
 

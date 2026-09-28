@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { applyCase, formatTitle, formatDateTime, formatTimestamp, generateId, compute, CREATE_COMPUTES } from '../../src/index';
-import type { AttrType } from '../../src/index';
+import { applyCase, formatTitle, formatDateTime, formatTimestamp, generateId, compute, CREATE_COMPUTES } from '../../../src/index';
+import type { AttrType } from '../../../src/index';
 
 
 describe('compute', () => {

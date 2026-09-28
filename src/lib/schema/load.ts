@@ -1,7 +1,7 @@
 import toml from '@iarna/toml';
 import * as yaml from 'js-yaml';
 
-import type { DocOpts, DocOptsIndex, DocTypeData, AttrTypeData } from './types';
+import type { DocOpts, DocOptsIndex, DocTypeData, AttrTypeData } from '../types';
 
 
 function subtreeHasTruthyAttr(node: unknown): boolean {

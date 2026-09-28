@@ -3,7 +3,7 @@
  * Import from '@wikibonsai/almanac/node' for the full API.
  */
 export * from './index';
-export { loadDocTypes, loadAttrTypes } from './lib/load-fs';
+export { loadDocTypes, loadAttrTypes } from './lib/schema/load-fs';
 
 // fs-dependent: default type manifests parsed from src/default/*.toml (single source)
 export {
@@ -11,4 +11,4 @@ export {
   DEFAULT_ATTR_TOML,
   DEFAULT_DOCTYPES,
   DEFAULT_ATTRTYPES,
-} from './lib/defaults-node';
+} from './lib/schema/defaults-node';
