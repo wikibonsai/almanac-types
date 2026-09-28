@@ -242,11 +242,11 @@ describe('attrs', () => {
 
     describe('cross-engine', () => {
 
-      it('default auto-detect writes the declaring engine (caml first)', () => {
+      it('default auto-detect writes BOTH engines that declare the key', () => {
         assert.strictEqual(
           setVal(BOTH_DOC, 'type', 'note'),
             '---\n'
-          + 'type: yentry\n'
+          + 'type: note\n'
           + '---\n'
           + ': type :: note\n'
           + '\n'
@@ -391,6 +391,49 @@ describe('attrs', () => {
 
       it('engine: yaml — unchanged yaml value → null even when caml differs', () => {
         assert.strictEqual(updateVal(BOTH_DOC, 'type', 'yentry', { engine: 'yaml' }), null);
+      });
+
+      it('default auto-detect updates BOTH engines when both differ', () => {
+        assert.strictEqual(
+          updateVal(BOTH_DOC, 'type', 'note'),
+            '---\n'
+          + 'type: note\n'
+          + '---\n'
+          + ': type :: note\n'
+          + '\n'
+          + 'body text',
+        );
+      });
+
+      it('default auto-detect updates the DIFFERING engine even when the other already matches', () => {
+        // caml already 'note', yaml still 'yentry' → yaml must still update
+        const doc: string =
+            '---\n'
+          + 'type: yentry\n'
+          + '---\n'
+          + ': type :: note\n'
+          + '\n'
+          + 'body text';
+        assert.strictEqual(
+          updateVal(doc, 'type', 'note'),
+            '---\n'
+          + 'type: note\n'
+          + '---\n'
+          + ': type :: note\n'
+          + '\n'
+          + 'body text',
+        );
+      });
+
+      it('default auto-detect → null when both engines already match (save-loop-safe)', () => {
+        const doc: string =
+            '---\n'
+          + 'type: note\n'
+          + '---\n'
+          + ': type :: note\n'
+          + '\n'
+          + 'body text';
+        assert.strictEqual(updateVal(doc, 'type', 'note'), null);
       });
 
     });

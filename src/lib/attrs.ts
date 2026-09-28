@@ -67,8 +67,9 @@ export function getVal(
 
 /**
  * Write a DECLARED `key`'s value, format-preserving; `opts.ifEmpty` = write-once
- * (fill only a blank value). With `opts.engine`, write ONLY that engine;
- * otherwise write whichever engine declares the key (caml checked first).
+ * (fill only a blank value). With `opts.engine`, write ONLY that engine; otherwise
+ * write EVERY engine that declares the key — a key held in BOTH caml and yaml gets
+ * both updated (engine config is a generation default, never an update filter).
  * Null when the key is declared in neither engine (or, with `ifEmpty`, already
  * filled). NEVER injects a new attr line.
  */
@@ -80,17 +81,39 @@ export function setVal(
 ): string | null {
   if (opts?.engine === 'caml') { return camlSetVal(content, key, value, opts.ifEmpty); }
   if (opts?.engine === 'yaml') { return yamlSetVal(content, key, value, { ifEmpty: opts.ifEmpty }); }
-  const fromCaml: string | null = camlSetVal(content, key, value, opts?.ifEmpty);
-  if (fromCaml !== null) { return fromCaml; }
-  return yamlSetVal(content, key, value, { ifEmpty: opts?.ifEmpty });
+  // no engine → write both engines that declare the key (mirrors renameKey): apply
+  // caml, then yaml on the accumulated content. Each writer no-ops on an absent key.
+  const afterCaml: string | null = camlSetVal(content, key, value, opts?.ifEmpty);
+  const base: string = afterCaml ?? content;
+  const afterYaml: string | null = yamlSetVal(base, key, value, { ifEmpty: opts?.ifEmpty });
+  const result: string = afterYaml ?? base;
+  return (result !== content) ? result : null;
+}
+
+/** update `key` in ONE engine, only when its value actually changes; null when the
+ *  key is absent in that engine OR already equal. The single-engine building block. */
+function updateOneEngine(
+  content: string,
+  key: string,
+  value: string,
+  engine: AttrEngine,
+): string | null {
+  const current: string | string[] | undefined = getVal(content, key, { engine });
+  if (current === undefined) { return null; }                       // absent — never inject
+  if (!Array.isArray(current) && current === value) { return null; } // already equal
+  const updated: string | null = setVal(content, key, value, { engine });
+  if (updated === null || updated === content) { return null; }      // no effective change
+  return updated;
 }
 
 /**
  * Write `key`'s value ONLY when it actually changes (save-loop-safe: the
  * "reflect a changed value" verb — no `ifEmpty` semantics). Null when the key
  * is absent OR the value is already equal (including byte-identical round-trips
- * of caml-typed values like datetimes). Honors `opts.engine` for both the read
- * and the write.
+ * of caml-typed values like datetimes). With `opts.engine`, compares + writes
+ * ONLY that engine; otherwise reflects the change in EVERY declaring engine
+ * independently — a key held in BOTH caml and yaml updates each one whose value
+ * differs (and returns null only when nothing changed anywhere).
  */
 export function updateVal(
   content: string,
@@ -98,13 +121,13 @@ export function updateVal(
   value: string,
   opts?: MutateOpts,
 ): string | null {
-  const engineOpts: MutateOpts = { engine: opts?.engine };
-  const current: string | string[] | undefined = getVal(content, key, engineOpts);
-  if (current === undefined) { return null; }                       // absent — never inject
-  if (!Array.isArray(current) && current === value) { return null; } // already equal
-  const updated: string | null = setVal(content, key, value, engineOpts);
-  if (updated === null || updated === content) { return null; }      // no effective change
-  return updated;
+  if (opts?.engine) { return updateOneEngine(content, key, value, opts.engine); }
+  let result: string = content;
+  const afterCaml: string | null = updateOneEngine(result, key, value, 'caml');
+  if (afterCaml !== null) { result = afterCaml; }
+  const afterYaml: string | null = updateOneEngine(result, key, value, 'yaml');
+  if (afterYaml !== null) { result = afterYaml; }
+  return (result !== content) ? result : null;
 }
 
 /**
