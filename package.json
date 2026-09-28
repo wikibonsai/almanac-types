@@ -1,5 +1,5 @@
 {
-  "name": "@wikibonsai/almanac",
+  "name": "@wikibonsai/almanac-types",
   "version": "0.0.5",
   "description": "A type system for markdown-based PKM systems.",
   "license": "GPL-3.0",
@@ -9,7 +9,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/wikibonsai/almanac.git"
+    "url": "https://github.com/wikibonsai/almanac-types.git"
   },
   "files": [
     "dist/**/*"

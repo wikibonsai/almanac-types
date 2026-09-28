@@ -1,18 +1,18 @@
-# almanac
+# almanac-types
 
 [![A WikiBonsai Project](https://img.shields.io/badge/%F0%9F%8E%8B-A%20WikiBonsai%20Project-brightgreen)](https://github.com/wikibonsai/wikibonsai)
-[![NPM package](https://img.shields.io/npm/v/@wikibonsai/almanac)](https://npmjs.org/package/@wikibonsai/almanac)
+[![NPM package](https://img.shields.io/npm/v/@wikibonsai/almanac-types)](https://npmjs.org/package/@wikibonsai/almanac-types)
 
-`almanac` is a type system that reads doctypes (`t.doc.toml`) and attrtypes (`t.attr.toml`) with tree information ([`semtree`](https://github.com/wikibonsai/semtree)). Supports type resolution, affixes, placeholders, and validation.
+`almanac-types` is a type system that reads doctypes (`t.doc.toml`) and attrtypes (`t.attr.toml`) with tree information ([`semtree`](https://github.com/wikibonsai/semtree)). Supports type resolution, affixes, placeholders, and validation.
 
 Supports both TOML and YAML formats.
 
-📔 Check your types in your [🎋 WikiBonsai](https://github.com/wikibonsai/wikibonsai) digital garden.
+📔 Check your types in your [🎋 WikiBonsai](https://github.com/wikibonsai/wikibonsai) knowledge layer.
 
 ## Install
 
 ```bash
-$ npm install @wikibonsai/almanac
+$ npm install @wikibonsai/almanac-types
 ```
 
 ## Use
@@ -113,8 +113,8 @@ Load doctype and attrtype definitions from TOML or YAML manifest files. If the d
 Returns a dictionary of doctype information.
 
 ```typescript
-import type { DocTypeData } from 'almanac';
-import { loadDocTypes } from 'almanac';
+import type { DocTypeData } from '@wikibonsai/almanac-types';
+import { loadDocTypes } from '@wikibonsai/almanac-types';
 
 const docData: DocTypeData = loadDocTypes('./t.doc.toml');
 // docData = {
@@ -135,8 +135,8 @@ const docData: DocTypeData = loadDocTypes('./t.doc.toml');
 Returns an array of attrtypes.
 
 ```typescript
-import type { AttrTypeData } from 'almanac';
-import { loadAttrTypes } from 'almanac';
+import type { AttrTypeData } from '@wikibonsai/almanac-types';
+import { loadAttrTypes } from '@wikibonsai/almanac-types';
 
 const attrData: AttrTypeData = loadAttrTypes('./t.attr.toml');
 // attrData = {   // a map: attr name -> its type
@@ -157,8 +157,8 @@ Resolve a filename to its doctype. Resolution follows a precedence order: `prefi
 #### `resolve()`
 
 ```typescript
-import { resolve } from 'almanac';
-import type { DocOptsIndex } from 'almanac';
+import { resolve } from '@wikibonsai/almanac-types';
+import type { DocOptsIndex } from '@wikibonsai/almanac-types';
 
 const typeOpts: DocOptsIndex = docData.types;
 const type: string = resolve(typeOpts, 'e.my-entry');
@@ -177,8 +177,8 @@ Validates doctype and attrtype data for internal consistency. Returns a `CheckRe
 #### `check()`
 
 ```typescript
-import { check } from 'almanac';
-import type { CheckResult } from 'almanac';
+import { check } from '@wikibonsai/almanac-types';
+import type { CheckResult } from '@wikibonsai/almanac-types';
 
 const result: CheckResult = check(docData, relData);
 // result = {
@@ -211,7 +211,7 @@ filename = prefix + fill(stem) + suffix
 #### `prefixes()` / `suffixes()`
 
 ```typescript
-import { prefixes, suffixes } from 'almanac';
+import { prefixes, suffixes } from '@wikibonsai/almanac-types';
 
 const allPrefixes: string[] = prefixes(typeOpts);
 // allPrefixes = ['i.', 'e.', 'bk.', 'p.']
@@ -222,7 +222,7 @@ const allSuffixes: string[] = suffixes(typeOpts);
 #### `hasAffix()`
 
 ```typescript
-import { hasAffix } from 'almanac';
+import { hasAffix } from '@wikibonsai/almanac-types';
 
 const [unfixed, affixed]: [string, string] = hasAffix(typeOpts, 'e.my-entry');
 // unfixed = 'my-entry', affixed = 'e.'
@@ -231,7 +231,7 @@ const [unfixed, affixed]: [string, string] = hasAffix(typeOpts, 'e.my-entry');
 #### `addAffixes()` / `stripAffixes()`
 
 ```typescript
-import { addAffixes, stripAffixes } from 'almanac';
+import { addAffixes, stripAffixes } from '@wikibonsai/almanac-types';
 
 const withPrefix: string = addAffixes('my-entry', 'e.', undefined);
 // withPrefix = 'e.my-entry'
@@ -260,7 +260,7 @@ The classic 12-digit zettelkasten id (`YYYYMMDDHHmm`) is composable from the dat
 #### `fillPlaceholderData()`
 
 ```typescript
-import { fillPlaceholderData } from 'almanac';
+import { fillPlaceholderData } from '@wikibonsai/almanac-types';
 
 const filled: string = fillPlaceholderData(':date.daily', {
   date: new Date(2024, 0, 15),
@@ -273,7 +273,7 @@ const filled: string = fillPlaceholderData(':date.daily', {
 Body-side fill: `:title` plus the date vocab, **globally** (headings and repeated tokens all fill; filenames use `fillPlaceholderData`, which replaces only the first occurrence). `:id` is never filled — the durable id is stamped at write-time, into the attr block only.
 
 ```typescript
-import { fillPlaceholderBody } from 'almanac';
+import { fillPlaceholderBody } from '@wikibonsai/almanac-types';
 
 const filled: string = fillPlaceholderBody('# :title\n\n:date', 'My Note', new Date(2024, 0, 15));
 // filled = '# My Note\n\n2024-01-15'
@@ -282,7 +282,7 @@ const filled: string = fillPlaceholderBody('# :title\n\n:date', 'My Note', new D
 #### `convertPlaceholderToRegex()`
 
 ```typescript
-import { convertPlaceholderToRegex } from 'almanac';
+import { convertPlaceholderToRegex } from '@wikibonsai/almanac-types';
 
 const regex: RegExp = convertPlaceholderToRegex(':date.', 'prefix');
 // regex = /^\d{4}-\d{2}-\d{2}\./
@@ -295,8 +295,8 @@ const regex: RegExp = convertPlaceholderToRegex(':date.', 'prefix');
 The compute-fn **registry**: dispatches a `compute` name (from a `t.attr.toml` row) to its value function. This is what consumers drive instead of hand-wiring per-attr calls — the schema decides *which* attrs are computed; the caller decides *when* (create / save / view hooks stay consumer-side, as does writing the value into content).
 
 ```typescript
-import { compute } from 'almanac';
-import type { ComputeContext, ComputeOpts } from 'almanac';
+import { compute } from '@wikibonsai/almanac-types';
+import type { ComputeContext, ComputeOpts } from '@wikibonsai/almanac-types';
 
 compute('created', { date: new Date() });        // '2026-09-15 10:04:05 -04:00'
 compute('id', {});                               // 'V1StGXR8_Z5jdHi6B-myT'  (21-char nanoid)
@@ -318,7 +318,7 @@ The create-hook set — the computes whose value seeds at file **creation**, sha
 The pure implementations the registry binds to: `generateId` (nanoid), `formatDateTime`, `applyCase`/`formatTitle`, and `formatTimestamp` — the canonical caml timestamp the computed timestamp attrs (ctime/mtime/vtime) stamp:
 
 ```typescript
-import { formatTimestamp } from 'almanac';
+import { formatTimestamp } from '@wikibonsai/almanac-types';
 
 formatTimestamp(new Date());  // '2026-09-03 10:04:05 -04:00'  (YYYY-MM-DD HH:mm:ss ±HH:MM)
 ```
@@ -332,7 +332,7 @@ Attr-line WRITING is not almanac's job — [caml-mkdn](https://github.com/wikibo
 The "mention, not use" gate: template files (`<templateDir>/<templatePrefix><name>.md`) LOOK like live vault content, but their attr lines and `:placeholder` tokens are quoted material for notes yet to be created — computed-attr behaviors (id/timestamp stamping, title sync-on-rename) must skip them. Requires dir AND prefix AND `.md`; the dir matches whole path segments.
 
 ```typescript
-import { isTemplate } from 'almanac';
+import { isTemplate } from '@wikibonsai/almanac-types';
 
 isTemplate('/vault/template/t.book.md', '/template/', 't.');  // true
 isTemplate('/vault/template/README.md', '/template/', 't.');  // false (no prefix)
@@ -345,7 +345,7 @@ isTemplate('/vault/template/README.md', '/template/', 't.');  // false (no prefi
 Generate a new note's skeleton from a doctype's `DocOpts` — content-*generation* only; file-*writing* is the caller's job.
 
 ```typescript
-import { scaffold } from 'almanac';
+import { scaffold } from '@wikibonsai/almanac-types';
 
 const res = scaffold(
   { path: '/books/', prefix: 'bk.', attrs: ['title', 'author'] },  // DocOpts (pass the EFFECTIVE attrs — see actualAttrs)
@@ -381,7 +381,7 @@ Value precedence, lowest → highest: scaffold defaults (blank keys, auto `title
 The template splitter, exported for reuse (e.g. a lint pass flagging attr-bearing templates):
 
 ```typescript
-import { splitTemplateAttrs } from 'almanac';
+import { splitTemplateAttrs } from '@wikibonsai/almanac-types';
 
 const { attrs, body } = splitTemplateAttrs(': tldr :: TODO\n\n# Heading\n');
 // attrs = [['tldr', 'TODO']]
@@ -406,7 +406,7 @@ interface MutateOpts {
 Read a key's value — with `engine`, only that engine; otherwise caml first, yaml fallback (first defined wins). `undefined` when declared in neither (caml counts a valueless `: key ::` as undefined; yaml returns `''` for a blank `key:`).
 
 ```typescript
-import { getVal } from 'almanac';
+import { getVal } from '@wikibonsai/almanac-types';
 
 getVal(': type :: entry\n\nbody', 'type');            // 'entry'
 getVal('---\ntype: entry\n---\nbody', 'type');        // 'entry' (yaml fallback)
@@ -418,7 +418,7 @@ getVal(bothDoc, 'type', { engine: 'yaml' });          // reads ONLY the frontmat
 Write a DECLARED key's value; `ifEmpty` = write-once (fill only a blank). Dispatch: `engine` if given, else whichever engine declares the key (caml checked first). `null` when declared in neither engine (or, with `ifEmpty`, already filled).
 
 ```typescript
-import { setVal } from 'almanac';
+import { setVal } from '@wikibonsai/almanac-types';
 
 setVal(': type :: entry\n', 'type', 'note');                      // ': type :: note\n'
 setVal(': ctime ::\n', 'ctime', '2026', { ifEmpty: true });       // ': ctime :: 2026\n'
@@ -431,7 +431,7 @@ setVal('body', 'ctime', '2026');                                  // null (never
 Like `setVal` but writes ONLY when the value actually changes — the save-loop-safe "reflect a changed value" verb (no `ifEmpty` semantics). `null` when absent OR already equal (including byte-identical round-trips of caml-typed values like datetimes).
 
 ```typescript
-import { updateVal } from 'almanac';
+import { updateVal } from '@wikibonsai/almanac-types';
 
 updateVal(': mtime :: 2026-01-01\n', 'mtime', '2026-01-02');  // ': mtime :: 2026-01-02\n'
 updateVal(': mtime :: 2026-01-01\n', 'mtime', '2026-01-01');  // null (no change)
@@ -442,7 +442,7 @@ updateVal(': mtime :: 2026-01-01\n', 'mtime', '2026-01-01');  // null (no change
 Rename the key token, value preserved. With `engine`, only that engine; otherwise BOTH engines present. Returns content (unchanged when no match — a string, not null, mirroring caml-mkdn's `renameKey`).
 
 ```typescript
-import { renameKey } from 'almanac';
+import { renameKey } from '@wikibonsai/almanac-types';
 
 renameKey(': type :: entry\n', 'type', 'kind');   // ': kind :: entry\n'
 renameKey(bothDoc, 'type', 'kind');               // renames caml AND yaml

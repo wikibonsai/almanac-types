@@ -25,7 +25,7 @@ import { loadDocTypes, loadAttrTypes, DEFAULT_DOCTYPES, DEFAULT_ATTRTYPES } from
 import type { DocOpts, DocOptsIndex, DocTypeData, AttrTypeData } from '../../src/index';
 
 
-describe('almanac', () => {
+describe('almanac-types', () => {
 
   describe('defaults', () => {
 
