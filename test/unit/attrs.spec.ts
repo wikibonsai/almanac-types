@@ -288,6 +288,29 @@ describe('attrs', () => {
 
     });
 
+    // A well-formed note declares a key at most once PER engine (yaml mappings require
+    // unique keys; caml reads a repeated `: key ::` as last-wins scalar, not a list). The
+    // both-engines guarantee is CROSS-engine (caml + yaml), not intra-engine. These pin the
+    // defined behavior on the malformed duplicate-in-one-engine case: the FIRST occurrence
+    // is written (a full multi-occurrence rewrite would be a caml-mkdn / yaml-writer change).
+    describe('duplicate key within one engine (malformed input — defined, not relied upon)', () => {
+
+      it('caml: writes the first `: key ::` line, leaves later duplicates', () => {
+        assert.strictEqual(
+          setVal(': mtime :: a\n: mtime :: b\n\nbody', 'mtime', 'c'),
+          ': mtime :: c\n: mtime :: b\n\nbody',
+        );
+      });
+
+      it('yaml: writes the first `key:` line, leaves later duplicates', () => {
+        assert.strictEqual(
+          setVal('---\nmtime: a\nmtime: b\n---\nbody', 'mtime', 'c'),
+          '---\nmtime: c\nmtime: b\n---\nbody',
+        );
+      });
+
+    });
+
   });
 
   describe('updateVal', () => {
