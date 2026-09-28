@@ -65,7 +65,10 @@ export {
 
 export {
   isOpenableUri,
+  openAttrKey,
+  resolveOpenTarget,
 } from './lib/open';
+export type { OpenTarget } from './lib/open';
 
 export {
   applyCase,
