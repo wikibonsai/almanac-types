@@ -1,5 +1,5 @@
 import type { DocOpts, DocOptsIndex } from '../types';
-import { NODE_TYPE_DEFAULT } from '../types';
+import { NODE_TYPE_DEFAULT } from '../const';
 import { convertPlaceholderToRegex } from '../gen/placeholder';
 
 

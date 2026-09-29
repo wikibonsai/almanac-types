@@ -1,6 +1,6 @@
 import { NODE } from '@wikibonsai/kernel-contract';
 import type { DocOpts, DocOptsIndex, AttrType, AttrTypeData } from '../types';
-import { NODE_TYPE_DEFAULT } from '../types';
+import { NODE_TYPE_DEFAULT } from '../const';
 
 // The doctype's display symbol — an emoji today, a custom svg/url later (discriminated
 // so consumers narrow on the shape, not a magic string).

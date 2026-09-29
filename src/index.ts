@@ -9,6 +9,8 @@ export {
   DEFAULT_ATTRTYPE_PATH,
   DEFAULT_ID_ALPHABET,
   DEFAULT_ID_SIZE,
+  NODE_TYPE_DEFAULT,
+  CASES,
 } from './lib/const';
 
 export {
@@ -100,11 +102,6 @@ export type {
   AttrTypeData,
   PlaceholderData,
   Case,
-} from './lib/types';
-
-export {
-  NODE_TYPE_DEFAULT,
-  CASES,
 } from './lib/types';
 
 export {

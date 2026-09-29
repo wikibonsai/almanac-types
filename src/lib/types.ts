@@ -41,10 +41,10 @@ export interface DocTypeData {
 
 // how a string is re-cased — for compute values (title), and later attr-key / filename
 // casing. Declared per-attr in t.attr.toml via `case`.
-// the one canonical Case union + display list live in @wikibonsai/twine-utils; imported
-// above for local use (AttrType.case) + re-exported so almanac's type surface is unchanged.
+// the canonical Case union lives in @wikibonsai/twine-utils; imported above for
+// AttrType.case, re-exported here so almanac's type surface is unchanged. (The CASES
+// display-list VALUE lives in const.ts — values don't belong in a types module.)
 export type { Case };
-export { CASES } from '@wikibonsai/twine-utils';
 
 // An attr type — keyed by attr NAME in t.attr.toml (the map is the file). `sync` / `case`
 // are behavior fields; `compute` binds a behavior; `target` / `color` / `directional`
@@ -81,5 +81,3 @@ export interface PlaceholderData {
   id?: string;
   date?: Date;
 }
-
-export const NODE_TYPE_DEFAULT = 'doc';
