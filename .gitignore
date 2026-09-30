@@ -20,3 +20,8 @@ releases/
 
 # vscode
 .vscode/
+
+# Yarn (Berry): provisioned by Corepack from packageManager; nothing under .yarn
+# is committed (no binary blob, no cache, no state).
+.yarn/*
+.pnp.*

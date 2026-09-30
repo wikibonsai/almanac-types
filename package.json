@@ -40,6 +40,7 @@
     "pretest": "yarn rebuild",
     "test": "nyc mocha"
   },
+  "packageManager": "yarn@4.18.1",
   "dependencies": {
     "@iarna/toml": "^2.2.5",
     "@wikibonsai/kernel-contract": "^0.0.1",
