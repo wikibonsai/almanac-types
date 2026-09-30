@@ -4,8 +4,10 @@ import { yamlGetVal, yamlSetVal, yamlRenameKey } from './yaml';
 
 
 // engine-transparent attr mutation: one verb set over BOTH attr engines
-// (CAML `: key :: value` attr lines and YAML `---` frontmatter). Verbs are
-// content-first `(content, key, ...)`, format-preserving, and NEVER inject a
+// (CAML `: key :: value` attr lines and YAML `---` frontmatter). Write verbs
+// are content-LAST `(key, ..., content)` per the fleet data-last rule (the
+// operation's own args lead, the document string trails; reads stay
+// content-first). All verbs are format-preserving and NEVER inject a
 // key: a doc's declared attrs are the write surface; adding keys is the
 // scaffold/schema layer's job.
 //
@@ -34,16 +36,16 @@ function camlValToString(value: null | boolean | number | bigint | Date | string
 /** read a caml key's value as string(s); undefined when absent, or blank
  *  (caml resolves a valueless `: key ::` to no value). */
 function camlGetVal(content: string, key: string): string | string[] | undefined {
-  const value = caml.getVal(content, key);
+  const value: ReturnType<typeof caml.getVal> = caml.getVal(content, key);
   if (value === undefined) { return undefined; }
   return Array.isArray(value) ? value.map(camlValToString) : camlValToString(value);
 }
 
 /** write a DECLARED caml key's value; null when the key is absent
  *  (or, under `ifEmpty`, already filled). */
-function camlSetVal(content: string, key: string, value: string, ifEmpty?: boolean): string | null {
+function camlSetVal(key: string, value: string, content: string, ifEmpty?: boolean): string | null {
   const updated: [number, number, string] | string | undefined =
-    caml.update(content, key, value, { format: 'content', ifEmpty: ifEmpty === true });
+    caml.update(key, value, content, { format: 'content', ifEmpty: ifEmpty === true });
   return (typeof updated === 'string') ? updated : null;
 }
 
@@ -74,18 +76,18 @@ export function getVal(
  * filled). NEVER injects a new attr line.
  */
 export function setVal(
-  content: string,
   key: string,
   value: string,
+  content: string,
   opts?: MutateOpts,
 ): string | null {
-  if (opts?.engine === 'caml') { return camlSetVal(content, key, value, opts.ifEmpty); }
-  if (opts?.engine === 'yaml') { return yamlSetVal(content, key, value, { ifEmpty: opts.ifEmpty }); }
+  if (opts?.engine === 'caml') { return camlSetVal(key, value, content, opts.ifEmpty); }
+  if (opts?.engine === 'yaml') { return yamlSetVal(key, value, content, { ifEmpty: opts.ifEmpty }); }
   // no engine → write both engines that declare the key (mirrors renameKey): apply
   // caml, then yaml on the accumulated content. Each writer no-ops on an absent key.
-  const afterCaml: string | null = camlSetVal(content, key, value, opts?.ifEmpty);
+  const afterCaml: string | null = camlSetVal(key, value, content, opts?.ifEmpty);
   const base: string = afterCaml ?? content;
-  const afterYaml: string | null = yamlSetVal(base, key, value, { ifEmpty: opts?.ifEmpty });
+  const afterYaml: string | null = yamlSetVal(key, value, base, { ifEmpty: opts?.ifEmpty });
   const result: string = afterYaml ?? base;
   return (result !== content) ? result : null;
 }
@@ -93,15 +95,15 @@ export function setVal(
 /** update `key` in ONE engine, only when its value actually changes; null when the
  *  key is absent in that engine OR already equal. The single-engine building block. */
 function updateOneEngine(
-  content: string,
   key: string,
   value: string,
+  content: string,
   engine: AttrEngine,
 ): string | null {
   const current: string | string[] | undefined = getVal(content, key, { engine });
   if (current === undefined) { return null; }                       // absent; never inject
   if (!Array.isArray(current) && current === value) { return null; } // already equal
-  const updated: string | null = setVal(content, key, value, { engine });
+  const updated: string | null = setVal(key, value, content, { engine });
   if (updated === null || updated === content) { return null; }      // no effective change
   return updated;
 }
@@ -116,16 +118,16 @@ function updateOneEngine(
  * differs (and returns null only when nothing changed anywhere).
  */
 export function updateVal(
-  content: string,
   key: string,
   value: string,
+  content: string,
   opts?: MutateOpts,
 ): string | null {
-  if (opts?.engine) { return updateOneEngine(content, key, value, opts.engine); }
+  if (opts?.engine) { return updateOneEngine(key, value, content, opts.engine); }
   let result: string = content;
-  const afterCaml: string | null = updateOneEngine(result, key, value, 'caml');
+  const afterCaml: string | null = updateOneEngine(key, value, result, 'caml');
   if (afterCaml !== null) { result = afterCaml; }
-  const afterYaml: string | null = updateOneEngine(result, key, value, 'yaml');
+  const afterYaml: string | null = updateOneEngine(key, value, result, 'yaml');
   if (afterYaml !== null) { result = afterYaml; }
   return (result !== content) ? result : null;
 }
@@ -136,14 +138,14 @@ export function updateVal(
  * (unchanged when no match: string, not null, mirroring caml.renameKey).
  */
 export function renameKey(
-  content: string,
   oldKey: string,
   newKey: string,
+  content: string,
   opts?: MutateOpts,
 ): string {
-  if (opts?.engine === 'caml') { return caml.renameKey(content, oldKey, newKey); }
-  if (opts?.engine === 'yaml') { return yamlRenameKey(content, oldKey, newKey); }
-  return yamlRenameKey(caml.renameKey(content, oldKey, newKey), oldKey, newKey);
+  if (opts?.engine === 'caml') { return caml.renameKey(oldKey, newKey, content); }
+  if (opts?.engine === 'yaml') { return yamlRenameKey(oldKey, newKey, content); }
+  return yamlRenameKey(oldKey, newKey, caml.renameKey(oldKey, newKey, content));
 }
 
 /**
@@ -152,8 +154,8 @@ export function renameKey(
  * uses. Null when absent or already filled, so a copied file / template's
  * explicit values are never clobbered. Alias for `setVal(…, { ifEmpty: true })`.
  */
-export function seedAttrIfEmpty(content: string, key: string, value: string): string | null {
-  return setVal(content, key, value, { ifEmpty: true });
+export function seedAttrIfEmpty(key: string, value: string, content: string): string | null {
+  return setVal(key, value, content, { ifEmpty: true });
 }
 
 /**
@@ -167,10 +169,10 @@ export function seedAttrIfEmpty(content: string, key: string, value: string): st
  * Engine is auto-detected here: `AttrEngine` is a GENERATION concern (scaffold decides
  * the format of a NEW attr block from pure data), not needed once the attrs exist.
  */
-export function initAttrs(content: string, attrs: Record<string, string>): string {
+export function initAttrs(attrs: Record<string, string>, content: string): string {
   let out: string = content;
   for (const [key, value] of Object.entries(attrs)) {
-    const next: string | null = setVal(out, key, value, { ifEmpty: true });
+    const next: string | null = setVal(key, value, out, { ifEmpty: true });
     if (next !== null) { out = next; }
   }
   return out;

@@ -32,7 +32,7 @@ describe('scaffold', () => {
       assert.strictEqual(res.filename, '2020-01-02.log');
     });
 
-    // a doctype's `stem` is passed as the name; scaffold fills its placeholders — this is
+    // a doctype's `stem` is passed as the name; scaffold fills its placeholders. this is
     // what lets a whole filename be generated with no typed name (daily notes, zettel logs).
     it('fills a name-pattern stem (:date) + affixes', () => {
       const res: ScaffoldResult = scaffold(
@@ -156,7 +156,7 @@ describe('scaffold', () => {
   // attr block; it resolves against the schema instead of doubling up.
   //   - keys: schema order first, template-only keys APPEND after
   //   - values: a non-blank template value WINS over the scaffold default
-  //     (except `id`, which stays scaffold-owned — stamped at write-time)
+  //     (except `id`, which stays scaffold-owned, stamped at write-time)
   //   - the attr block is STRIPPED from the body: exactly ONE attrbox
   describe('template attrs resolve against the schema', () => {
 
@@ -183,7 +183,7 @@ describe('scaffold', () => {
       assert.strictEqual(res.attrs['title'], 'foo');
     });
 
-    it('`id` stays scaffold-owned — a template id value is ignored', () => {
+    it('`id` stays scaffold-owned: a template id value is ignored', () => {
       const res: ScaffoldResult = scaffold({ attrs: ['id', 'title'] }, 'foo', { id: 'REAL' }, ': id :: FAKE\n\nbody\n');
       assert.strictEqual(res.attrs['id'], 'REAL');
     });
@@ -219,8 +219,8 @@ describe('scaffold', () => {
 
   });
 
-  // consumer policy knobs (moved down from tendr-app, 2026-09-01): id-presence
-  // + caml serialization style live HERE so every consumer shares them.
+  // consumer policy knobs: id-presence + caml serialization style live HERE
+  // so every consumer shares them.
   describe('scaffold opts', () => {
 
     it('ensureId: id ALWAYS in the block, blank, after title', () => {
@@ -254,10 +254,10 @@ describe('scaffold', () => {
 
   });
 
-  // body-side placeholder fill (moved down from tendr-app's wizard, 2026-09-01):
-  // fills :title + the date vocab GLOBALLY (headings, repeated tokens); filenames
-  // use fillPlaceholderData (first occurrence only). :id is never filled — the
-  // durable id is stamped at write-time into the attr block only.
+  // body-side placeholder fill: fills :title + the date vocab GLOBALLY (headings,
+  // repeated tokens); filenames use fillPlaceholderData (first occurrence only).
+  // :id is never filled; the durable id is stamped at write-time into the attr
+  // block only.
   describe('fillPlaceholderBody', () => {
 
     const d: Date = new Date('2020-01-02T03:04:00');
@@ -297,11 +297,11 @@ describe('seedAttrIfEmpty', () => {
   describe('caml engine', () => {
     it('fills a declared-but-blank caml attr', () => {
       const out: string | null = seedAttrIfEmpty(
-          ': ctime ::\n'
-        + '\n'
-        + 'body',
         'ctime',
         '2026-01-01',
+        ': ctime ::\n'
+        + '\n'
+        + 'body',
       );
       assert.notStrictEqual(out, null);
       assert.ok((out as string).includes('2026-01-01'));
@@ -310,11 +310,11 @@ describe('seedAttrIfEmpty', () => {
     it('does NOT overwrite an already-filled caml attr (write-once)', () => {
       assert.strictEqual(
         seedAttrIfEmpty(
-            ': ctime :: 2020-01-01\n'
-          + '\n'
-          + 'body',
           'ctime',
           '2026-01-01',
+          ': ctime :: 2020-01-01\n'
+          + '\n'
+          + 'body',
         ),
         null,
       );
@@ -325,14 +325,14 @@ describe('seedAttrIfEmpty', () => {
     it('fills a declared-but-blank yaml key', () => {
       assert.strictEqual(
         seedAttrIfEmpty(
-            '---\n'
+          'ctime',
+          '2026-01-01',
+          '---\n'
           + 'ctime:\n'
           + '---\n'
           + 'body',
-          'ctime',
-          '2026-01-01',
         ),
-          '---\n'
+        '---\n'
         + 'ctime: 2026-01-01\n'
         + '---\n'
         + 'body',
@@ -342,13 +342,13 @@ describe('seedAttrIfEmpty', () => {
     it('quotes a YAML-ambiguous value when seeding', () => {
       assert.strictEqual(
         seedAttrIfEmpty(
-            '---\n'
-          + 'flag:\n'
-          + '---\n',
           'flag',
           'true',
-        ),
           '---\n'
+          + 'flag:\n'
+          + '---\n',
+        ),
+        '---\n'
         + 'flag: "true"\n'
         + '---\n',
       );
@@ -357,11 +357,11 @@ describe('seedAttrIfEmpty', () => {
     it('does NOT overwrite a non-blank yaml value (write-once)', () => {
       assert.strictEqual(
         seedAttrIfEmpty(
-            '---\n'
-          + 'ctime: 2020\n'
-          + '---\n',
           'ctime',
           '2026',
+          '---\n'
+          + 'ctime: 2020\n'
+          + '---\n',
         ),
         null,
       );
@@ -370,11 +370,11 @@ describe('seedAttrIfEmpty', () => {
     it('returns null when the key is absent from the frontmatter', () => {
       assert.strictEqual(
         seedAttrIfEmpty(
-            '---\n'
-          + 'title: x\n'
-          + '---\n',
           'ctime',
           '2026',
+          '---\n'
+          + 'title: x\n'
+          + '---\n',
         ),
         null,
       );
@@ -382,7 +382,7 @@ describe('seedAttrIfEmpty', () => {
   });
 
   it('returns null when the note declares the attr in neither engine', () => {
-    assert.strictEqual(seedAttrIfEmpty('plain body, no attrs', 'ctime', '2026'), null);
+    assert.strictEqual(seedAttrIfEmpty('ctime', '2026', 'plain body, no attrs'), null);
   });
 
 });

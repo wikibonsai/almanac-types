@@ -32,7 +32,7 @@ export function splitFrontmatter(content: string): { frontmatter: string, body: 
 /** Strip a leading YAML frontmatter block, returning the body with leading newlines
  *  trimmed; unchanged when there's no closed block. CAML (unfenced) survives. */
 export function stripFrontmatter(content: string): string {
-  const split = splitFrontmatter(content);
+  const split: { frontmatter: string, body: string } | null = splitFrontmatter(content);
   return split ? split.body.replace(/^\n+/, '') : content;
 }
 
@@ -45,7 +45,7 @@ export function yamlKeyLineRegex(key: string): RegExp {
 /** read a frontmatter key's value; '' for a declared-but-blank `key:`;
  *  undefined when absent or no frontmatter. Double-quoted scalars unquote. */
 export function yamlGetVal(content: string, key: string): string | undefined {
-  const split = splitFrontmatter(content);
+  const split: { frontmatter: string, body: string } | null = splitFrontmatter(content);
   if (split === null) { return undefined; }
   const match: RegExpMatchArray | null = split.frontmatter.match(yamlKeyLineRegex(key));
   if (match === null) { return undefined; }
@@ -63,14 +63,14 @@ export function yamlGetVal(content: string, key: string): string | undefined {
 
 /** set a DECLARED frontmatter key's value; `ifEmpty` = only when blank.
  *  Null when absent, no frontmatter, or (under `ifEmpty`) already filled.
- *  NEVER injects a new `key:` line. */
+ *  NEVER injects a new `key:` line. Content-last, like every write verb. */
 export function yamlSetVal(
-  content: string,
   key: string,
   value: string,
+  content: string,
   opts?: { ifEmpty?: boolean },
 ): string | null {
-  const split = splitFrontmatter(content);
+  const split: { frontmatter: string, body: string } | null = splitFrontmatter(content);
   if (split === null) { return null; }
   // `key:` followed by ONLY whitespace to end-of-line = a blank value; under
   // `ifEmpty` a non-blank value must be preserved → no match → null.
@@ -83,10 +83,9 @@ export function yamlSetVal(
 }
 
 /** rename a frontmatter key token, value preserved; content unchanged when
- *  absent or no frontmatter. (ported from ripple-sync's renameYamlKey,
- *  content-first arg order.) */
-export function yamlRenameKey(content: string, oldKey: string, newKey: string): string {
-  const split = splitFrontmatter(content);
+ *  absent or no frontmatter. Content-last, like every write verb. */
+export function yamlRenameKey(oldKey: string, newKey: string, content: string): string {
+  const split: { frontmatter: string, body: string } | null = splitFrontmatter(content);
   if (split === null) { return content; }
   const re: RegExp = new RegExp(`^([^\\S\\n]*)${escapeRegex(oldKey)}([^\\S\\n]*:)(?!:)`, 'gm');
   const updated: string = split.frontmatter.replace(re, `$1${newKey}$2`);

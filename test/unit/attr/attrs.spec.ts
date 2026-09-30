@@ -51,7 +51,7 @@ describe('attrs', () => {
     it('false for an unclosed opener', () => {
       assert.strictEqual(
         hasYamlFrontmatter(
-            '---\n'
+          '---\n'
           + 'type: entry\n'
           + 'body',
         ),
@@ -92,7 +92,7 @@ describe('attrs', () => {
       it('double-quoted value unquotes', () => {
         assert.strictEqual(
           getVal(
-              '---\n'
+            '---\n'
             + 'title: "a: b"\n'
             + '---\n',
             'title',
@@ -103,10 +103,10 @@ describe('attrs', () => {
 
       it('pseudo-quoted value that is NOT valid quoting stays literal', () => {
         // looks quoted (leading + trailing `"`) but the interior quote makes it
-        // invalid — must fall back to the raw scalar, not throw or mangle.
+        // invalid; it must fall back to the raw scalar, not throw or mangle.
         assert.strictEqual(
           getVal(
-              '---\n'
+            '---\n'
             + 'title: "a"b"\n'
             + '---\n',
             'title',
@@ -149,8 +149,8 @@ describe('attrs', () => {
 
       it('fills a declared key, format-preserving', () => {
         assert.strictEqual(
-          setVal(CAML_DOC, 'type', 'note'),
-            ': type :: note\n'
+          setVal('type', 'note', CAML_DOC),
+          ': type :: note\n'
           + ': ctime ::\n'
           + '\n'
           + 'body text',
@@ -159,8 +159,8 @@ describe('attrs', () => {
 
       it('fills a declared BLANK key (no ifEmpty needed)', () => {
         assert.strictEqual(
-          setVal(CAML_DOC, 'ctime', '2026-01-01'),
-            ': type :: entry\n'
+          setVal('ctime', '2026-01-01', CAML_DOC),
+          ': type :: entry\n'
           + ': ctime :: 2026-01-01\n'
           + '\n'
           + 'body text',
@@ -169,8 +169,8 @@ describe('attrs', () => {
 
       it('ifEmpty: fills a blank value', () => {
         assert.strictEqual(
-          setVal(CAML_DOC, 'ctime', '2026-01-01', { ifEmpty: true }),
-            ': type :: entry\n'
+          setVal('ctime', '2026-01-01', CAML_DOC, { ifEmpty: true }),
+          ': type :: entry\n'
           + ': ctime :: 2026-01-01\n'
           + '\n'
           + 'body text',
@@ -178,7 +178,7 @@ describe('attrs', () => {
       });
 
       it('ifEmpty: a filled value is preserved → null', () => {
-        assert.strictEqual(setVal(CAML_DOC, 'type', 'note', { ifEmpty: true }), null);
+        assert.strictEqual(setVal('type', 'note', CAML_DOC, { ifEmpty: true }), null);
       });
 
     });
@@ -187,8 +187,8 @@ describe('attrs', () => {
 
       it('sets a declared key', () => {
         assert.strictEqual(
-          setVal(YAML_DOC, 'type', 'note'),
-            '---\n'
+          setVal('type', 'note', YAML_DOC),
+          '---\n'
           + 'type: note\n'
           + 'ctime:\n'
           + '---\n'
@@ -198,8 +198,8 @@ describe('attrs', () => {
 
       it('ifEmpty: fills a blank value', () => {
         assert.strictEqual(
-          setVal(YAML_DOC, 'ctime', '2026-01-01', { ifEmpty: true }),
-            '---\n'
+          setVal('ctime', '2026-01-01', YAML_DOC, { ifEmpty: true }),
+          '---\n'
           + 'type: entry\n'
           + 'ctime: 2026-01-01\n'
           + '---\n'
@@ -208,20 +208,20 @@ describe('attrs', () => {
       });
 
       it('ifEmpty: a filled value is preserved → null', () => {
-        assert.strictEqual(setVal(YAML_DOC, 'type', 'note', { ifEmpty: true }), null);
+        assert.strictEqual(setVal('type', 'note', YAML_DOC, { ifEmpty: true }), null);
       });
 
       it('ambiguous value gets quoted', () => {
         assert.strictEqual(
           setVal(
-              '---\n'
+            'title',
+            'a: b',
+            '---\n'
             + 'title: x\n'
             + '---\n'
             + 'body',
-            'title',
-            'a: b',
           ),
-            '---\n'
+          '---\n'
           + 'title: "a: b"\n'
           + '---\n'
           + 'body',
@@ -233,9 +233,9 @@ describe('attrs', () => {
     describe('never injects', () => {
 
       it('key declared in neither engine → null', () => {
-        assert.strictEqual(setVal(CAML_DOC, 'nope', 'v'), null);
-        assert.strictEqual(setVal(YAML_DOC, 'nope', 'v'), null);
-        assert.strictEqual(setVal(PLAIN_DOC, 'nope', 'v'), null);
+        assert.strictEqual(setVal('nope', 'v', CAML_DOC), null);
+        assert.strictEqual(setVal('nope', 'v', YAML_DOC), null);
+        assert.strictEqual(setVal('nope', 'v', PLAIN_DOC), null);
       });
 
     });
@@ -244,8 +244,8 @@ describe('attrs', () => {
 
       it('default auto-detect writes BOTH engines that declare the key', () => {
         assert.strictEqual(
-          setVal(BOTH_DOC, 'type', 'note'),
-            '---\n'
+          setVal('type', 'note', BOTH_DOC),
+          '---\n'
           + 'type: note\n'
           + '---\n'
           + ': type :: note\n'
@@ -256,8 +256,8 @@ describe('attrs', () => {
 
       it('engine: caml touches only caml', () => {
         assert.strictEqual(
-          setVal(BOTH_DOC, 'type', 'note', { engine: 'caml' }),
-            '---\n'
+          setVal('type', 'note', BOTH_DOC, { engine: 'caml' }),
+          '---\n'
           + 'type: yentry\n'
           + '---\n'
           + ': type :: note\n'
@@ -268,8 +268,8 @@ describe('attrs', () => {
 
       it('engine: yaml touches only yaml', () => {
         assert.strictEqual(
-          setVal(BOTH_DOC, 'type', 'note', { engine: 'yaml' }),
-            '---\n'
+          setVal('type', 'note', BOTH_DOC, { engine: 'yaml' }),
+          '---\n'
           + 'type: note\n'
           + '---\n'
           + ': type :: centry\n'
@@ -279,11 +279,11 @@ describe('attrs', () => {
       });
 
       it('engine: yaml on a caml-only doc → null (no injection)', () => {
-        assert.strictEqual(setVal(CAML_DOC, 'type', 'note', { engine: 'yaml' }), null);
+        assert.strictEqual(setVal('type', 'note', CAML_DOC, { engine: 'yaml' }), null);
       });
 
       it('engine: caml on a yaml-only doc → null (no injection)', () => {
-        assert.strictEqual(setVal(YAML_DOC, 'type', 'note', { engine: 'caml' }), null);
+        assert.strictEqual(setVal('type', 'note', YAML_DOC, { engine: 'caml' }), null);
       });
 
     });
@@ -293,18 +293,18 @@ describe('attrs', () => {
     // both-engines guarantee is CROSS-engine (caml + yaml), not intra-engine. These pin the
     // defined behavior on the malformed duplicate-in-one-engine case: the FIRST occurrence
     // is written (a full multi-occurrence rewrite would be a caml-mkdn / yaml-writer change).
-    describe('duplicate key within one engine (malformed input — defined, not relied upon)', () => {
+    describe('duplicate key within one engine (malformed input: defined, not relied upon)', () => {
 
       it('caml: writes the first `: key ::` line, leaves later duplicates', () => {
         assert.strictEqual(
-          setVal(': mtime :: a\n: mtime :: b\n\nbody', 'mtime', 'c'),
+          setVal('mtime', 'c', ': mtime :: a\n: mtime :: b\n\nbody'),
           ': mtime :: c\n: mtime :: b\n\nbody',
         );
       });
 
       it('yaml: writes the first `key:` line, leaves later duplicates', () => {
         assert.strictEqual(
-          setVal('---\nmtime: a\nmtime: b\n---\nbody', 'mtime', 'c'),
+          setVal('mtime', 'c', '---\nmtime: a\nmtime: b\n---\nbody'),
           '---\nmtime: c\nmtime: b\n---\nbody',
         );
       });
@@ -319,8 +319,8 @@ describe('attrs', () => {
 
       it('writes when the value changes', () => {
         assert.strictEqual(
-          updateVal(CAML_DOC, 'type', 'note'),
-            ': type :: note\n'
+          updateVal('type', 'note', CAML_DOC),
+          ': type :: note\n'
           + ': ctime ::\n'
           + '\n'
           + 'body text',
@@ -328,26 +328,26 @@ describe('attrs', () => {
       });
 
       it('null when unchanged (save-loop-safe)', () => {
-        assert.strictEqual(updateVal(CAML_DOC, 'type', 'entry'), null);
+        assert.strictEqual(updateVal('type', 'entry', CAML_DOC), null);
       });
 
       it('null when unchanged even when caml types the value (datetime)', () => {
         // caml reads `2026-01-01` as a Date; the write would round-trip to
-        // byte-identical content — updateVal must still report "no change".
+        // byte-identical content; updateVal must still report "no change".
         assert.strictEqual(
           updateVal(
-              ': mtime :: 2026-01-01\n'
-            + '\n'
-            + 'body',
             'mtime',
             '2026-01-01',
+            ': mtime :: 2026-01-01\n'
+            + '\n'
+            + 'body',
           ),
           null,
         );
       });
 
       it('null when absent', () => {
-        assert.strictEqual(updateVal(CAML_DOC, 'nope', 'v'), null);
+        assert.strictEqual(updateVal('nope', 'v', CAML_DOC), null);
       });
 
     });
@@ -356,8 +356,8 @@ describe('attrs', () => {
 
       it('writes when the value changes', () => {
         assert.strictEqual(
-          updateVal(YAML_DOC, 'type', 'note'),
-            '---\n'
+          updateVal('type', 'note', YAML_DOC),
+          '---\n'
           + 'type: note\n'
           + 'ctime:\n'
           + '---\n'
@@ -367,8 +367,8 @@ describe('attrs', () => {
 
       it('writes a blank declared key (blank → value IS a change)', () => {
         assert.strictEqual(
-          updateVal(YAML_DOC, 'ctime', '2026-01-01'),
-            '---\n'
+          updateVal('ctime', '2026-01-01', YAML_DOC),
+          '---\n'
           + 'type: entry\n'
           + 'ctime: 2026-01-01\n'
           + '---\n'
@@ -377,11 +377,11 @@ describe('attrs', () => {
       });
 
       it('null when unchanged', () => {
-        assert.strictEqual(updateVal(YAML_DOC, 'type', 'entry'), null);
+        assert.strictEqual(updateVal('type', 'entry', YAML_DOC), null);
       });
 
       it('null when absent', () => {
-        assert.strictEqual(updateVal(YAML_DOC, 'nope', 'v'), null);
+        assert.strictEqual(updateVal('nope', 'v', YAML_DOC), null);
       });
 
     });
@@ -390,8 +390,8 @@ describe('attrs', () => {
 
       it('engine: caml compares + writes only caml', () => {
         assert.strictEqual(
-          updateVal(BOTH_DOC, 'type', 'note', { engine: 'caml' }),
-            '---\n'
+          updateVal('type', 'note', BOTH_DOC, { engine: 'caml' }),
+          '---\n'
           + 'type: yentry\n'
           + '---\n'
           + ': type :: note\n'
@@ -402,8 +402,8 @@ describe('attrs', () => {
 
       it('engine: yaml compares + writes only yaml', () => {
         assert.strictEqual(
-          updateVal(BOTH_DOC, 'type', 'note', { engine: 'yaml' }),
-            '---\n'
+          updateVal('type', 'note', BOTH_DOC, { engine: 'yaml' }),
+          '---\n'
           + 'type: note\n'
           + '---\n'
           + ': type :: centry\n'
@@ -412,14 +412,14 @@ describe('attrs', () => {
         );
       });
 
-      it('engine: yaml — unchanged yaml value → null even when caml differs', () => {
-        assert.strictEqual(updateVal(BOTH_DOC, 'type', 'yentry', { engine: 'yaml' }), null);
+      it('engine: yaml with an unchanged yaml value → null even when caml differs', () => {
+        assert.strictEqual(updateVal('type', 'yentry', BOTH_DOC, { engine: 'yaml' }), null);
       });
 
       it('default auto-detect updates BOTH engines when both differ', () => {
         assert.strictEqual(
-          updateVal(BOTH_DOC, 'type', 'note'),
-            '---\n'
+          updateVal('type', 'note', BOTH_DOC),
+          '---\n'
           + 'type: note\n'
           + '---\n'
           + ': type :: note\n'
@@ -438,8 +438,8 @@ describe('attrs', () => {
           + '\n'
           + 'body text';
         assert.strictEqual(
-          updateVal(doc, 'type', 'note'),
-            '---\n'
+          updateVal('type', 'note', doc),
+          '---\n'
           + 'type: note\n'
           + '---\n'
           + ': type :: note\n'
@@ -456,7 +456,7 @@ describe('attrs', () => {
           + ': type :: note\n'
           + '\n'
           + 'body text';
-        assert.strictEqual(updateVal(doc, 'type', 'note'), null);
+        assert.strictEqual(updateVal('type', 'note', doc), null);
       });
 
     });
@@ -469,8 +469,8 @@ describe('attrs', () => {
 
       it('renames the key, value preserved', () => {
         assert.strictEqual(
-          renameKey(CAML_DOC, 'type', 'kind'),
-            ': kind :: entry\n'
+          renameKey('type', 'kind', CAML_DOC),
+          ': kind :: entry\n'
           + ': ctime ::\n'
           + '\n'
           + 'body text',
@@ -483,8 +483,8 @@ describe('attrs', () => {
 
       it('renames the key, value preserved', () => {
         assert.strictEqual(
-          renameKey(YAML_DOC, 'type', 'kind'),
-            '---\n'
+          renameKey('type', 'kind', YAML_DOC),
+          '---\n'
           + 'kind: entry\n'
           + 'ctime:\n'
           + '---\n'
@@ -495,17 +495,17 @@ describe('attrs', () => {
     });
 
     it('no match → returns content unchanged', () => {
-      assert.strictEqual(renameKey(CAML_DOC, 'nope', 'kind'), CAML_DOC);
-      assert.strictEqual(renameKey(YAML_DOC, 'nope', 'kind'), YAML_DOC);
-      assert.strictEqual(renameKey(PLAIN_DOC, 'nope', 'kind'), PLAIN_DOC);
+      assert.strictEqual(renameKey('nope', 'kind', CAML_DOC), CAML_DOC);
+      assert.strictEqual(renameKey('nope', 'kind', YAML_DOC), YAML_DOC);
+      assert.strictEqual(renameKey('nope', 'kind', PLAIN_DOC), PLAIN_DOC);
     });
 
     describe('cross-engine', () => {
 
       it('default renames in BOTH engines', () => {
         assert.strictEqual(
-          renameKey(BOTH_DOC, 'type', 'kind'),
-            '---\n'
+          renameKey('type', 'kind', BOTH_DOC),
+          '---\n'
           + 'kind: yentry\n'
           + '---\n'
           + ': kind :: centry\n'
@@ -516,8 +516,8 @@ describe('attrs', () => {
 
       it('engine: caml renames only caml', () => {
         assert.strictEqual(
-          renameKey(BOTH_DOC, 'type', 'kind', { engine: 'caml' }),
-            '---\n'
+          renameKey('type', 'kind', BOTH_DOC, { engine: 'caml' }),
+          '---\n'
           + 'type: yentry\n'
           + '---\n'
           + ': kind :: centry\n'
@@ -528,8 +528,8 @@ describe('attrs', () => {
 
       it('engine: yaml renames only yaml', () => {
         assert.strictEqual(
-          renameKey(BOTH_DOC, 'type', 'kind', { engine: 'yaml' }),
-            '---\n'
+          renameKey('type', 'kind', BOTH_DOC, { engine: 'yaml' }),
+          '---\n'
           + 'kind: yentry\n'
           + '---\n'
           + ': type :: centry\n'
@@ -543,23 +543,23 @@ describe('attrs', () => {
   });
 
   // seedAttrIfEmpty must remain a behavior-compatible alias for
-  // setVal(content, key, value, { ifEmpty: true }) — its fuller suite
+  // setVal(key, value, content, { ifEmpty: true }); its fuller suite
   // lives in scaffold.spec.ts (create-time seeding context).
   describe('seedAttrIfEmpty (alias)', () => {
 
     it('equals setVal w/ ifEmpty (caml blank)', () => {
       assert.strictEqual(
-        seedAttrIfEmpty(CAML_DOC, 'ctime', '2026-01-01'),
-        setVal(CAML_DOC, 'ctime', '2026-01-01', { ifEmpty: true }),
+        seedAttrIfEmpty('ctime', '2026-01-01', CAML_DOC),
+        setVal('ctime', '2026-01-01', CAML_DOC, { ifEmpty: true }),
       );
     });
 
     it('equals setVal w/ ifEmpty (yaml filled → null)', () => {
       assert.strictEqual(
-        seedAttrIfEmpty(YAML_DOC, 'type', 'note'),
-        setVal(YAML_DOC, 'type', 'note', { ifEmpty: true }),
+        seedAttrIfEmpty('type', 'note', YAML_DOC),
+        setVal('type', 'note', YAML_DOC, { ifEmpty: true }),
       );
-      assert.strictEqual(seedAttrIfEmpty(YAML_DOC, 'type', 'note'), null);
+      assert.strictEqual(seedAttrIfEmpty('type', 'note', YAML_DOC), null);
     });
 
   });
@@ -575,7 +575,7 @@ describe('initAttrs (create-time seed of declared-blank attrs)', () => {
       + ': title :: Hello\n'
       + '\n'
       + 'body';
-    const out: string = initAttrs(doc, { id: 'abc', ctime: '2026-01-01', title: 'IGNORED' });
+    const out: string = initAttrs({ id: 'abc', ctime: '2026-01-01', title: 'IGNORED' }, doc);
     assert.ok(out.includes(': id :: abc'));
     assert.ok(out.includes(': ctime :: 2026-01-01'));
     assert.ok(out.includes(': title :: Hello'));   // already filled → untouched
@@ -590,8 +590,8 @@ describe('initAttrs (create-time seed of declared-blank attrs)', () => {
       + '---\n'
       + 'body';
     assert.strictEqual(
-      initAttrs(doc, { id: 'abc', ctime: '2026-01-01', title: 'IGNORED' }),
-        '---\n'
+      initAttrs({ id: 'abc', ctime: '2026-01-01', title: 'IGNORED' }, doc),
+      '---\n'
       + 'id: abc\n'
       + 'ctime: 2026-01-01\n'
       + 'title: Hello\n'
@@ -605,7 +605,7 @@ describe('initAttrs (create-time seed of declared-blank attrs)', () => {
         ': id ::\n'
       + '\n'
       + 'body';
-    const out: string = initAttrs(doc, { id: 'abc', ctime: '2026-01-01' });
+    const out: string = initAttrs({ id: 'abc', ctime: '2026-01-01' }, doc);
     assert.ok(out.includes(': id :: abc'));
     assert.ok(!out.includes('ctime'));
   });
@@ -618,14 +618,14 @@ describe('initAttrs (create-time seed of declared-blank attrs)', () => {
       + ': ctime ::\n'
       + '\n'
       + 'body';
-    const out: string = initAttrs(doc, { id: 'abc', ctime: '2026-01-01' });
+    const out: string = initAttrs({ id: 'abc', ctime: '2026-01-01' }, doc);
     assert.ok(out.includes('id: abc'));                 // yaml key filled
     assert.ok(out.includes(': ctime :: 2026-01-01'));   // caml key filled
   });
 
   it('returns content unchanged when nothing is declared', () => {
     const doc: string = 'plain body, no attrs';
-    assert.strictEqual(initAttrs(doc, { id: 'abc', ctime: '2026-01-01' }), doc);
+    assert.strictEqual(initAttrs({ id: 'abc', ctime: '2026-01-01' }, doc), doc);
   });
 
 });
