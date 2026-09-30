@@ -1,5 +1,5 @@
 /**
- * The dynamic ontology — type inheritance derived from the garden tree
+ * The dynamic ontology: type inheritance derived from the garden tree
  * (the almanac<-semtree contract): consumers flatten their semtree into a
  * plain parent-map; `project()` derives each doctype's ancestry chain from
  * it, and `actualAttrs()` folds attrs down that chain. No semtree/caudex
@@ -24,15 +24,15 @@ function pinCandidates(doctype: string, opts: DocOpts | undefined, indexPrefix: 
  * root maps to `''`), and `docTypeOpts` is the flat doctype index (t.doc.toml sections).
  *
  * For each registered doctype it resolves its node (see nodeCandidates), walks the tree
- * ancestry, and returns the chain of registered-doctype ancestors — root-most first,
- * self last — walking THROUGH but never including non-doctype intermediate nodes (an
+ * ancestry, and returns the chain of registered-doctype ancestors (root-most first,
+ * self last), walking THROUGH but never including non-doctype intermediate nodes (an
  * index/grouping node between `book` and `scifi` contributes nothing). A doctype with no
  * node in the tree resolves to just itself. The index prefix is the `[index]` doctype's
  * `prefix` (default `i.`).
  *
  * The almanac<-semtree contract's projection: the core supplies the tree + caches this
  * skeleton, then feeds each doctype's chain to `actualAttrs`. almanac reads only a
- * plain parent-map — no semtree-package dependency, no index/caudex dependency.
+ * plain parent-map: no semtree-package dependency, no index/caudex dependency.
  */
 export function project(
   parents: Record<string, string>,
@@ -49,7 +49,7 @@ export function project(
 
   const skeleton: Record<string, string[]> = {};
   for (const dt of registered) {
-    // the doctype's own node — first candidate present in the tree
+    // the doctype's own node: first candidate present in the tree
     let node: string | undefined;
     for (const cand of pinCandidates(dt, docTypeOpts[dt], indexPrefix)) {
       if (cand in parents) { node = cand; break; }

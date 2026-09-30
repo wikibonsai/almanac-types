@@ -27,7 +27,7 @@ function finalizeDocTypeData(raw: Record<string, unknown>): DocTypeData {
     // every object section is a doctype; non-object top-level keys are ignored
     if (val && typeof val === 'object' && !Array.isArray(val)) {
       const opts: DocOpts = val as DocOpts;
-      // `emoji` → `icon` legacy alias (no warning — silently accepted)
+      // `emoji` → `icon` legacy alias (no warning; silently accepted)
       // The field holds the doctype's display symbol; renamed since it will
       // eventually hold custom svg icons, not just emoji. `icon` wins when
       // both are present; a lone `emoji` still populates `icon`.
@@ -57,7 +57,7 @@ function finalizeDocTypeData(raw: Record<string, unknown>): DocTypeData {
 
 /**
  * Parse a doctype string directly.
- * No filesystem dependency — safe for browser/bundled environments.
+ * No filesystem dependency; safe for browser/bundled environments.
  */
 export function loadDocTypesFromString(content: string, ext: string): DocTypeData {
   return parseDocTypeString(content, ext);
@@ -83,7 +83,7 @@ function parseDocTypeString(content: string, ext: string): DocTypeData {
 
 /**
  * Parse a attrtype string directly.
- * No filesystem dependency — safe for browser/bundled environments.
+ * No filesystem dependency; safe for browser/bundled environments.
  */
 export function loadAttrTypesFromString(content: string, ext: string): AttrTypeData {
   return parseAttrTypeString(content, ext);

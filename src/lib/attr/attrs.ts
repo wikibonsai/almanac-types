@@ -6,7 +6,7 @@ import { yamlGetVal, yamlSetVal, yamlRenameKey } from './yaml';
 // engine-transparent attr mutation: one verb set over BOTH attr engines
 // (CAML `: key :: value` attr lines and YAML `---` frontmatter). Verbs are
 // content-first `(content, key, ...)`, format-preserving, and NEVER inject a
-// key — a doc's declared attrs are the write surface; adding keys is the
+// key: a doc's declared attrs are the write surface; adding keys is the
 // scaffold/schema layer's job.
 //
 // engine handling: auto-detect from content by default; `opts.engine` narrows
@@ -31,8 +31,8 @@ function camlValToString(value: null | boolean | number | bigint | Date | string
   return String(value);
 }
 
-/** read a caml key's value as string(s); undefined when absent (or blank —
- *  caml resolves a valueless `: key ::` to no value). */
+/** read a caml key's value as string(s); undefined when absent, or blank
+ *  (caml resolves a valueless `: key ::` to no value). */
 function camlGetVal(content: string, key: string): string | string[] | undefined {
   const value = caml.getVal(content, key);
   if (value === undefined) { return undefined; }
@@ -51,7 +51,7 @@ function camlSetVal(content: string, key: string, value: string, ifEmpty?: boole
 
 /**
  * Read `key`'s value. With `opts.engine`, read ONLY that engine; otherwise try
- * caml first, then fall back to yaml — first defined wins. Undefined when the
+ * caml first, then fall back to yaml; first defined wins. Undefined when the
  * key is declared in neither (caml counts a valueless `: key ::` as undefined).
  */
 export function getVal(
@@ -68,7 +68,7 @@ export function getVal(
 /**
  * Write a DECLARED `key`'s value, format-preserving; `opts.ifEmpty` = write-once
  * (fill only a blank value). With `opts.engine`, write ONLY that engine; otherwise
- * write EVERY engine that declares the key — a key held in BOTH caml and yaml gets
+ * write EVERY engine that declares the key: a key held in BOTH caml and yaml gets
  * both updated (engine config is a generation default, never an update filter).
  * Null when the key is declared in neither engine (or, with `ifEmpty`, already
  * filled). NEVER injects a new attr line.
@@ -99,7 +99,7 @@ function updateOneEngine(
   engine: AttrEngine,
 ): string | null {
   const current: string | string[] | undefined = getVal(content, key, { engine });
-  if (current === undefined) { return null; }                       // absent — never inject
+  if (current === undefined) { return null; }                       // absent; never inject
   if (!Array.isArray(current) && current === value) { return null; } // already equal
   const updated: string | null = setVal(content, key, value, { engine });
   if (updated === null || updated === content) { return null; }      // no effective change
@@ -108,11 +108,11 @@ function updateOneEngine(
 
 /**
  * Write `key`'s value ONLY when it actually changes (save-loop-safe: the
- * "reflect a changed value" verb — no `ifEmpty` semantics). Null when the key
+ * "reflect a changed value" verb, with no `ifEmpty` semantics). Null when the key
  * is absent OR the value is already equal (including byte-identical round-trips
  * of caml-typed values like datetimes). With `opts.engine`, compares + writes
  * ONLY that engine; otherwise reflects the change in EVERY declaring engine
- * independently — a key held in BOTH caml and yaml updates each one whose value
+ * independently: a key held in BOTH caml and yaml updates each one whose value
  * differs (and returns null only when nothing changed anywhere).
  */
 export function updateVal(
@@ -133,7 +133,7 @@ export function updateVal(
 /**
  * Rename the `oldKey` token, value preserved. With `opts.engine`, rename ONLY
  * that engine; otherwise rename in BOTH engines present. Returns content
- * (unchanged when no match — string, not null, mirroring caml.renameKey).
+ * (unchanged when no match: string, not null, mirroring caml.renameKey).
  */
 export function renameKey(
   content: string,
@@ -149,7 +149,7 @@ export function renameKey(
 /**
  * Format-preserving write-ONCE seed (create-time ctime/mtime/vtime): fill `key`
  * with `value` only when it's DECLARED and BLANK, in whichever engine the note
- * uses. Null when absent or already filled — so a copied file / template's
+ * uses. Null when absent or already filled, so a copied file / template's
  * explicit values are never clobbered. Alias for `setVal(…, { ifEmpty: true })`.
  */
 export function seedAttrIfEmpty(content: string, key: string, value: string): string | null {
@@ -159,10 +159,10 @@ export function seedAttrIfEmpty(content: string, key: string, value: string): st
 /**
  * Create-time INITIALIZATION of a note's write-once attrs (the "birth" set:
  * id/ctime/mtime/vtime…). For each DECLARED, BLANK key it fills the value via
- * setVal({ ifEmpty }) — format-preserving, in whichever engine the note already uses
+ * setVal({ ifEmpty }): format-preserving, in whichever engine the note already uses
  * (auto-detected per key, so it deals with whatever attrs are given). Absent or
  * already-filled keys are skipped. Returns the content with every applicable seed
- * applied (never null — it applies what it can).
+ * applied (never null; it applies what it can).
  *
  * Engine is auto-detected here: `AttrEngine` is a GENERATION concern (scaffold decides
  * the format of a NEW attr block from pure data), not needed once the attrs exist.

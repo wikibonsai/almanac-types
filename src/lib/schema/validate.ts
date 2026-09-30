@@ -82,7 +82,7 @@ export function validateDoctypeAttrs(docData: DocTypeData, attrData: AttrTypeDat
  * warning; a present attr whose value doesn't match the declared `type` → error.
  *
  * Value checks are basic (per-`type` format) and extensible. Wiki-REFERENCE resolution
- * (does the target actually exist) is intentionally NOT here — that needs the index and
+ * (does the target actually exist) is intentionally NOT here; that needs the index and
  * is a consumer concern; almanac validates shape/format only.
  */
 export function validateInstanceAttrs(
@@ -112,7 +112,7 @@ export function validateInstanceAttrs(
   return result;
 }
 
-// A declared `type` may be a union ("string | wiki") — match any member.
+// A declared `type` may be a union ("string | wiki"); match any member.
 function matchesType(value: unknown, type: string): boolean {
   return type.split('|')
     .map((t: string): string => t.trim())

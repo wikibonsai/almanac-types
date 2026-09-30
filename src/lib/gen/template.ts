@@ -1,5 +1,5 @@
 /**
- * Template-file predicate — the "mention, not use" gate.
+ * Template-file predicate: the "mention, not use" gate.
  *
  * Template files (`<templateDir>/<templatePrefix><name>.md`) LOOK like live vault
  * content, but their attr lines and `:placeholder` tokens are quoted material for
@@ -9,7 +9,7 @@
  * template bodies. Call-sites (FileOps.create/renameFileWithSync, documents.save)
  * consult this predicate and skip those behaviors.
  *
- * Requires dir AND prefix AND `.md` — a README kept inside the template dir, or a
+ * Requires dir AND prefix AND `.md`: a README kept inside the template dir, or a
  * `t.`-prefixed file elsewhere, stays live. The dir matches as whole path
  * segments (`/template/` ≠ `/not-template/` ≠ `/templates/`).
  */

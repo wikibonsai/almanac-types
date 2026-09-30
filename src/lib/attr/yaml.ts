@@ -36,7 +36,7 @@ export function stripFrontmatter(content: string): string {
   return split ? split.body.replace(/^\n+/, '') : content;
 }
 
-/** a frontmatter `key:` line (single `:` — the `(?!:)` guard excludes caml's `::`),
+/** a frontmatter `key:` line (single `:`; the `(?!:)` guard excludes caml's `::`),
  *  capturing the rest of the line as the value. */
 export function yamlKeyLineRegex(key: string): RegExp {
   return new RegExp(`^([^\\S\\n]*${escapeRegex(key)}[^\\S\\n]*:)(?!:)([^\\n]*)$`, 'm');
@@ -54,7 +54,7 @@ export function yamlGetVal(content: string, key: string): string | undefined {
     try {
       return JSON.parse(raw) as string;
     } catch {
-      // not valid JSON-string quoting (e.g. `"a" b"`) — treat as a literal scalar
+      // not valid JSON-string quoting (e.g. `"a" b"`); treat as a literal scalar
       return raw;
     }
   }

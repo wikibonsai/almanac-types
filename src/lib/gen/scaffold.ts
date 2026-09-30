@@ -19,12 +19,12 @@ export interface CamlFormat {
   prefix: boolean;
 }
 
-// which attr syntax a new note's block is written in — the same `AttrEngine`
+// which attr syntax a new note's block is written in: the same `AttrEngine`
 // the mutate verbs target (defined in ./attrs, re-exported via the index).
 
-/** consumer policy knobs (moved down from tendr-app, 2026-09-01) */
+/** consumer policy knobs */
 export interface ScaffoldOpts {
-  /** `id` ALWAYS in the block, BLANK unless placeholder.id — after `title`
+  /** `id` ALWAYS in the block, BLANK unless placeholder.id, placed after `title`
    *  when present. The write layer stamps the durable id in place. */
   ensureId?: boolean;
   /** attr-block syntax: `caml` (default) → a `: key :: value` attrbox; `yaml` →
@@ -49,11 +49,11 @@ function dumpYamlFrontmatter(attrs: Record<string, string>): string {
   return '---\n' + lines.join('\n') + '\n---';
 }
 
-/** a leading single-line caml attr line: `: key :: value` — composed from
+/** a leading single-line caml attr line (`: key :: value`), composed from
  *  caml-mkdn's canonical pieces (KEY_PRFX / KEY charset / COL, incl. the
  *  escaped-`\::` guard). The VALUE stays permissive (`.*`) rather than
  *  caml's VAL_LINE: wiki-valued attr lines (`: related :: [[x]]`) are still
- *  metadata here — caml's own LINE.KEY excludes bracketed values because
+ *  metadata here; caml's own LINE.KEY excludes bracketed values because
  *  those belong to wikirefs. */
 const RGX_ATTR_LINE: RegExp = new RegExp(
   '^' + caml.RGX.MARKER.KEY_PRFX.source + '?'
@@ -75,7 +75,7 @@ export function splitTemplateAttrs(templateBody: string): {
     const line: string = lines[i];
     if (line.trim() === '') { continue; }             // blanks inside/after the block
     const m: RegExpMatchArray | null = line.match(RGX_ATTR_LINE);
-    if (!m) { break; }                                // first body line — stop
+    if (!m) { break; }                                // first body line; stop
     attrs.push([m[1].trim(), (m[2] ?? '').trimEnd()]);   // caml KEY captures trailing spaces
   }
   // body starts at the first non-attr line; leading blanks between block and body drop
@@ -83,17 +83,17 @@ export function splitTemplateAttrs(templateBody: string): {
 }
 
 /**
- * Generate a new note's skeleton from a doctype's `DocOpts` — content-*generation*
+ * Generate a new note's skeleton from a doctype's `DocOpts`: content-*generation*
  * only; file-*writing* is the caller's job (mirrors the init split).
  *
  * Attr keys come from `docOpts.attrs` (the schema). A template MAY open with an
- * attr block — it RESOLVES against the schema instead of doubling up (RULED
- * 2026-09-01): template-only keys append after the schema keys, a non-blank
+ * attr block; it RESOLVES against the schema instead of doubling up:
+ * template-only keys append after the schema keys, a non-blank
  * template value wins over the scaffold default (except `id`, which stays
- * scaffold-owned — stamped at write-time), and the block is stripped from the
+ * scaffold-owned, stamped at write-time), and the block is stripped from the
  * body so the result carries exactly ONE attrbox. Auto-fills `title` (from the
  * name) and `id` (from the placeholder); every other key is left blank so it
- * stays discoverable. No `type_tree`/inheritance is consulted here — pass the
+ * stays discoverable. No `type_tree`/inheritance is consulted here; pass the
  * effective (inherited) list in `docOpts.attrs` (see `actualAttrs`).
  *
  * @param docOpts     - the resolved doctype's config
@@ -102,7 +102,7 @@ export function splitTemplateAttrs(templateBody: string): {
  * @param templateBody - optional template string; a leading attr block resolves as above
  * @param title       - optional explicit `title` attr value (verbatim). When omitted,
  *                      the title is derived by un-slugifying `name`. The caller owns
- *                      title *formatting* (Title Case / kebab / …) — a config concern —
+ *                      title *formatting* (Title Case / kebab / …, a config concern),
  *                      so it can pass the value it wants preserved.
  */
 export function scaffold(
@@ -129,7 +129,7 @@ export function scaffold(
     } else if (key === 'id') {
       attrs[key] = placeholder.id ?? '';
     } else {
-      // everything else blank (discoverable) — the app/scan stamps durable fields
+      // everything else blank (discoverable); the app/scan stamps durable fields
       // (id, ctime/mtime) on write; deeper auto-stamping is deferred.
       attrs[key] = '';
     }

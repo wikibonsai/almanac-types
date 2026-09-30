@@ -5,9 +5,9 @@ import toml from '@iarna/toml';
 import type { DocTypeData, AttrTypeData } from '../types';
 import { loadDocTypesFromString } from './load';
 
-// Default type manifests — SINGLE source of truth = the .toml files in src/default/,
+// Default type manifests. SINGLE source of truth = the .toml files in src/default/,
 // fs-read here (node-only). No inlined copy, so nothing can drift. (Kept out of the
-// browser entry — nothing bundled consumes DEFAULT_*; browser code parses vault content
+// browser entry: nothing bundled consumes DEFAULT_*; browser code parses vault content
 // via loadDocTypesFromString / loadAttrTypesFromString instead.)
 
 function findDefaultFile(filename: string): string {

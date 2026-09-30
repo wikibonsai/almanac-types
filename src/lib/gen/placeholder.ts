@@ -40,7 +40,7 @@ export function convertPlaceholderToRegex(
 /**
  * Fill placeholder data in a string.
  * Replaces :id, :zettel, :date, :year, :month, :day, :hour, :minute, :second with actual values.
- * (`:zettel` = the 14-digit zettelkasten timestamp `YYYYMMDDHHmmss` — second
+ * (`:zettel` = the 14-digit zettelkasten timestamp `YYYYMMDDHHmmss`, second
  * resolution, so agent-speed note creation doesn't collide within a minute.)
  *
  * @param str - string with placeholders
@@ -71,11 +71,11 @@ export function fillPlaceholderData(str: string, data: PlaceholderData = {}): st
 
 /**
  * Fill BODY placeholders: `:title` plus the date vocab (:zettel :date :year
- * :month :day :hour :minute :second), GLOBALLY — headings and repeated tokens all fill
+ * :month :day :hour :minute :second), GLOBALLY: headings and repeated tokens all fill
  * (filenames use fillPlaceholderData, which replaces only the first
  * occurrence). Guards trailing letters (`:titlecase` stays literal) and
  * inserts the title via a replacer fn so `$`-sequences in titles stay
- * verbatim. `:id` is deliberately NOT filled — the durable id is stamped at
+ * verbatim. `:id` is deliberately NOT filled; the durable id is stamped at
  * write-time, into the attr block only.
  */
 export function fillPlaceholderBody(body: string, title: string, date: Date = new Date()): string {
