@@ -140,6 +140,45 @@ A generated note's attrs resolve across three layers and the result always carri
 
 Value precedence, lowest to highest: scaffold defaults (blank keys, auto `title`, `placeholder.id`), then non-blank template values. Attr lines past the first body line are body, not schema.
 
+## System
+
+```mermaid
+%% wb:diagram
+%% wb:pkg twine = twine-utils
+%% wb:pkg contract = kernel-contract
+%% wb:pkg caml = caml-mkdn
+flowchart TB
+    manifests["📜 type manifests (t.doc.toml · t.attr.toml)"]
+
+    schema["schema/<br/>load.ts · validate.ts<br/><b>loadDocTypesFromString()</b> · parse + validate<br/>(defaults-node.ts: bundled defaults, the /node entry)"]
+    ontology["ontology/<br/>resolve.ts · motif.ts · affix.ts<br/><b>resolve()</b> · type identity + inheritance"]
+    gen["gen/<br/>scaffold.ts · template.ts · compute.ts · placeholder.ts<br/><b>scaffold()</b> · generate new docs"]
+    attr["attr/<br/>attrs.ts · yaml.ts<br/>setVal · renameKey · rewrite attrs in place"]
+    vocab["types.ts · const.ts<br/>(the shared type vocabulary)"]
+
+    subgraph deps["deps"]
+        direction LR
+        twine["twine-utils"]
+        contract["kernel-contract"]
+        caml["caml-mkdn"]
+        parsers["@iarna/toml · js-yaml"]
+    end
+
+    manifests --> schema
+    schema --> vocab
+    schema --> parsers
+    ontology --> vocab
+    gen --> vocab
+    gen --> ontology
+    gen --> attr
+    ontology --> contract
+    vocab --> twine
+    attr --> caml
+    attr --> twine
+    gen --> caml
+    gen --> twine
+```
+
 ## API
 
 ### Load
