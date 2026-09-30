@@ -32,7 +32,32 @@ const babelPlugin = babel({
   exclude: ['node_modules/**']
 });
 
-// the single entry — pure string-in / data-out (no fs)
+// plugin: inject __dirname polyfill for ESM output
+function esmDirnamePlugin() {
+  return {
+    name: 'esm-dirname',
+    renderChunk(code, chunk, options) {
+      if (options.format !== 'es') return null;
+      // Add import for fileURLToPath and define __dirname
+      const importLine = "import { fileURLToPath as __esm_fileURLToPath } from 'url';";
+      const dirnameLine = 'const __dirname = path.dirname(__esm_fileURLToPath(import.meta.url));';
+      // Find end of import block (last line starting with 'import ')
+      const lines = code.split('\n');
+      let lastImportIdx = -1;
+      for (let i = 0; i < lines.length; i++) {
+        if (lines[i].startsWith('import ')) lastImportIdx = i;
+      }
+      if (lastImportIdx >= 0) {
+        // Insert dirname definition after last import, import at position 0
+        lines.splice(lastImportIdx + 1, 0, '', dirnameLine);
+        lines.splice(0, 0, importLine);
+      }
+      return lines.join('\n');
+    }
+  };
+}
+
+// browser-safe entry (no fs dependency)
 const browser = {
   ...shared,
   input: './src/index.ts',
@@ -57,4 +82,29 @@ const browser = {
   ]
 };
 
-export default browser;
+// node entry (adds the DEFAULT_* manifests, fs-read from src/default/*.toml)
+const node = {
+  ...shared,
+  input: './src/node.ts',
+  output: [
+    {
+      file: './dist/node.cjs.js',
+      format: 'cjs',
+      sourcemap: true,
+      banner: `// ${pkg.name} v${pkg.version} - ${pkg.repository.url}`,
+    },{
+      file: './dist/node.esm.mjs',
+      format: 'es',
+      sourcemap: true,
+      banner: `// ${pkg.name} v${pkg.version} - ${pkg.repository.url}`,
+    }
+  ],
+  plugins: [
+    ts({transpiler: 'babel'}),
+    commonjs(),
+    babelPlugin,
+    esmDirnamePlugin()
+  ]
+};
+
+export default [browser, node];

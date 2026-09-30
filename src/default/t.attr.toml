@@ -1,0 +1,20 @@
+# attrtypes
+
+#            type                compute                format/case        sync               target              color
+antonym  = { type = "string",                                              sync = "antonym"                                      }
+author   = { type = "string"                                                                                                     }
+ctime    = { type = "timestamp", compute = "created"                                                                             }
+def      = { type = "string"                                                                                                     }
+hypernym = { type = "wiki",                                                sync = "hyponym",  target = "entry"                   }
+hyponym  = { type = "wiki",                                                sync = "hypernym", target = "entry"                   }
+# nanoid opts ride the row as compute params (sibling keys, like `case` on title);
+# `alphabet` omitted = nanoid default url-safe set. formerly config.toml [attr.id].
+id       = { type = "string",    compute = "id",      size = 21                                                                  }
+mtime    = { type = "timestamp", compute = "modified"                                                                            }
+open     = { type = "string",    compute = "open"                                                                                }
+pdate    = { type = "date"                                                                                                       }
+ptime    = { type = "timestamp", compute = "published"                                                                           }
+subtitle = { type = "string"                                                                                                     }
+synonym  = { type = "wiki",                                                 sync = "synonym"                                     }
+title    = { type = "string",                           case = "lower case"                                                      }
+vtime    = { type = "timestamp", compute = "viewed"                                                                              }
