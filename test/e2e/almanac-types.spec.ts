@@ -31,7 +31,7 @@ describe('almanac-types', () => {
     });
 
     // Doc kind/status defaults (default/template/media/zombie, orphan/isolate)
-    // live in trug's [doc] config section — see trug/test/load.spec.ts
+    // live in trug's [doc] config section; see trug/test/load.spec.ts
 
     it('DEFAULT_DOCTYPES loaded from t.doc.toml', () => {
       // nested types
@@ -71,9 +71,9 @@ describe('almanac-types', () => {
       // compute function-name bindings
       assert.strictEqual(attrs.ctime.compute, 'created');
       assert.strictEqual(attrs.author.compute, undefined);
-      // folded-in overrides (formerly a separate [hypernym] section)
+      // folded-in overrides
       assert.strictEqual(attrs.hypernym.target, 'entry');
-      // color is now an EMPTY documented column in the chart — no value shipped
+      // color is an EMPTY documented column in the chart (no value shipped)
       assert.strictEqual(attrs.hypernym.color, undefined);
     });
 

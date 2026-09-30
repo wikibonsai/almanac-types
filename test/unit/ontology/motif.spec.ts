@@ -4,7 +4,7 @@ import { resolveMotif, resolveRefMotif } from '../../../src/index';
 import type { DocOptsIndex, AttrTypeData, Motif } from '../../../src/index';
 
 
-// resolveMotif — the state ⊃ kind ⊃ type cascade → a node's presentation. The twin of
+// resolveMotif: the state ⊃ kind ⊃ type cascade → a node's presentation. The twin of
 // isCreatable (given a node, derive X). zombie short-circuits to muted; media short-
 // circuits to the media class; a live doc reads its resolved doctype's color/icon.
 describe('motif', () => {
@@ -59,7 +59,7 @@ describe('motif', () => {
 
 });
 
-// resolveRefMotif — the reftype twin: a type-token's presentation. Color-only (a reftype
+// resolveRefMotif is the reftype twin: a type-token's presentation. Color-only (a reftype
 // declares a color in t.attr.toml, never an icon), no state cascade → never muted.
 describe('refMotif', () => {
 

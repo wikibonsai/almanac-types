@@ -26,7 +26,7 @@ describe('placeholder', () => {
         fillPlaceholderBody(':second + :second', 'title', date),
         '07 + 07',
       );
-      // ':seconds' has a trailing letter — stays literal
+      // ':seconds' has a trailing letter, so it stays literal
       assert.strictEqual(
         fillPlaceholderBody(':seconds', 'title', date),
         ':seconds',

@@ -1,5 +1,5 @@
 /**
- * Tests for the template-file predicate — the "mention, not use" gate: files
+ * Tests for the template-file predicate, the "mention, not use" gate: files
  * matching <templateDir>/<templatePrefix>*.md are exempt from computed-attr
  * behaviors (id/timestamp stamping, title sync-on-rename).
  */
@@ -16,7 +16,7 @@ describe('template', () => {
       assert.strictEqual(isTemplate('/vault/template/t.daily-note.md', '/template/', 't.'), true);
     });
 
-    it('requires the dir AND the prefix — a README inside the dir stays live', () => {
+    it('requires the dir AND the prefix: a README inside the dir stays live', () => {
       assert.strictEqual(isTemplate('/vault/template/README.md', '/template/', 't.'), false);
     });
 

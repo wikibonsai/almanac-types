@@ -8,7 +8,7 @@ import { validateInstanceAttrs } from '../../src/lib/schema/validate';
 
 // Minimal dynamic ontology: the doctype hierarchy is PROJECTED from a supplied semtree
 // (a child->parent map of the garden), not a hand-authored type_tree. project() walks
-// the tree keeping only REGISTERED doctype ancestors — non-doctype intermediate nodes
+// the tree keeping only REGISTERED doctype ancestors; non-doctype intermediate nodes
 // contribute nothing. actualAttrs unions attrs along that chain (root `doc` applies
 // to everything). validateInstanceAttrs checks a note's attrs against the schema.
 
@@ -28,7 +28,7 @@ describe('ontology', () => {
     const parents: Record<string, string> = {
       'i.garden': '',
       'i.book':   'i.garden',
-      'i.genre':  'i.book',    // grouping node — not a registered doctype
+      'i.genre':  'i.book',    // grouping node, not a registered doctype
       'i.scifi':  'i.genre',
     };
 

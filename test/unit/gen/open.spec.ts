@@ -24,7 +24,7 @@ describe('open', () => {
     it('false for non-scheme values (vault hrefs, wikirefs, bare paths, text)', () => {
       assert.strictEqual(isOpenableUri('/note'), false);
       assert.strictEqual(isOpenableUri('[[some-note]]'), false);
-      assert.strictEqual(isOpenableUri('/Users/me/scan.pdf'), false); // bare abs path — needs file://
+      assert.strictEqual(isOpenableUri('/Users/me/scan.pdf'), false); // bare abs path, needs file://
       assert.strictEqual(isOpenableUri('just some text'), false);
       assert.strictEqual(isOpenableUri(''), false);
     });

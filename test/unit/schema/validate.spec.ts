@@ -53,7 +53,7 @@ describe('validate', () => {
       assert.strictEqual(result.errors[1].rule, 'sync-pair-broken');
     });
 
-    it('no sync fields — no errors', () => {
+    it('no sync fields, no errors', () => {
       const attrData: AttrTypeData = {
         author: {},
       };
