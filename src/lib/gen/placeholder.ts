@@ -2,7 +2,6 @@ import type { PlaceholderData } from '../types';
 import { DEFAULT_ID_ALPHABET, DEFAULT_ID_SIZE } from '../const';
 
 
-
 /**
  * Pad a number with a leading zero if < 10.
  */
@@ -20,7 +19,7 @@ export function convertPlaceholderToRegex(
   idAlphabet: string = DEFAULT_ID_ALPHABET,
   idSize: number = DEFAULT_ID_SIZE,
 ): RegExp {
-  const idPattern = '[' + idAlphabet + ']' + '{' + String(idSize) + '}';
+  const idPattern: string = '[' + idAlphabet + ']' + '{' + String(idSize) + '}';
   let replacements: string = str
     .replace(/\./g, '\\.')
     .replace(/(?::id)/, idPattern)
@@ -49,12 +48,12 @@ export function convertPlaceholderToRegex(
 export function fillPlaceholderData(str: string, data: PlaceholderData = {}): string {
   const now: Date = data.date || new Date();
   const id: string = data.id || '';
-  const year = now.getFullYear();
-  const month = now.getMonth() + 1;
-  const day = now.getDate();
-  const hour = now.getHours();
-  const minute = now.getMinutes();
-  const second = now.getSeconds();
+  const year: number = now.getFullYear();
+  const month: number = now.getMonth() + 1;
+  const day: number = now.getDate();
+  const hour: number = now.getHours();
+  const minute: number = now.getMinutes();
+  const second: number = now.getSeconds();
   const zettel: string = year.toString() + padZero(month) + padZero(day)
     + padZero(hour) + padZero(minute) + padZero(second);
   return str

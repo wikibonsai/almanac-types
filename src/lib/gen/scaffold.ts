@@ -143,7 +143,7 @@ export function scaffold(
     for (const [key, value] of entries) { attrs[key] = value; }
   }
   // template-attr resolution: leading attr block → merge, strip from body
-  const split = splitTemplateAttrs(templateBody ?? '');
+  const split: { attrs: [string, string][], body: string } = splitTemplateAttrs(templateBody ?? '');
   for (const [key, value] of split.attrs) {
     if (key === 'id') { continue; }                   // scaffold-owned
     if (!(key in attrs)) {

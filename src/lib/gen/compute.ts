@@ -87,7 +87,7 @@ export function generateId(opts: { alphabet?: string; size?: number } = {}): str
 /** The canonical caml timestamp: `YYYY-MM-DD HH:mm:ss ±HH:MM` (local time +
  *  utc offset): what the computed timestamp attrs (ctime/mtime/vtime) stamp. */
 export function formatTimestamp(d: Date = new Date()): string {
-  const pad = (n: number): string => String(n).padStart(2, '0');
+  function pad(n: number): string { return String(n).padStart(2, '0'); }
   const date: string = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const time: string = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
   const offset: number = -d.getTimezoneOffset();

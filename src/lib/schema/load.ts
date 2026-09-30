@@ -8,8 +8,8 @@ function subtreeHasTruthyAttr(node: unknown): boolean {
   if (node === null || typeof node !== 'object' || Array.isArray(node)) {
     return false;
   }
-  const o = node as Record<string, unknown>;
-  if (Boolean(o.attr)) {
+  const o: Record<string, unknown> = node as Record<string, unknown>;
+  if (o.attr) {
     return true;
   }
   for (const v of Object.values(o)) {

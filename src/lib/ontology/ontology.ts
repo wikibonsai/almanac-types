@@ -91,8 +91,9 @@ export function actualAttrs(
   opts?: { root?: string; chain?: string[] },
 ): string[] {
   const root: string = opts?.root ?? NODE_TYPE_DEFAULT;
-  const norm = (attrs: string[] | string | undefined): string[] =>
-    attrs === undefined ? [] : (Array.isArray(attrs) ? attrs : [attrs]);
+  function norm(attrs: string[] | string | undefined): string[] {
+    return attrs === undefined ? [] : (Array.isArray(attrs) ? attrs : [attrs]);
+  }
 
   // the inheritance chain, root-most first (root always applies).
   let chain: string[];
