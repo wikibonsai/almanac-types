@@ -1,7 +1,7 @@
+/** Yaml-frontmatter attr primitives: regex over the frontmatter block ONLY. */
+
 import { escapeRegex } from '@wikibonsai/twine-utils';
 
-
-// yaml primitives (regex over the frontmatter block ONLY)
 
 /** whether content opens with a CLOSED `---` yaml frontmatter block. */
 export function hasYamlFrontmatter(content: string): boolean {

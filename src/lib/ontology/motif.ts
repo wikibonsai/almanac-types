@@ -1,3 +1,5 @@
+/** Node + reftype presentation (Motif): the color/icon/class cascade every surface applies. */
+
 import { NODE } from '@wikibonsai/kernel-contract';
 import type { DocOpts, DocOptsIndex, AttrType, AttrTypeData } from '../types';
 import { NODE_TYPE_DEFAULT } from '../const';

@@ -1,3 +1,5 @@
+/** Note scaffolding: a new note's filename, attr block, and body from a doctype's DocOpts (+ optional template). */
+
 import * as caml from 'caml-mkdn';
 
 import { addAffixes } from '../ontology/affix';

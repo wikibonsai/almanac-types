@@ -3,9 +3,7 @@
 [![A WikiBonsai Project](https://img.shields.io/badge/%F0%9F%8E%8B-A%20WikiBonsai%20Project-brightgreen)](https://github.com/wikibonsai/wikibonsai)
 [![NPM package](https://img.shields.io/npm/v/@wikibonsai/almanac-types)](https://npmjs.org/package/@wikibonsai/almanac-types)
 
-`almanac-types` is a type system that reads doctypes (`t.doc.toml`) and attrtypes (`t.attr.toml`) with tree information ([`semtree`](https://github.com/wikibonsai/semtree)). Supports type resolution, affixes, placeholders, and validation.
-
-Supports both TOML and YAML formats.
+`almanac-types` is a type system that reads doctypes (`t.doc.toml`) and attrtypes (`t.attr.toml`) with tree information ([`semtree`](https://github.com/wikibonsai/semtree)). Supports type resolution, affixes, placeholders, and validation. Both TOML and YAML manifest formats are accepted.
 
 📔 Check your types in your [🎋 WikiBonsai](https://github.com/wikibonsai/wikibonsai) knowledge layer.
 
@@ -50,32 +48,32 @@ path = "/daily"
 
 #### DocType Properties
 
-- **`attr`** — whether to use metadata in doctype resolution. When set to `true`, the metadata resolution step is included for that doctype. If you omit `attr` on every doctype, frontmatter `type` is ignored for resolution entirely.
-- **`attrs`** — the doctype's attr schema: array of attribute names (e.g. `['title', 'author']`; a bare string is a single name). Prefix a name with `!` to EXCLUDE an inherited attr. Template-declared attrs resolve against this schema at scaffold time — see [Attr Resolution](#attr-resolution) below.
-- **`color`** — display color. Hex string, e.g. `"#FF0000"`.
-- **`icon`** — display symbol. String, e.g. `"🏷"` (an emoji today, eventually custom svg). The legacy `emoji` key is still accepted as an alias; `icon` wins when both are present.
-- **`template`** — template file reference (stem; the consumer resolves `<templateDir>/<templatePrefix><template>.md`). Templates are body-first, but MAY open with an attr block — it resolves against the schema instead of doubling up (see [Attr Resolution](#attr-resolution) below).
-- **`root`** — root path override. String.
-- **`suffix`** — filename suffix. String.
-- **`path`** — directory path for this type. String, e.g. `"/books/"`.
-- **`prefix`** — filename prefix. String, e.g. `"e."`, `"bk."`, or placeholder `":date."`.
-- **`stem`** — filename GENERATOR for nameless creates (daily notes, zettel logs): the base name is `prefix + fill(stem) + suffix`. Literal (`"readme"`) or a placeholder pattern (`":date"`, `":zettel"`). A typed name overrides it. See Affixes / Placeholders.
+- **`attr`**: whether to use metadata in doctype resolution. When set to `true`, the metadata resolution step is included for that doctype. If you omit `attr` on every doctype, frontmatter `type` is ignored for resolution entirely.
+- **`attrs`**: the doctype's attr schema, an array of attribute names (e.g. `['title', 'author']`; a bare string is a single name). Prefix a name with `!` to EXCLUDE an inherited attr. Template-declared attrs resolve against this schema at scaffold time; see [Attr Resolution](#attr-resolution) below.
+- **`color`**: display color. Hex string, e.g. `"#FF0000"`.
+- **`icon`**: display symbol. String, e.g. `"🏷"` (an emoji today, eventually custom svg). The legacy `emoji` key is still accepted as an alias; `icon` wins when both are present.
+- **`template`**: template file reference (stem; the consumer resolves `<templateDir>/<templatePrefix><template>.md`). Templates are body-first, but MAY open with an attr block, which resolves against the schema instead of doubling up (see [Attr Resolution](#attr-resolution) below).
+- **`root`**: root path override. String.
+- **`suffix`**: filename suffix. String.
+- **`path`**: directory path for this type. String, e.g. `"/books/"`.
+- **`prefix`**: filename prefix. String, e.g. `"e."`, `"bk."`, or placeholder `":date."`.
+- **`stem`**: filename GENERATOR for nameless creates (daily notes, zettel logs): the base name is `prefix + fill(stem) + suffix`. Literal (`"readme"`) or a placeholder pattern (`":date"`, `":zettel"`). A typed name overrides it. See Affixes / Placeholders.
 
 #### DocType Resolution
 
 Doctypes are resolved with the following precedence:
 
-1. **`prefix`** — filename starts with the type's prefix
-2. **`attr`** — only if `attr` is set for the doctype in `t.doc.toml`. For those types, the metadata key passed to `resolve()` (default `type`) must equal that doctype’s name.
-3. **`path`** — file is in the type's directory
+1. **`prefix`**: filename starts with the type's prefix
+2. **`attr`**: only if `attr` is set for the doctype in `t.doc.toml`. For those types, the metadata key passed to `resolve()` (default `type`) must equal that doctype's name.
+3. **`path`**: file is in the type's directory
 
 #### Doc kind/status defaults
 
-Doc kind categories (default, template, media, zombie) and status categories (orphan, isolate) are config-level concerns — see [trug](https://github.com/wikibonsai/trug)'s `[doc]` section.
+Doc kind categories (default, template, media, zombie) and status categories (orphan, isolate) are config-level concerns; see [trug](https://github.com/wikibonsai/trug)'s `[doc]` section.
 
 ### AttrType File Structure
 
-The file is a **map** — each attr name is a key, its value an inline table of props.
+The file is a **map**: each attr name is a key, its value an inline table of props.
 
 ```toml
 # t.attr.toml
@@ -96,148 +94,23 @@ Keep each entry an inline table (`name = { … }`); if you expand a long one to 
 
 Each value is an `AttrType` (the `name` is the map key, so it isn't a field):
 
-- **`sync`** — (optional) bidirectional sync partner. String. Symmetric when self-referencing (e.g. `synonym` syncs with `synonym`); asymmetric when cross-referencing (e.g. `hypernym` syncs with `hyponym` and vice versa) — editing one side auto-updates the other.
-- **`compute`** — (optional) a function-name string binding this attr to a compute-function from the registry (e.g. `"created"` stamps a creation timestamp, `"id"` generates a nanoid). Params ride the row as sibling keys — see [`compute()`](#compute-1) below.
-- **`case`** — (optional) how a value (e.g. the `title`) is cased. One of the `Case` set.
-- **`target`** — (optional) constrains which doctype this attr can point to. String, e.g. `author` targets `person`.
-- **`color`** — (optional) display color. Hex string.
-- **`directional`** — (optional) whether the relation is directional. Boolean.
-- **`size`** / **`alphabet`** — (optional) compute params for `compute = "id"`: nanoid length (default 21) and custom alphabet (default url-safe). The pattern generalizes: each compute-function's params are sibling keys on its row.
+- **`sync`**: (optional) bidirectional sync partner. String. Symmetric when self-referencing (e.g. `synonym` syncs with `synonym`); asymmetric when cross-referencing (e.g. `hypernym` syncs with `hyponym` and vice versa), so editing one side auto-updates the other.
+- **`compute`**: (optional) a function-name string binding this attr to a compute-function from the registry (e.g. `"created"` stamps a creation timestamp, `"id"` generates a nanoid). Params ride the row as sibling keys; see [`compute()`](#compute-1) below.
+- **`case`**: (optional) how a value (e.g. the `title`) is cased. One of the `CASES` set.
+- **`target`**: (optional) constrains which doctype this attr can point to. String, e.g. `author` targets `person`.
+- **`color`**: (optional) display color. Hex string.
+- **`directional`**: (optional) whether the relation is directional. Boolean.
+- **`size`** / **`alphabet`**: (optional) compute params for `compute = "id"`: nanoid length (default 21) and custom alphabet (default url-safe). The pattern generalizes: each compute-function's params are sibling keys on its row.
 
-### Load
+### Generated names (stem)
 
-Load doctype and attrtype definitions from TOML or YAML manifest files. If the doctype file doesn't exist, `loadDocTypes` returns a finalized empty manifest (`{ resAttr: false }`) so you can fall back to built-in defaults.
-
-#### `loadDocTypes()`
-
-Returns a dictionary of doctype information.
-
-```typescript
-import type { DocTypeData } from '@wikibonsai/almanac-types';
-import { loadDocTypes } from '@wikibonsai/almanac-types';
-
-const docData: DocTypeData = loadDocTypes('./t.doc.toml');
-// docData = {
-//   resAttr: false,  // true if any doctype sets `attr`
-//   types: {
-//     entry: { path: '/bonsai/entries/', icon: '🏷', attrs: ['hypernym', 'synonym', ...] },
-//     book:  { path: '/books/', prefix: 'bk.', attrs: ['title', 'author', ...] },
-//     ...
-//   },
-// }
-```
-
-- **`resAttr`**: whether to check file metadata during the doctype resolution process (i.e. check CAML or YAML for the doctype declaration).
-- **`types`**: a `DocOptsIndex` containing doctypes and their [properties](#doctype-properties).
-
-#### `loadAttrTypes()`
-
-Returns an array of attrtypes.
-
-```typescript
-import type { AttrTypeData } from '@wikibonsai/almanac-types';
-import { loadAttrTypes } from '@wikibonsai/almanac-types';
-
-const attrData: AttrTypeData = loadAttrTypes('./t.attr.toml');
-// attrData = {   // a map: attr name -> its type
-//   antonym:  { sync: 'antonym' },
-//   hypernym: { sync: 'hyponym', target: 'entry', color: '#FF0000' },
-//   id:       { compute: 'id' },
-//   title:    { case: 'lower case' },
-//   ...
-// }
-```
-
-See [attrtype properties](#attrtype-properties).
-
-### Resolve
-
-Resolve a filename to its doctype. Resolution follows a precedence order: `prefix` > `attr` (if set) > `path`. Returns the default type when no match is found.
-
-#### `resolve()`
-
-```typescript
-import { resolve } from '@wikibonsai/almanac-types';
-import type { DocOptsIndex } from '@wikibonsai/almanac-types';
-
-const typeOpts: DocOptsIndex = docData.types;
-const type: string = resolve(typeOpts, 'e.my-entry');
-// type = 'entry'  (matched prefix 'e.')
-```
-
-### Checks
-
-Validates doctype and attrtype data for internal consistency. Returns a `CheckResult` with `warnings` (suspicious but not broken) and `errors` (broken invariants).
-
-| Skip name | Level | Description |
-|-----------|-------|-------------|
-| `sync-pairs` | error | Sync targets must exist and sync back reciprocally |
-| `doctype-attrs` | warning | Attrs in doctype definitions should exist in attrtype types |
-
-#### `check()`
-
-```typescript
-import { check } from '@wikibonsai/almanac-types';
-import type { CheckResult } from '@wikibonsai/almanac-types';
-
-const result: CheckResult = check(docData, relData);
-// result = {
-//   errors:   [{ rule: 'sync-pair-missing', message: '"foo" syncs to "bar" but "bar" does not exist' }],
-//   warnings: [{ rule: 'attr-unknown', message: 'Doctype "book" references attr "isbn" which is not in attrtype types' }],
-// }
-```
-
-Skip specific validators with the `skip` option:
-
-```typescript
-const skipped: CheckResult = check(docData, relData, { skip: ['sync-pairs'] });
-// skipped = { errors: [...], warnings: [...] }  // sync-pairs errors omitted
-```
-
-### Affixes
-
-Inspect and manipulate type prefixes and suffixes. These handle both literal strings and placeholder-based patterns (like `:date.`).
-
-#### Stem (generated names)
-
-When a note is created with no typed name, its base name comes from the doctype's **`stem`** (a `DocOpts` field) — the generated-filename model is:
+When a note is created with no typed name, its base name comes from the doctype's **`stem`** (a `DocOpts` field). The generated-filename model is:
 
 ```
 filename = prefix + fill(stem) + suffix
 ```
 
-`fill` resolves the stem's placeholder tokens (`:date`, `:zettel`, …) via [`fillPlaceholderData`](#fillplaceholderdata) below; a literal stem (`stem = "readme"`) is used verbatim. So `[daily-note]` with `stem = ":date"` yields `2026-09-03`, and `[log]` with `prefix = "log."` + `stem = ":zettel"` yields `log.20260903093015`. A **typed name always wins** — the stem only fires for nameless creates (daily notes, zettel logs). Almanac supplies the pieces (`prefixes`/`suffixes`, `fillPlaceholderData`); the consumer assembles the name.
-
-#### `prefixes()` / `suffixes()`
-
-```typescript
-import { prefixes, suffixes } from '@wikibonsai/almanac-types';
-
-const allPrefixes: string[] = prefixes(typeOpts);
-// allPrefixes = ['i.', 'e.', 'bk.', 'p.']
-const allSuffixes: string[] = suffixes(typeOpts);
-// allSuffixes = []
-```
-
-#### `hasAffix()`
-
-```typescript
-import { hasAffix } from '@wikibonsai/almanac-types';
-
-const [unfixed, affixed]: [string, string] = hasAffix(typeOpts, 'e.my-entry');
-// unfixed = 'my-entry', affixed = 'e.'
-```
-
-#### `addAffixes()` / `stripAffixes()`
-
-```typescript
-import { addAffixes, stripAffixes } from '@wikibonsai/almanac-types';
-
-const withPrefix: string = addAffixes('my-entry', 'e.', undefined);
-// withPrefix = 'e.my-entry'
-const stripped: string = stripAffixes('e.my-entry', 'e.', undefined);
-// stripped = 'my-entry'
-```
+`fill` resolves the stem's placeholder tokens (`:date`, `:zettel`, …) via [`fillPlaceholderData`](#fillplaceholderdata); a literal stem (`stem = "readme"`) is used verbatim. So `[daily-note]` with `stem = ":date"` yields `2026-09-03`, and `[log]` with `prefix = "log."` + `stem = ":zettel"` yields `log.20260903093015`. A **typed name always wins**: the stem only fires for nameless creates (daily notes, zettel logs). Almanac supplies the pieces (`prefixes`/`suffixes`, `fillPlaceholderData`); the consumer assembles the name.
 
 ### Placeholders
 
@@ -257,83 +130,195 @@ Prefix and suffix strings can contain placeholders that are filled at runtime or
 
 The classic 12-digit zettelkasten id (`YYYYMMDDHHmm`) is composable from the date vocab: `:year:month:day:hour:minute`.
 
-#### `fillPlaceholderData()`
+### Attr Resolution
 
-```typescript
-import { fillPlaceholderData } from '@wikibonsai/almanac-types';
+A generated note's attrs resolve across three layers and the result always carries exactly **one** attrbox:
 
-const filled: string = fillPlaceholderData(':date.daily', {
-  date: new Date(2024, 0, 15),
-});
-// filled = '2024-01-15.daily'
+1. **Inherited schema**: the doctype's ancestors in the type projection (`actualAttrs` with a `project()` chain): root-most first, first occurrence wins position, no duplicates, `!attr` anywhere in the chain excludes that attr globally.
+2. **Own schema**: the doctype's `attrs` list appends after the inherited set (`actualAttrs` output = layers 1+2, passed as `docOpts.attrs`).
+3. **Template attr block**: a template may OPEN with caml attr lines (`splitTemplateAttrs`); they resolve against the schema: template-only keys append (template order), a **non-blank** template value overrides the scaffold default, a blank one is a no-op (the auto-filled `title` survives). `id` is scaffold-owned (a template id value is ignored) and the block is stripped from the body.
+
+Value precedence, lowest to highest: scaffold defaults (blank keys, auto `title`, `placeholder.id`), then non-blank template values. Attr lines past the first body line are body, not schema.
+
+## API
+
+### Load
+
+Parse doctype and attrtype definitions from TOML or YAML manifest strings. Parsing nothing usable returns a finalized empty manifest (`{ resAttr: false }` for doctypes, `{}` for attrtypes) so callers can fall back to built-in defaults.
+
+#### `loadDocTypesFromString()`
+
+```ts
+loadDocTypesFromString(content: string, ext: string): DocTypeData
 ```
 
-#### `fillPlaceholderBody()`
+Parses a doctype manifest string directly. No filesystem dependency; safe for browser/bundled environments.
 
-Body-side fill: `:title` plus the date vocab, **globally** (headings and repeated tokens all fill; filenames use `fillPlaceholderData`, which replaces only the first occurrence). `:id` is never filled — the durable id is stamped at write-time, into the attr block only.
+- `content`: the manifest text.
+- `ext`: which syntax to parse (`'.toml'`, `'.yaml'`, or `'.yml'`).
+- returns: a `DocTypeData`, where `resAttr` says whether any doctype sets `attr` (i.e. whether metadata participates in resolution) and `types` is a `DocOptsIndex` of doctypes and their [properties](#doctype-properties).
 
-```typescript
-import { fillPlaceholderBody } from '@wikibonsai/almanac-types';
-
-const filled: string = fillPlaceholderBody('# :title\n\n:date', 'My Note', new Date(2024, 0, 15));
-// filled = '# My Note\n\n2024-01-15'
+```ts
+const docData: DocTypeData = loadDocTypesFromString(tomlText, '.toml');
+// docData = {
+//   resAttr: false,
+//   types: {
+//     entry: { path: '/bonsai/entries/', icon: '🏷', attrs: ['hypernym', 'synonym'] },
+//     book:  { path: '/books/', prefix: 'bk.', attrs: ['title', 'author'] },
+//   },
+// }
 ```
 
-#### `convertPlaceholderToRegex()`
+#### `loadAttrTypesFromString()`
 
-```typescript
-import { convertPlaceholderToRegex } from '@wikibonsai/almanac-types';
-
-const regex: RegExp = convertPlaceholderToRegex(':date.', 'prefix');
-// regex = /^\d{4}-\d{2}-\d{2}\./
+```ts
+loadAttrTypesFromString(content: string, ext: string): AttrTypeData
 ```
 
-### Compute
+Parses an attrtype manifest string directly. No filesystem dependency; safe for browser/bundled environments.
 
-#### `compute()`
+- `content`: the manifest text.
+- `ext`: which syntax to parse (`'.toml'`, `'.yaml'`, or `'.yml'`).
+- returns: an `AttrTypeData` map of attr name to its `AttrType` [properties](#attrtype-properties).
 
-The compute-fn **registry**: dispatches a `compute` name (from a `t.attr.toml` row) to its value function. This is what consumers drive instead of hand-wiring per-attr calls — the schema decides *which* attrs are computed; the caller decides *when* (create / save / view hooks stay consumer-side, as does writing the value into content).
-
-```typescript
-import { compute } from '@wikibonsai/almanac-types';
-import type { ComputeContext, ComputeOpts } from '@wikibonsai/almanac-types';
-
-compute('created', { date: new Date() });        // '2026-09-15 10:04:05 -04:00'
-compute('id', {});                               // 'V1StGXR8_Z5jdHi6B-myT'  (21-char nanoid)
-compute('id', {}, { size: 8, alphabet: 'abc' }); // 'abcbacab'               (row params steer)
-compute('created', {});                          // undefined — no ctx.date (almanac never reads the clock)
-compute('nope', {});                             // undefined — unknown name; caller skips the attr
+```ts
+const attrData: AttrTypeData = loadAttrTypesFromString(tomlText, '.toml');
+// attrData = {
+//   antonym:  { sync: 'antonym' },
+//   hypernym: { sync: 'hyponym', target: 'entry', color: '#FF0000' },
+//   id:       { compute: 'id' },
+//   title:    { case: 'lower case' },
+// }
 ```
 
-- **`name`** — the row's `compute` string. Registered: `id` (generative, write-once) · `created` / `modified` / `viewed` / `published` (→ `formatTimestamp(ctx.date)`). `open` is identity-index kind (no stampable value) and unregistered.
-- **`ctx`** — `ComputeContext`: runtime inputs the *caller* supplies (`date` for the timestamp computes; absent → `undefined`, for determinism).
-- **`opts`** — `ComputeOpts` (`{ size?, alphabet? }`): the per-attr compute params. All-optional, so an `AttrType` **row is directly assignable** — pass the row straight through and its sibling keys (`id = { compute = "id", size = 8 }`) steer the function.
+### Defaults
 
-#### `CREATE_COMPUTES`
+Constants for consumers that want almanac's defaults instead of wiring their own:
 
-The create-hook set — the computes whose value seeds at file **creation**, sharing one birth instant (`created` = `modified` = `viewed` at birth): `['created', 'modified', 'viewed']`. `published` is excluded (publishing is its own event); `id` seeds at create too but through the consumer's durable-id channel. Consumers gate their create-time stamping on this set so app + cli can't drift.
+- `DEFAULT_DOCTYPE_PATH`: default doctype manifest path (`'./t.doc.toml'`).
+- `DEFAULT_ATTRTYPE_PATH`: default attrtype manifest path (`'./t.attr.toml'`).
+- `DEFAULT_ID_ALPHABET`: default alphabet for generated ids (lowercase alphanumerics).
+- `DEFAULT_ID_SIZE`: default generated-id length for placeholder matching (`6`).
+- `NODE_TYPE_DEFAULT`: the root/default doctype name (`'doc'`): the semtree root and the `resolve()` fallback.
+- `CASES`: the canonical display-list of `Case` values (re-exported from [`@wikibonsai/twine-utils`](https://github.com/wikibonsai/twine-utils)).
 
-#### Value functions
+### Default manifests (`/node` entry)
 
-The pure implementations the registry binds to: `generateId` (nanoid), `formatDateTime`, `applyCase`/`formatTitle`, and `formatTimestamp` — the canonical caml timestamp the computed timestamp attrs (ctime/mtime/vtime) stamp:
+The node entry re-exports the full API plus the default type manifests, fs-read from the package's own `src/default/*.toml` (the single source; nothing is inlined to drift). The browser entry stays fs-free.
 
-```typescript
-import { formatTimestamp } from '@wikibonsai/almanac-types';
-
-formatTimestamp(new Date());  // '2026-09-03 10:04:05 -04:00'  (YYYY-MM-DD HH:mm:ss ±HH:MM)
+```ts
+import {
+  DEFAULT_DOC_TOML,    // raw t.doc.toml text ('' when unreadable)
+  DEFAULT_ATTR_TOML,   // raw t.attr.toml text ('' when unreadable)
+  DEFAULT_DOCTYPES,    // the parsed DocTypeData
+  DEFAULT_ATTRTYPES,   // the parsed AttrTypeData
+} from '@wikibonsai/almanac-types/node';
 ```
 
-Attr-line WRITING is not almanac's job — [caml-mkdn](https://github.com/wikibonsai/caml-mkdn)'s `update()` (with `ifEmpty` for write-once seeding) rewrites the document text; almanac supplies the values.
+### Resolve
+
+#### `resolve()`
+
+```ts
+resolve(typeOpts: DocOptsIndex, filename: string, uri?: string, wsDir?: string, attrs?: Record<string, any>, attrKey?: string): string
+```
+
+Resolves a filename to its doctype, by precedence: `prefix` > `attr` (if set) > `path`.
+
+- `typeOpts`: the doctype map (`docData.types`).
+- `filename`: the note's base name.
+- `uri`: the file's uri (for the `path` step).
+- `wsDir`: the workspace root the `path` step resolves against.
+- `attrs`: the note's metadata (for the `attr` step).
+- `attrKey`: the metadata key holding the doctype (default `'type'`).
+- returns: the resolved doctype name, or the default type when no match is found.
+
+```ts
+const type: string = resolve(typeOpts, 'e.my-entry');
+// type = 'entry'  (matched prefix 'e.')
+```
+
+### Ontology
+
+#### `project()`
+
+```ts
+project(parents: Record<string, string>, docTypeOpts: DocOptsIndex): Record<string, string[]>
+```
+
+Projects the garden semtree onto the doctype registry: from a node-to-parent map, derive each registered doctype's ancestor CHAIN (nearest-first) among registered doctypes.
+
+- `parents`: node-to-parent filename map (from the tree).
+- `docTypeOpts`: the doctype map; only registered names appear in chains.
+- returns: a map of doctype name to its ancestor doctype chain.
+
+#### `actualAttrs()`
+
+```ts
+actualAttrs(typeOpts: DocOptsIndex, name: string, opts?: { root?: string; chain?: string[] }): string[]
+```
+
+Computes a doctype's EFFECTIVE attr schema: inherited attrs (root-most first) then its own, first occurrence wins, `!attr` anywhere in the chain excludes that attr globally.
+
+- `typeOpts`: the doctype map.
+- `name`: the doctype whose schema to compute.
+- `opts`: `root` overrides the root doctype name; `chain` supplies the ancestor chain (from `project()`).
+- returns: the ordered attr-name list to scaffold with.
+
+#### `isCreatable()`
+
+```ts
+isCreatable(state: NODE.STATE, doctype?: DocOpts): boolean
+```
+
+Whether a wikiref target can be CREATED (hover/click should offer "click to create" rather than open/preview): the one predicate every ref surface branches on for zombie/void behavior.
+
+- `state`: the node's `NODE.STATE` (from `@wikibonsai/kernel-contract`).
+- `doctype`: accepted but ignored for now; the seam for later doctype-aware policy.
+- returns: `true` for `zombie` and `void` states, `false` for `live`.
+
+### Motif
+
+#### `resolveMotif()`
+
+```ts
+resolveMotif(node: { state: NODE.STATE; kind?: NODE.KIND; type?: string }, docTypeOpts?: DocOptsIndex): Motif
+```
+
+Resolves a node's presentation (`Motif`: cascade classes + config-declared color/icon + zombie dim flag) via the priority cascade state ⊃ kind ⊃ type, so every surface (tree dot, editor token, hover, graph) answers "what color/icon is this node?" the same way.
+
+- `node`: the node's resolved `state`, `kind`, and doctype `type`.
+- `docTypeOpts`: the doctype map, for config-declared `color`/`icon`.
+- returns: the resolved `Motif`.
+
+#### `resolveRefMotif()`
+
+```ts
+resolveRefMotif(reftype: string, attrTypeOpts?: AttrTypeData): Motif
+```
+
+The reftype twin of `resolveMotif`, for a wiki TYPE-TOKEN (an attr key or linktype). Color-only: a reftype carries a `color` in `t.attr.toml` but never an icon, and there is no state/kind cascade.
+
+- `reftype`: the type-token name.
+- `attrTypeOpts`: the attrtype map, for the config-declared `color`.
+- returns: the resolved `Motif` (never muted).
 
 ### Templates
 
 #### `isTemplate()`
 
-The "mention, not use" gate: template files (`<templateDir>/<templatePrefix><name>.md`) LOOK like live vault content, but their attr lines and `:placeholder` tokens are quoted material for notes yet to be created — computed-attr behaviors (id/timestamp stamping, title sync-on-rename) must skip them. Requires dir AND prefix AND `.md`; the dir matches whole path segments.
+```ts
+isTemplate(path: string, templateDir: string, templatePrefix: string): boolean
+```
 
-```typescript
-import { isTemplate } from '@wikibonsai/almanac-types';
+The "mention, not use" gate: template files LOOK like live vault content, but their attr lines and `:placeholder` tokens are quoted material for notes yet to be created, so computed-attr behaviors (id/timestamp stamping, title sync-on-rename) must skip them.
 
+- `path`: the file path to test.
+- `templateDir`: the template directory (matches whole path segments).
+- `templatePrefix`: the template filename prefix.
+- returns: `true` only when dir AND prefix AND `.md` all match.
+
+```ts
 isTemplate('/vault/template/t.book.md', '/template/', 't.');  // true
 isTemplate('/vault/template/README.md', '/template/', 't.');  // false (no prefix)
 ```
@@ -342,47 +327,47 @@ isTemplate('/vault/template/README.md', '/template/', 't.');  // false (no prefi
 
 #### `scaffold()`
 
-Generate a new note's skeleton from a doctype's `DocOpts` — content-*generation* only; file-*writing* is the caller's job.
+```ts
+scaffold(docOpts: DocOpts, name: string, placeholder?: PlaceholderData, templateBody?: string, title?: string, scaffoldOpts?: ScaffoldOpts): ScaffoldResult
+```
 
-```typescript
-import { scaffold } from '@wikibonsai/almanac-types';
+Generates a new note's skeleton from a doctype's `DocOpts`: content-*generation* only; file-*writing* is the caller's job.
 
+- `docOpts`: the doctype's opts; pass the EFFECTIVE attrs (see `actualAttrs`).
+- `name`: the base name (affixes + placeholders applied to it).
+- `placeholder`: placeholder data (`id`, `date`) for filename + attr fills.
+- `templateBody`: optional template content; a leading attr block resolves against the schema (see [Attr Resolution](#attr-resolution)).
+- `title`: optional explicit title (otherwise derived from the name).
+- `scaffoldOpts`: `ensureId` forces an `id` line into the block (blank unless `placeholder.id`; the write layer stamps the durable id in place); `camlFormat` serializes the attr block through [caml](https://github.com/wikibonsai/caml)'s `dump` in the vault's style (absent means a simple unaligned hand-format).
+- returns: a `ScaffoldResult` (`filename`, resolved `attrs`, template `body` with the attr block stripped, and assembled `content`).
+
+```ts
 const res = scaffold(
-  { path: '/books/', prefix: 'bk.', attrs: ['title', 'author'] },  // DocOpts (pass the EFFECTIVE attrs — see actualAttrs)
-  'deep-work',                                                     // base name
-  { id: 'abc123', date: new Date() },                              // placeholder data
-  ': author :: TODO\n\n# :title\n',                               // optional template (body may open with an attr block)
-  'Deep Work',                                                     // optional explicit title
+  { path: '/books/', prefix: 'bk.', attrs: ['title', 'author'] },
+  'deep-work',
+  { id: 'abc123', date: new Date() },
+  ': author :: TODO\n\n# :title\n',
+  'Deep Work',
   { ensureId: true, camlFormat: { format: 'pretty', prefix: true } },
 );
 // res.filename = 'bk.deep-work'
 // res.attrs    = { title: 'Deep Work', id: 'abc123', author: 'TODO' }
-// res.body     = '# :title\n'   (template attr block STRIPPED)
+// res.body     = '# :title\n'
 // res.content  = ': title  :: Deep Work\n: id     :: abc123\n: author :: TODO\n\n# :title\n'
 ```
 
-`ScaffoldOpts`:
-
-- **`ensureId`** — `id` is ALWAYS in the block (blank unless `placeholder.id`), after `title` when present; the write layer stamps the durable id in place.
-- **`camlFormat`** — serialize `content`'s attr block through [caml-mkdn](https://github.com/wikibonsai/caml-mkdn)'s `dump` in the vault's `caml_space` / `caml_prefix` style. Absent → a simple unaligned hand-format.
-
-#### Attr Resolution
-
-A generated note's attrs resolve across three layers and the result always carries exactly **one** attrbox:
-
-1. **Inherited schema** — the doctype's ancestors in the type projection (`actualAttrs` with a `project()` chain): root-most first, first occurrence wins position, no duplicates, `!attr` anywhere in the chain excludes that attr globally.
-2. **Own schema** — the doctype's `attrs` list appends after the inherited set (`actualAttrs` output = layers 1+2, passed as `docOpts.attrs`).
-3. **Template attr block** — a template may OPEN with caml attr lines (`splitTemplateAttrs`); they resolve against the schema: template-only keys append (template order), a **non-blank** template value overrides the scaffold default, a blank one is a no-op (the auto-filled `title` survives). `id` is scaffold-owned — a template id value is ignored — and the block is stripped from the body.
-
-Value precedence, lowest → highest: scaffold defaults (blank keys, auto `title`, `placeholder.id`) → non-blank template values. Attr lines past the first body line are body, not schema.
-
 #### `splitTemplateAttrs()`
 
-The template splitter, exported for reuse (e.g. a lint pass flagging attr-bearing templates):
+```ts
+splitTemplateAttrs(templateBody: string): { attrs: [string, string][], body: string }
+```
 
-```typescript
-import { splitTemplateAttrs } from '@wikibonsai/almanac-types';
+The template splitter, exported for reuse (e.g. a lint pass flagging attr-bearing templates).
 
+- `templateBody`: the template content.
+- returns: the leading attr block as `[key, value]` pairs plus the remaining body.
+
+```ts
 const { attrs, body } = splitTemplateAttrs(': tldr :: TODO\n\n# Heading\n');
 // attrs = [['tldr', 'TODO']]
 // body  = '# Heading\n'
@@ -390,11 +375,11 @@ const { attrs, body } = splitTemplateAttrs(': tldr :: TODO\n\n# Heading\n');
 
 ### Mutate
 
-Engine-transparent attr mutation: one verb set over BOTH attr engines — CAML `: key :: value` attr lines and YAML `---` frontmatter. All verbs are content-first (`(content, key, ...)`), format-preserving, and NEVER inject a key: a doc's declared attrs are the write surface (adding keys is the scaffold/schema layer's job).
+Engine-transparent attr mutation: one verb set over BOTH attr engines, CAML `: key :: value` attr lines and YAML `---` frontmatter. Write verbs are content-LAST (`(key, ..., content)`: the operation's own args lead, the document string trails; reads stay content-first). All verbs are format-preserving and NEVER inject a key: a doc's declared attrs are the write surface (adding keys is the scaffold/schema layer's job).
 
 Engine handling: **auto-detect from the content by default; `opts.engine` narrows to a single target.** A doc holding both yaml frontmatter and caml attrs with `{ engine: 'caml' }` only has its caml touched.
 
-```typescript
+```ts
 interface MutateOpts {
   engine?: AttrEngine;   // 'caml' | 'yaml'; absent = auto-detect
   ifEmpty?: boolean;     // write-once: only fill a BLANK value
@@ -403,11 +388,18 @@ interface MutateOpts {
 
 #### `getVal()`
 
-Read a key's value — with `engine`, only that engine; otherwise caml first, yaml fallback (first defined wins). `undefined` when declared in neither (caml counts a valueless `: key ::` as undefined; yaml returns `''` for a blank `key:`).
+```ts
+getVal(content: string, key: string, opts?: MutateOpts): string | string[] | undefined
+```
 
-```typescript
-import { getVal } from '@wikibonsai/almanac-types';
+Reads a key's value: with `engine`, only that engine; otherwise caml first, yaml fallback (first defined wins).
 
+- `content`: the document text.
+- `key`: the attr key to read.
+- `opts`: engine narrowing.
+- returns: the value (string or list), or `undefined` when declared in neither engine (caml counts a valueless `: key ::` as undefined; yaml returns `''` for a blank `key:`).
+
+```ts
 getVal(': type :: entry\n\nbody', 'type');            // 'entry'
 getVal('---\ntype: entry\n---\nbody', 'type');        // 'entry' (yaml fallback)
 getVal(bothDoc, 'type', { engine: 'yaml' });          // reads ONLY the frontmatter
@@ -415,39 +407,403 @@ getVal(bothDoc, 'type', { engine: 'yaml' });          // reads ONLY the frontmat
 
 #### `setVal()`
 
-Write a DECLARED key's value; `ifEmpty` = write-once (fill only a blank). Dispatch: `engine` if given, else whichever engine declares the key (caml checked first). `null` when declared in neither engine (or, with `ifEmpty`, already filled).
+```ts
+setVal(key: string, value: string, content: string, opts?: MutateOpts): string | null
+```
 
-```typescript
-import { setVal } from '@wikibonsai/almanac-types';
+Writes a DECLARED key's value; `ifEmpty` = write-once (fill only a blank). Dispatch: `engine` if given, otherwise EVERY engine that declares the key gets the write.
 
-setVal(': type :: entry\n', 'type', 'note');                      // ': type :: note\n'
-setVal(': ctime ::\n', 'ctime', '2026', { ifEmpty: true });       // ': ctime :: 2026\n'
-setVal(': ctime :: 2020\n', 'ctime', '2026', { ifEmpty: true });  // null (preserved)
-setVal('body', 'ctime', '2026');                                  // null (never injects)
+- `key`: the attr key to write.
+- `value`: the new value.
+- `content`: the document text.
+- `opts`: engine narrowing + `ifEmpty`.
+- returns: the updated content, or `null` when the key is declared in neither engine (or, with `ifEmpty`, already filled). Never injects a new attr line.
+
+```ts
+setVal('type', 'note', ': type :: entry\n');                      // ': type :: note\n'
+setVal('ctime', '2026', ': ctime ::\n', { ifEmpty: true });       // ': ctime :: 2026\n'
+setVal('ctime', '2026', ': ctime :: 2020\n', { ifEmpty: true });  // null (preserved)
+setVal('ctime', '2026', 'body');                                  // null (never injects)
 ```
 
 #### `updateVal()`
 
-Like `setVal` but writes ONLY when the value actually changes — the save-loop-safe "reflect a changed value" verb (no `ifEmpty` semantics). `null` when absent OR already equal (including byte-identical round-trips of caml-typed values like datetimes).
+```ts
+updateVal(key: string, value: string, content: string, opts?: MutateOpts): string | null
+```
 
-```typescript
-import { updateVal } from '@wikibonsai/almanac-types';
+Like `setVal` but writes ONLY when the value actually changes: the save-loop-safe "reflect a changed value" verb (no `ifEmpty` semantics).
 
-updateVal(': mtime :: 2026-01-01\n', 'mtime', '2026-01-02');  // ': mtime :: 2026-01-02\n'
-updateVal(': mtime :: 2026-01-01\n', 'mtime', '2026-01-01');  // null (no change)
+- `key`: the attr key to write.
+- `value`: the new value.
+- `content`: the document text.
+- `opts`: engine narrowing.
+- returns: the updated content, or `null` when the key is absent OR already equal (including byte-identical round-trips of caml-typed values like datetimes).
+
+```ts
+updateVal('mtime', '2026-01-02', ': mtime :: 2026-01-01\n');  // ': mtime :: 2026-01-02\n'
+updateVal('mtime', '2026-01-01', ': mtime :: 2026-01-01\n');  // null (no change)
 ```
 
 #### `renameKey()`
 
-Rename the key token, value preserved. With `engine`, only that engine; otherwise BOTH engines present. Returns content (unchanged when no match — a string, not null, mirroring caml-mkdn's `renameKey`).
+```ts
+renameKey(oldKey: string, newKey: string, content: string, opts?: MutateOpts): string
+```
 
-```typescript
-import { renameKey } from '@wikibonsai/almanac-types';
+Renames the key token, value preserved. With `engine`, only that engine; otherwise BOTH engines present.
 
-renameKey(': type :: entry\n', 'type', 'kind');   // ': kind :: entry\n'
-renameKey(bothDoc, 'type', 'kind');               // renames caml AND yaml
+- `oldKey`: the key to rename.
+- `newKey`: the new key name.
+- `content`: the document text.
+- `opts`: engine narrowing.
+- returns: the content (unchanged when no match: a string, not null, mirroring caml's `renameKey`).
+
+```ts
+renameKey('type', 'kind', ': type :: entry\n');   // ': kind :: entry\n'
+renameKey('type', 'kind', bothDoc);               // renames caml AND yaml
 ```
 
 #### `seedAttrIfEmpty()`
 
-Format-preserving write-ONCE seed (create-time `ctime`/`mtime`/`vtime`): alias for `setVal(content, key, value, { ifEmpty: true })` — fills a key only when DECLARED and BLANK, in whichever engine the note uses, so a copied file / template's explicit values are never clobbered.
+```ts
+seedAttrIfEmpty(key: string, value: string, content: string): string | null
+```
+
+Format-preserving write-ONCE seed (create-time `ctime`/`mtime`/`vtime`): alias for `setVal(key, value, content, { ifEmpty: true })`.
+
+- `key`: the attr key to seed.
+- `value`: the seed value.
+- `content`: the document text.
+- returns: the updated content, or `null` when the key is absent or already filled, so a copied file / template's explicit values are never clobbered.
+
+#### `initAttrs()`
+
+```ts
+initAttrs(attrs: Record<string, string>, content: string): string
+```
+
+Create-time initialization of a note's write-once attrs (the "birth" set: id/ctime/mtime/vtime). For each DECLARED, BLANK key it fills the value, format-preserving, in whichever engine the note already uses (auto-detected per key). Absent or already-filled keys are skipped.
+
+- `attrs`: the key-to-value seed map.
+- `content`: the document text.
+- returns: the content with every applicable seed applied (never null; it applies what it can).
+
+#### `stripFrontmatter()`
+
+```ts
+stripFrontmatter(content: string): string
+```
+
+Strips a leading YAML frontmatter block, returning the body with leading newlines trimmed. CAML (unfenced) survives.
+
+- `content`: the document text.
+- returns: the body, or the content unchanged when there is no closed block.
+
+### Compute
+
+#### `compute()`
+
+```ts
+compute(name: string, ctx: ComputeContext, opts?: ComputeOpts): string | undefined
+```
+
+The compute-fn **registry**: dispatches a `compute` name (from a `t.attr.toml` row) to its value function. The schema decides *which* attrs are computed; the caller decides *when* (create/save/view hooks stay consumer-side, as does writing the value into content).
+
+- `name`: the row's `compute` string. Registered: `id` (generative, write-once) and `created` / `modified` / `viewed` / `published` (which produce `formatTimestamp(ctx.date)`). `open` is resolution-kind (no stampable value) and unregistered.
+- `ctx`: `ComputeContext`, the runtime inputs the *caller* supplies (`date` for the timestamp computes; absent means `undefined`, for determinism: almanac never reads the clock).
+- `opts`: `ComputeOpts` (`{ size?, alphabet? }`), the per-attr compute params. All-optional, so an `AttrType` **row is directly assignable**: pass the row straight through and its sibling keys steer the function.
+- returns: the computed value, or `undefined` when the name is unknown or the ctx lacks what the fn needs (the caller skips stamping that attr).
+
+```ts
+compute('created', { date: new Date() });        // '2026-09-15 10:04:05 -04:00'
+compute('id', {});                               // 'V1StGXR8_Z5jdHi6B-myT'  (21-char nanoid)
+compute('id', {}, { size: 8, alphabet: 'abc' }); // 'abcbacab'               (row params steer)
+compute('created', {});                          // undefined (no ctx.date)
+compute('nope', {});                             // undefined (unknown name)
+```
+
+#### `CREATE_COMPUTES`
+
+The create-hook set: the computes whose value seeds at file **creation**, sharing one birth instant (`created` = `modified` = `viewed` at birth): `['created', 'modified', 'viewed']`. `published` is excluded (publishing is its own event); `id` seeds at create too but through the consumer's durable-id channel. Consumers gate their create-time stamping on this set so app + cli can't drift.
+
+#### `applyCase()`
+
+```ts
+applyCase(str: string, c: Case): string
+```
+
+Applies a `Case` to a string (re-exported from [`@wikibonsai/twine-utils`](https://github.com/wikibonsai/twine-utils), the one canonical Case engine).
+
+- `str`: the string to case.
+- `c`: the `Case` to apply.
+- returns: the cased string.
+
+#### `formatTitle()`
+
+```ts
+formatTitle(filename: string, c: Case): string
+```
+
+Derives a display title from a filename per the given `Case` (re-exported from [`@wikibonsai/twine-utils`](https://github.com/wikibonsai/twine-utils)).
+
+- `filename`: the note's base name.
+- `c`: the `Case` to apply.
+- returns: the formatted title.
+
+#### `formatDateTime()`
+
+```ts
+formatDateTime(date: Date, format: string): string
+```
+
+Formats a Date per a token string (all LOCAL time, zero-padded): `YYYY` `MM` `DD` `HH` `mm` `ss` `SSS`, plus `Z`/`ZZ` for the tz offset; other characters pass through as literals. Covers the numeric forms the caml/YAML timestamp reader round-trips (ISO 8601 / RFC 3339 / YAML 1.1).
+
+- `date`: the instant to format.
+- `format`: the token string, e.g. `"YYYY-MM-DD HH:mm:ss"`.
+- returns: the formatted string, e.g. `'2020-01-05 09:03:07'`.
+
+#### `formatTimestamp()`
+
+```ts
+formatTimestamp(d?: Date): string
+```
+
+The canonical caml timestamp (`YYYY-MM-DD HH:mm:ss ±HH:MM`, local time with utc offset): what the computed timestamp attrs (ctime/mtime/vtime) stamp.
+
+- `d`: the instant to format (defaults to now).
+- returns: the formatted timestamp, e.g. `'2026-09-03 10:04:05 -04:00'`.
+
+#### `generateId()`
+
+```ts
+generateId(opts?: { alphabet?: string; size?: number }): string
+```
+
+Generates a nanoid.
+
+- `opts`: `alphabet` (custom alphabet; absent means nanoid's url-safe default) and `size` (length; absent means 21).
+- returns: the generated id string.
+
+#### `isOpenableUri()`
+
+```ts
+isOpenableUri(value: string): boolean
+```
+
+Whether a value is an OS-openable URI (explicit scheme: file / http(s) / mailto).
+
+- `value`: the attr value to test.
+- returns: `true` when the trimmed value carries an openable scheme.
+
+#### `openAttrKey()`
+
+```ts
+openAttrKey(attrTypes: AttrTypeData): string
+```
+
+The attr NAME bound to the `open` behavior (`compute = "open"`) in the manifest. The keyword is the vault's choice; there is NO default.
+
+- `attrTypes`: the attrtype map.
+- returns: the bound attr name, or `''` when none binds it.
+
+#### `resolveOpenTarget()`
+
+```ts
+resolveOpenTarget(content: string, attrTypes: AttrTypeData): OpenTarget | null
+```
+
+Resolves a note's OPEN target from its RAW content: find the attr bound to `open`, read its value via `getVal`, and return the first OS-openable URI. Pure data (no DOM); the consumer hands `url` to the platform opener.
+
+- `content`: the note's raw text.
+- `attrTypes`: the attrtype map.
+- returns: an `OpenTarget` (`{ key, url }`), or `null` when no attr binds open, the note doesn't carry it, or the value isn't openable.
+
+Attr-line WRITING is not almanac's job: [caml](https://github.com/wikibonsai/caml)'s `update()` (with `ifEmpty` for write-once seeding) rewrites the document text; almanac supplies the values.
+
+### Affixes
+
+Inspect and manipulate type prefixes and suffixes. These handle both literal strings and placeholder-based patterns (like `:date.`).
+
+#### `prefixes()`
+
+```ts
+prefixes(typeOpts: DocOptsIndex): string[]
+```
+
+Collects all prefixes from the doctype map.
+
+- `typeOpts`: the doctype map.
+- returns: every declared prefix, e.g. `['i.', 'e.', 'bk.']`.
+
+#### `suffixes()`
+
+```ts
+suffixes(typeOpts: DocOptsIndex): string[]
+```
+
+Collects all suffixes from the doctype map.
+
+- `typeOpts`: the doctype map.
+- returns: every declared suffix.
+
+#### `hasAffix()`
+
+```ts
+hasAffix(typeOpts: DocOptsIndex, filename: string): [string, string]
+```
+
+Splits a filename into its unaffixed base and the affix that matched.
+
+- `typeOpts`: the doctype map.
+- `filename`: the name to test.
+- returns: `[unfixed, affixed]`, e.g. `['my-entry', 'e.']` for `'e.my-entry'`.
+
+#### `addAffixes()`
+
+```ts
+addAffixes(filename: string, prefix: string | undefined, suffix: string | undefined): string
+```
+
+Adds affixes to a filename (skipping any already present; placeholder affixes match by regex).
+
+- `filename`: the base name.
+- `prefix`: the prefix to apply, if any.
+- `suffix`: the suffix to apply, if any.
+- returns: the affixed filename, e.g. `'e.my-entry'`.
+
+#### `stripAffixes()`
+
+```ts
+stripAffixes(filename: string, prefix: string | undefined, suffix: string | undefined): string
+```
+
+Strips affixes from a filename using placeholder-aware regexes.
+
+- `filename`: the affixed name.
+- `prefix`: the prefix to strip, if any.
+- `suffix`: the suffix to strip, if any.
+- returns: the bare name, e.g. `'my-entry'`.
+
+### Placeholders (API)
+
+#### `padZero()`
+
+```ts
+padZero(num: number): string
+```
+
+Pads a number with a leading zero when below 10 (the date-vocab building block).
+
+- `num`: the number to pad.
+- returns: the two-character string, e.g. `'07'`.
+
+#### `convertPlaceholderToRegex()`
+
+```ts
+convertPlaceholderToRegex(str: string, kind: 'prefix' | 'suffix', idAlphabet?: string, idSize?: number): RegExp
+```
+
+Converts a placeholder pattern into a matching regex (`:id`, `:zettel`, and the date vocab become patterns; literals escape).
+
+- `str`: the affix pattern, e.g. `':date.'`.
+- `kind`: anchor at the start (`prefix`) or end (`suffix`).
+- `idAlphabet` / `idSize`: the `:id` pattern's alphabet and length (defaults: `DEFAULT_ID_ALPHABET` / `DEFAULT_ID_SIZE`).
+- returns: the compiled regex, e.g. `/^\d{4}-\d{2}-\d{2}\./`.
+
+#### `fillPlaceholderData()`
+
+```ts
+fillPlaceholderData(str: string, data?: PlaceholderData): string
+```
+
+Fills a pattern's placeholder tokens from data (first occurrence; the filename-side fill).
+
+- `str`: the pattern, e.g. `':date.daily'`.
+- `data`: a `PlaceholderData` (`id`, `date`).
+- returns: the filled string, e.g. `'2024-01-15.daily'`.
+
+#### `fillPlaceholderBody()`
+
+```ts
+fillPlaceholderBody(body: string, title: string, date?: Date): string
+```
+
+Body-side fill: `:title` plus the date vocab, **globally** (headings and repeated tokens all fill; filenames use `fillPlaceholderData`, which replaces only the first occurrence). `:id` is never filled; the durable id is stamped at write-time, into the attr block only.
+
+- `body`: the body text.
+- `title`: the note title `:title` fills with.
+- `date`: the instant the date vocab fills with (defaults to now).
+- returns: the filled body.
+
+```ts
+fillPlaceholderBody('# :title\n\n:date', 'My Note', new Date(2024, 0, 15));
+// '# My Note\n\n2024-01-15'
+```
+
+### Check
+
+Validates doctype and attrtype data for internal consistency. Returns a `CheckResult` with `warnings` (suspicious but not broken) and `errors` (broken invariants).
+
+| Skip name | Level | Description |
+|-----------|-------|-------------|
+| `sync-pairs` | error | Sync targets must exist and sync back reciprocally |
+| `doctype-attrs` | warning | Attrs in doctype definitions should exist in attrtype types |
+
+#### `check()`
+
+```ts
+check(docData?: DocTypeData, relData?: AttrTypeData, opts?: CheckOpts): CheckResult
+```
+
+Runs all applicable sub-validators.
+
+- `docData`: the doctype data (enables the doctype-attr check).
+- `relData`: the attrtype data (enables the sync-pair check).
+- `opts`: `skip` lists validator names to omit.
+- returns: the merged `CheckResult`.
+
+```ts
+const result: CheckResult = check(docData, relData);
+// result = {
+//   errors:   [{ rule: 'sync-pair-missing', message: '"foo" syncs to "bar" but "bar" does not exist' }],
+//   warnings: [{ rule: 'attr-unknown', message: 'Doctype "book" references attr "isbn" which is not in attrtype types' }],
+// }
+const skipped: CheckResult = check(docData, relData, { skip: ['sync-pairs'] });
+```
+
+#### `validateSyncPairs()`
+
+```ts
+validateSyncPairs(attrData: AttrTypeData): CheckResult
+```
+
+For each type with `sync`, checks the sync partner exists and syncs back. Self-sync (synonym to synonym) is valid.
+
+- `attrData`: the attrtype data.
+- returns: a `CheckResult` with `sync-pair-missing` / `sync-pair-broken` errors.
+
+#### `validateDoctypeAttrs()`
+
+```ts
+validateDoctypeAttrs(docData: DocTypeData, attrData: AttrTypeData): CheckResult
+```
+
+Checks that attrs listed in doctype definitions exist as attrtype types.
+
+- `docData`: the doctype data.
+- `attrData`: the attrtype data.
+- returns: a `CheckResult` with `attr-unknown` warnings.
+
+#### `validateInstanceAttrs()`
+
+```ts
+validateInstanceAttrs(schema: string[], attrData: AttrTypeData, noteAttrs: Record<string, unknown>): CheckResult
+```
+
+Validates a note INSTANCE's attrs against its doctype's effective schema (from `actualAttrs`) plus the attrtype definitions. Shape/format only; wiki-reference resolution needs the index and stays consumer-side.
+
+- `schema`: the effective attr-name list.
+- `attrData`: the attrtype data.
+- `noteAttrs`: the note's parsed attrs.
+- returns: a `CheckResult`; a missing expected attr is a warning, a value that doesn't match its declared `type` is an error.

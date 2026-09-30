@@ -1,3 +1,5 @@
+/** Doctype filename affixes: prefix/suffix inspection, application, and stripping. */
+
 import type { DocOptsIndex } from '../types';
 import { convertPlaceholderToRegex } from '../gen/placeholder';
 

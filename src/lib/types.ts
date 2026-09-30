@@ -1,3 +1,5 @@
+/** Shared almanac types: the doctype/attrtype manifest shapes + placeholder data. */
+
 import type { Case } from '@wikibonsai/twine-utils';
 
 // doctypes

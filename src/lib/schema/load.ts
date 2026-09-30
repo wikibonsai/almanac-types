@@ -1,3 +1,5 @@
+/** Manifest parsing: doctype / attrtype definitions from TOML or YAML strings. */
+
 import toml from '@iarna/toml';
 import * as yaml from 'js-yaml';
 

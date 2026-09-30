@@ -1,3 +1,5 @@
+/** Manifest validation: internal-consistency checks over doctype + attrtype data. */
+
 import type { DocTypeData, AttrTypeData, AttrType } from '../types';
 
 export interface CheckMessage {

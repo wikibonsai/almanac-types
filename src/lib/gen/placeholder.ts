@@ -1,3 +1,5 @@
+/** Filename/body placeholder tokens: the `:date` / `:zettel` vocab, fill + regex conversion. */
+
 import type { PlaceholderData } from '../types';
 import { DEFAULT_ID_ALPHABET, DEFAULT_ID_SIZE } from '../const';
 

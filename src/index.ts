@@ -1,3 +1,5 @@
+/** @wikibonsai/almanac-types: the public barrel for the type-system API (browser-safe; the /node entry adds the fs-read defaults). */
+
 export {
   loadDocTypesFromString,
   loadAttrTypesFromString,

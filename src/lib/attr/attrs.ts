@@ -1,15 +1,14 @@
+/** Engine-transparent attr mutation: one verb set over BOTH attr engines (CAML `: key :: value` attr lines and YAML `---` frontmatter). */
+
 import * as caml from 'caml-mkdn';
 
 import { yamlGetVal, yamlSetVal, yamlRenameKey } from './yaml';
 
 
-// engine-transparent attr mutation: one verb set over BOTH attr engines
-// (CAML `: key :: value` attr lines and YAML `---` frontmatter). Write verbs
-// are content-LAST `(key, ..., content)` per the fleet data-last rule (the
-// operation's own args lead, the document string trails; reads stay
-// content-first). All verbs are format-preserving and NEVER inject a
-// key: a doc's declared attrs are the write surface; adding keys is the
-// scaffold/schema layer's job.
+// Write verbs are content-LAST `(key, ..., content)` per the fleet data-last rule
+// (the operation's own args lead, the document string trails; reads stay
+// content-first). All verbs are format-preserving and NEVER inject a key: a doc's
+// declared attrs are the write surface; adding keys is the scaffold/schema layer's job.
 //
 // engine handling: auto-detect from content by default; `opts.engine` narrows
 // every read/write to that single engine (a doc holding BOTH yaml frontmatter

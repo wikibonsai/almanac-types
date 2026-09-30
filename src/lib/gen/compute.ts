@@ -1,10 +1,3 @@
-import { customAlphabet, nanoid } from 'nanoid';
-
-import { padZero } from './placeholder';
-import { getVal } from '../attr/attrs';
-import type { AttrTypeData } from '../types';
-
-
 /**
  * Handling for `compute` attrs: attrs bound to a built-in behavior via `compute = "…"`.
  * Two kinds live here: value DERIVATION (title / timestamps / id: pure fns the caller
@@ -13,6 +6,11 @@ import type { AttrTypeData } from '../types';
  * handles compute attrs identically. The WRITE of derived values into content (caml/yaml)
  * and the event orchestration stay out of almanac (caml-mkdn / tendr-core).
  */
+import { customAlphabet, nanoid } from 'nanoid';
+
+import { padZero } from './placeholder';
+import { getVal } from '../attr/attrs';
+import type { AttrTypeData } from '../types';
 
 // case conversion lives in @wikibonsai/twine-utils (the one canonical Case engine);
 // re-exported so almanac's compute API surface is unchanged.
