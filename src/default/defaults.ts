@@ -6,8 +6,9 @@ import type { DocTypeData, AttrTypeData } from '../lib/types';
 import { loadDocTypesFromString } from '../lib/schema/load';
 
 /** Raw text of the default doctype manifest (t.doc.toml), embedded at build time. */
-export const DEFAULT_DOC_TOML: string = `# doctypes: flat sections. the type hierarchy is read from the garden semtree
-# (projected onto the doctype nodes) at load time.
+export const DEFAULT_DOC_TOML: string = `#
+# doctypes
+#
 
 # [name]
 #! identifiers
@@ -23,11 +24,15 @@ export const DEFAULT_DOC_TOML: string = `# doctypes: flat sections. the type hie
 # node     = "t.name"
 # attrs    = ['title', 'id', 'ctime', 'mtime', 'vtime']
 
+# default doctype
+
 [doc]
 color  = "#31AF31"
 path   = "/"
 stem   = ":zettel"
 attrs  = ['title', 'id', 'ctime', 'mtime', 'vtime']
+
+# tree-related doctypes
 
 [index]
 # icon = "🪵" ; tree.trunk
@@ -44,9 +49,8 @@ color  = "#31AF31"
 path   = "/tree/entries/"
 attrs = ['hypernym', 'hyponym', 'synonym', 'antonym']
 
-# template is a doc ROLE, not a substrate kind (see design--doc-roles.md);
-# a doctype ROW is its honest home.
-# prefix precedence means \`t.*\` files resolve to this type.
+#  doctypes
+
 [template]
 icon   = "🧩"
 color  = "#F8F0E3"
@@ -54,22 +58,26 @@ path   = "/template/"
 prefix = "t."
 attrs  = []
 
-# todo: should example types be added by default?
+# commonly expected doctypes
+
+[daily-note]
+icon   = "📆"
+path   = "/daily-note/"
+attrs  = ['title', 'id', 'ctime', 'mtime', 'vtime']
+
+# custom doctypes
 
 [book]
 icon   = "📚"
 path   = "/books/"
 prefix = "bk."
 attrs  = ['title', 'subtitle', 'author', 'pdate']
-
-[daily-note]
-icon   = "📆"
-path   = "/daily-note/"
-attrs  = ['title', 'id', 'ctime', 'mtime', 'vtime']
 `;
 
 /** Raw text of the default attrtype manifest (t.attr.toml), embedded at build time. */
-export const DEFAULT_ATTR_TOML: string = `# attrtypes
+export const DEFAULT_ATTR_TOML: string = `#
+# attrtypes
+#
 
 #            type                compute                format/case        sync               target              color
 antonym  = { type = "string",                                              sync = "antonym"                                      }

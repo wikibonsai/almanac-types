@@ -1,4 +1,6 @@
+#
 # attrtypes
+#
 
 #            type                compute                format/case        sync               target              color
 antonym  = { type = "string",                                              sync = "antonym"                                      }
