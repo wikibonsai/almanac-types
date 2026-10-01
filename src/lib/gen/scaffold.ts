@@ -1,6 +1,6 @@
 /** Note scaffolding: a new note's filename, attr block, and body from a doctype's DocOpts (+ optional template). */
 
-import * as caml from 'caml-mkdn';
+import * as caml from '@wikibonsai/caml';
 
 import { addAffixes } from '../ontology/affix';
 import type { AttrEngine } from '../attr/attrs';
@@ -33,7 +33,7 @@ export interface ScaffoldOpts {
    *  a leading `---` frontmatter block. Honors the vault's attrEngine so a
    *  yaml-configured vault creates yaml-native notes. */
   engine?: AttrEngine;
-  /** serialize the CAML attr block through caml-mkdn's dump (the canonical
+  /** serialize the CAML attr block through @wikibonsai/caml's dump (the canonical
    *  CAML serializer) in the vault's style; absent = the simple unaligned
    *  hand-format (backward-compatible). Ignored under `engine: 'yaml'`. */
   camlFormat?: CamlFormat;
@@ -52,7 +52,7 @@ function dumpYamlFrontmatter(attrs: Record<string, string>): string {
 }
 
 /** a leading single-line caml attr line (`: key :: value`), composed from
- *  caml-mkdn's canonical pieces (KEY_PRFX / KEY charset / COL, incl. the
+ *  @wikibonsai/caml's canonical pieces (KEY_PRFX / KEY charset / COL, incl. the
  *  escaped-`\::` guard). The VALUE stays permissive (`.*`) rather than
  *  caml's VAL_LINE: wiki-valued attr lines (`: related :: [[x]]`) are still
  *  metadata here; caml's own LINE.KEY excludes bracketed values because
@@ -156,7 +156,7 @@ export function scaffold(
   }
   const body: string = split.body;
   // content: the attr block, a blank line, then the body. YAML → a `---` frontmatter
-  // block; CAML → an attrbox (via caml-mkdn's dump in the vault's style, or the simple
+  // block; CAML → an attrbox (via @wikibonsai/caml's dump in the vault's style, or the simple
   // hand-format). Blank values dump with a trailing space → trim line ends.
   let attrBlock: string;
   if (scaffoldOpts?.engine === 'yaml' && Object.keys(attrs).length > 0) {

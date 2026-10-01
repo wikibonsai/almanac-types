@@ -4,7 +4,7 @@
  * stamps) and the `open` behavior's RESOLUTION (find the bound attr, read its value, hand
  * back an OS-openable URL). Generic primitives so every face (app, cli, vscode, ssg)
  * handles compute attrs identically. The WRITE of derived values into content (caml/yaml)
- * and the event orchestration stay out of almanac (caml-mkdn / tendr-core).
+ * and the event orchestration stay out of almanac (@wikibonsai/caml / tendr-core).
  */
 import { customAlphabet, nanoid } from 'nanoid';
 

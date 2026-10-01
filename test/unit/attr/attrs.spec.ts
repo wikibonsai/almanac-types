@@ -292,7 +292,7 @@ describe('attrs', () => {
     // unique keys; caml reads a repeated `: key ::` as last-wins scalar, not a list). The
     // both-engines guarantee is CROSS-engine (caml + yaml), not intra-engine. These pin the
     // defined behavior on the malformed duplicate-in-one-engine case: the FIRST occurrence
-    // is written (a full multi-occurrence rewrite would be a caml-mkdn / yaml-writer change).
+    // is written (a full multi-occurrence rewrite would be a @wikibonsai/caml / yaml-writer change).
     describe('duplicate key within one engine (malformed input: defined, not relied upon)', () => {
 
       it('caml: writes the first `: key ::` line, leaves later duplicates', () => {

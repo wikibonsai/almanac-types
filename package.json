@@ -40,9 +40,9 @@
   "packageManager": "yarn@4.18.1",
   "dependencies": {
     "@iarna/toml": "^2.2.5",
+    "@wikibonsai/caml": "^0.0.12",
     "@wikibonsai/kernel-contract": "^0.0.1",
     "@wikibonsai/twine-utils": "^0.0.0",
-    "caml-mkdn": "^0.0.12",
     "js-yaml": "^4.1.0",
     "nanoid": "^3.3.4"
   },

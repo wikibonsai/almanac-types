@@ -1,6 +1,6 @@
 /** Engine-transparent attr mutation: one verb set over BOTH attr engines (CAML `: key :: value` attr lines and YAML `---` frontmatter). */
 
-import * as caml from 'caml-mkdn';
+import * as caml from '@wikibonsai/caml';
 
 import { yamlGetVal, yamlSetVal, yamlRenameKey } from './yaml';
 
@@ -24,7 +24,7 @@ export interface MutateOpts {
   ifEmpty?: boolean;
 }
 
-// caml primitives (thin wrappers over caml-mkdn)
+// caml primitives (thin wrappers over @wikibonsai/caml)
 
 /** stringify a caml-typed value (caml.load resolves scalars to Date/number/etc.). */
 function camlValToString(value: null | boolean | number | bigint | Date | string): string {
