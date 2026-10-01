@@ -118,3 +118,11 @@ export type {
   CheckMessage,
   CheckOpts,
 } from './lib/schema/validate';
+
+// default type manifests: generated from default/*.toml at build time (no runtime fs)
+export {
+  DEFAULT_DOC_TOML,
+  DEFAULT_ATTR_TOML,
+  DEFAULT_DOCTYPES,
+  DEFAULT_ATTRTYPES,
+} from './default/defaults';

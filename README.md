@@ -144,39 +144,31 @@ Value precedence, lowest to highest: scaffold defaults (blank keys, auto `title`
 
 ```mermaid
 %% wb:diagram
-%% wb:pkg twine = twine-utils
-%% wb:pkg contract = kernel-contract
-%% wb:pkg caml = caml-mkdn
+%% wb:unbound pkgs
 flowchart TB
     manifests["📜 type manifests (t.doc.toml · t.attr.toml)"]
 
-    schema["schema/<br/>load.ts · validate.ts<br/><b>loadDocTypesFromString()</b> · parse + validate<br/>(defaults-node.ts: bundled defaults, the /node entry)"]
+    schema["schema/<br/>load.ts · validate.ts<br/><b>loadDocTypesFromString()</b> · parse + validate<br/>(default/: toml → generated defaults.ts at build time)"]
     ontology["ontology/<br/>resolve.ts · motif.ts · affix.ts<br/><b>resolve()</b> · type identity + inheritance"]
     gen["gen/<br/>scaffold.ts · template.ts · compute.ts · placeholder.ts<br/><b>scaffold()</b> · generate new docs"]
     attr["attr/<br/>attrs.ts · yaml.ts<br/>setVal · renameKey · rewrite attrs in place"]
     vocab["types.ts · const.ts<br/>(the shared type vocabulary)"]
 
     subgraph deps["deps"]
-        direction LR
-        twine["twine-utils"]
-        contract["kernel-contract"]
-        caml["caml-mkdn"]
-        parsers["@iarna/toml · js-yaml"]
+        pkgs["twine-utils · kernel-contract · caml-mkdn · @iarna/toml · js-yaml"]
     end
 
     manifests --> schema
     schema --> vocab
-    schema --> parsers
     ontology --> vocab
     gen --> vocab
     gen --> ontology
     gen --> attr
-    ontology --> contract
-    vocab --> twine
-    attr --> caml
-    attr --> twine
-    gen --> caml
-    gen --> twine
+    schema -.-> pkgs
+    ontology -.-> pkgs
+    vocab -.-> pkgs
+    attr -.-> pkgs
+    gen -.-> pkgs
 ```
 
 ## API
@@ -241,17 +233,17 @@ Constants for consumers that want almanac's defaults instead of wiring their own
 - `NODE_TYPE_DEFAULT`: the root/default doctype name (`'doc'`): the semtree root and the `resolve()` fallback.
 - `CASES`: the canonical display-list of `Case` values (re-exported from [`@wikibonsai/twine-utils`](https://github.com/wikibonsai/twine-utils)).
 
-### Default manifests (`/node` entry)
+### Default manifests
 
-The node entry re-exports the full API plus the default type manifests, fs-read from the package's own `src/default/*.toml` (the single source; nothing is inlined to drift). The browser entry stays fs-free.
+The default type manifests are plain constants generated from `default/*.toml` at build time (`yarn gen:defaults`; `yarn verify:defaults` gates drift), so the toml files stay the single source and runtime code needs no fs:
 
 ```ts
 import {
-  DEFAULT_DOC_TOML,    // raw t.doc.toml text ('' when unreadable)
-  DEFAULT_ATTR_TOML,   // raw t.attr.toml text ('' when unreadable)
-  DEFAULT_DOCTYPES,    // the parsed DocTypeData
+  DEFAULT_DOC_TOML,    // raw t.doc.toml text, embedded at build time
+  DEFAULT_ATTR_TOML,   // raw t.attr.toml text, embedded at build time
+  DEFAULT_DOCTYPES,    // the parsed DocTypeData (via the live loader)
   DEFAULT_ATTRTYPES,   // the parsed AttrTypeData
-} from '@wikibonsai/almanac-types/node';
+} from '@wikibonsai/almanac-types';
 ```
 
 ### Resolve

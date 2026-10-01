@@ -17,7 +17,7 @@ import {
   fillPlaceholderData,
 } from '../../src/index';
 
-import { DEFAULT_DOCTYPES, DEFAULT_ATTRTYPES } from '../../src/node';
+import { DEFAULT_DOCTYPES, DEFAULT_ATTRTYPES } from '../../src/index';
 
 import type { DocOpts, DocOptsIndex, DocTypeData, AttrTypeData } from '../../src/index';
 
