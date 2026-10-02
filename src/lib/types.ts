@@ -1,6 +1,6 @@
 /** Shared almanac types: the doctype/attrtype manifest shapes + placeholder data. */
 
-import type { Case } from '@wikibonsai/twine-utils';
+import type * as twine from '@wikibonsai/twine-utils';
 
 // doctypes
 
@@ -43,10 +43,6 @@ export interface DocTypeData {
 
 // how a string is re-cased, for compute values (title), and later attr-key / filename
 // casing. Declared per-attr in t.attr.toml via `case`.
-// the canonical Case union lives in @wikibonsai/twine-utils; imported above for
-// AttrType.case, re-exported here so almanac's type surface is unchanged. (The CASES
-// display-list VALUE lives in const.ts; values don't belong in a types module.)
-export type { Case };
 
 // An attr type, keyed by attr NAME in t.attr.toml (the map is the file). `sync` / `case`
 // are behavior fields; `compute` binds a behavior; `target` / `color` / `directional`
@@ -63,7 +59,7 @@ export interface AttrType {
   // hook + kind live tendr-core-side.
   // (Design: _roadmap/design--compute-functions.md.)
   compute?: string;
-  case?: Case;
+  case?: twine.Case;
   target?: string;
   color?: string;
   directional?: boolean;

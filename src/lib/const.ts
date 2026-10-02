@@ -13,4 +13,3 @@ export const DEFAULT_ID_SIZE      : number = 6;
 export const NODE_TYPE_DEFAULT    : string = 'doc';
 
 // the canonical Case display-list (its Case union TYPE lives in ./types)
-export { CASES } from '@wikibonsai/twine-utils';

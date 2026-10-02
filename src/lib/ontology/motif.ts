@@ -1,6 +1,7 @@
 /** Node + reftype presentation (Motif): the color/icon/class cascade every surface applies. */
 
-import { NODE } from '@wikibonsai/kernel-contract';
+import * as kernel from '@wikibonsai/kernel-contract';
+
 import type { DocOpts, DocOptsIndex, AttrType, AttrTypeData } from '../types';
 import { NODE_TYPE_DEFAULT } from '../const';
 
@@ -32,13 +33,13 @@ export interface Motif {
  * `isCreatable` in almanac's node-derivation family (given a node, derive X).
  */
 export function resolveMotif(
-  node: { state: NODE.STATE; kind?: NODE.KIND; type?: string },
+  node: { state: kernel.NODE.STATE; kind?: kernel.NODE.KIND; type?: string },
   docTypeOpts?: DocOptsIndex,
 ): Motif {
-  if (node.state === NODE.STATE.ZOMBIE) {
+  if (node.state === kernel.NODE.STATE.ZOMBIE) {
     return { classes: ['wb-state--zombie'], muted: true };
   }
-  if (node.kind === NODE.KIND.MEDIA) {
+  if (node.kind === kernel.NODE.KIND.MEDIA) {
     return { classes: ['wb-kind--media'], muted: false };
   }
   const doctype: string = node.type || NODE_TYPE_DEFAULT;

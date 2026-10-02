@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 
-import { applyCase, formatTitle, formatDateTime, formatTimestamp, generateId, compute, CREATE_COMPUTES } from '../../../src/index';
+import { formatDateTime, formatTimestamp, generateId, compute, CREATE_COMPUTES } from '../../../src/index';
+import * as twine from '@wikibonsai/twine-utils';
 import type { AttrType } from '../../../src/index';
 
 
 describe('compute', () => {
 
-  describe('applyCase', () => {
+  describe('twine.applyCase', () => {
 
     const src: string = 'the-quick_brown fox';
     const cases: [string, string][] = [
@@ -23,30 +24,30 @@ describe('compute', () => {
     ];
     for (const [c, expected] of cases) {
       it(`${c} → ${expected}`, () => {
-        assert.strictEqual(applyCase(src, c as any), expected);
+        assert.strictEqual(twine.applyCase(src, c as any), expected);
       });
     }
 
     it('Title Case / Pascal preserve an acronym (does not lowercase the rest)', () => {
-      assert.strictEqual(applyCase('API-docs', 'Title Case'), 'API Docs');
-      assert.strictEqual(applyCase('API-docs', 'PascalCase'), 'APIDocs');
+      assert.strictEqual(twine.applyCase('API-docs', 'Title Case'), 'API Docs');
+      assert.strictEqual(twine.applyCase('API-docs', 'PascalCase'), 'APIDocs');
     });
 
     it("accepts the legacy 'kabob-case' spelling as a kebab-case alias", () => {
-      assert.strictEqual(applyCase(src, 'kabob-case' as any), 'the-quick-brown-fox');
+      assert.strictEqual(twine.applyCase(src, 'kabob-case' as any), 'the-quick-brown-fox');
     });
 
     it('none returns the string untouched', () => {
-      assert.strictEqual(applyCase('Weird_Mix-Case here', 'none'), 'Weird_Mix-Case here');
+      assert.strictEqual(twine.applyCase('Weird_Mix-Case here', 'none'), 'Weird_Mix-Case here');
     });
 
   });
 
-  describe('formatTitle', () => {
+  describe('twine.formatTitle', () => {
 
     it('strips the path + .md, then cases', () => {
-      assert.strictEqual(formatTitle('/vault/tree/entries/my-note.md', 'Title Case'), 'My Note');
-      assert.strictEqual(formatTitle('deep_work-notes', 'kebab-case'), 'deep-work-notes');
+      assert.strictEqual(twine.formatTitle('/vault/tree/entries/my-note.md', 'Title Case'), 'My Note');
+      assert.strictEqual(twine.formatTitle('deep_work-notes', 'kebab-case'), 'deep-work-notes');
     });
 
   });

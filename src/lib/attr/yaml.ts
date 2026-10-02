@@ -1,6 +1,6 @@
 /** Yaml-frontmatter attr primitives: regex over the frontmatter block ONLY. */
 
-import { escapeRegex } from '@wikibonsai/twine-utils';
+import * as twine from '@wikibonsai/twine-utils';
 
 
 /** whether content opens with a CLOSED `---` yaml frontmatter block. */
@@ -39,7 +39,7 @@ export function stripFrontmatter(content: string): string {
 /** a frontmatter `key:` line (single `:`; the `(?!:)` guard excludes caml's `::`),
  *  capturing the rest of the line as the value. */
 export function yamlKeyLineRegex(key: string): RegExp {
-  return new RegExp(`^([^\\S\\n]*${escapeRegex(key)}[^\\S\\n]*:)(?!:)([^\\n]*)$`, 'm');
+  return new RegExp(`^([^\\S\\n]*${twine.escapeRegex(key)}[^\\S\\n]*:)(?!:)([^\\n]*)$`, 'm');
 }
 
 /** read a frontmatter key's value; '' for a declared-but-blank `key:`;
@@ -75,7 +75,7 @@ export function yamlSetVal(
   // `key:` followed by ONLY whitespace to end-of-line = a blank value; under
   // `ifEmpty` a non-blank value must be preserved → no match → null.
   const re: RegExp = opts?.ifEmpty
-    ? new RegExp(`^([^\\S\\n]*${escapeRegex(key)}[^\\S\\n]*:)(?!:)[^\\S\\n]*$`, 'm')
+    ? new RegExp(`^([^\\S\\n]*${twine.escapeRegex(key)}[^\\S\\n]*:)(?!:)[^\\S\\n]*$`, 'm')
     : yamlKeyLineRegex(key);
   if (!re.test(split.frontmatter)) { return null; }
   const safe: string = yamlScalar(value);
@@ -87,7 +87,7 @@ export function yamlSetVal(
 export function yamlRenameKey(oldKey: string, newKey: string, content: string): string {
   const split: { frontmatter: string, body: string } | null = splitFrontmatter(content);
   if (split === null) { return content; }
-  const re: RegExp = new RegExp(`^([^\\S\\n]*)${escapeRegex(oldKey)}([^\\S\\n]*:)(?!:)`, 'gm');
+  const re: RegExp = new RegExp(`^([^\\S\\n]*)${twine.escapeRegex(oldKey)}([^\\S\\n]*:)(?!:)`, 'gm');
   const updated: string = split.frontmatter.replace(re, `$1${newKey}$2`);
   if (updated === split.frontmatter) { return content; }
   return updated + split.body;

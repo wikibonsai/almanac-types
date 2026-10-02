@@ -14,7 +14,6 @@ import type { AttrTypeData } from '../types';
 
 // case conversion lives in @wikibonsai/twine-utils (the one canonical Case engine);
 // re-exported so almanac's compute API surface is unchanged.
-export { applyCase, formatTitle } from '@wikibonsai/twine-utils';
 
 // timestamps
 

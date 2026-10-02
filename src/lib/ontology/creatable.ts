@@ -1,4 +1,5 @@
-import { NODE } from '@wikibonsai/kernel-contract';
+import * as kernel from '@wikibonsai/kernel-contract';
+
 import type { DocOpts } from '../types';
 
 /**
@@ -17,7 +18,7 @@ import type { DocOpts } from '../types';
  * branching on `NODE.STATE.*` values pulls no runtime engine.
  * See design--wikiref-hardening.md.
  */
-export function isCreatable(state: NODE.STATE, doctype?: DocOpts): boolean {
+export function isCreatable(state: kernel.NODE.STATE, doctype?: DocOpts): boolean {
   void doctype; // v0: reserved for v2 doctype-aware policy
-  return state === NODE.STATE.ZOMBIE || state === NODE.STATE.VOID;
+  return state === kernel.NODE.STATE.ZOMBIE || state === kernel.NODE.STATE.VOID;
 }
