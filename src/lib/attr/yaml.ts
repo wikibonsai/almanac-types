@@ -36,6 +36,17 @@ export function stripFrontmatter(content: string): string {
   return split ? split.body.replace(/^\n+/, '') : content;
 }
 
+/** The inner YAML text of a leading frontmatter block (between the fences), or null when
+ *  none. Feeds the full-block parse in readAttrs (the open/close fences would otherwise read
+ *  as YAML document markers). */
+export function frontmatterText(content: string): string | null {
+  const split: { frontmatter: string, body: string } | null = splitFrontmatter(content);
+  if (split === null) { return null; }
+  return split.frontmatter
+    .replace(/^---\r?\n/, '')
+    .replace(/\r?\n---\r?\n?$/, '');
+}
+
 /** a frontmatter `key:` line (single `:`; the `(?!:)` guard excludes caml's `::`),
  *  capturing the rest of the line as the value. */
 export function yamlKeyLineRegex(key: string): RegExp {

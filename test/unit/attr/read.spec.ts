@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict';
+
+import { readAttrs } from '../../../src/index';
+
+
+describe('readAttrs', () => {
+
+  it('reads CAML attrs into the caml plane and resolves them', () => {
+    const r = readAttrs(': type :: entry\n: tags :: a\n\nbody');
+    assert.strictEqual(r.caml.type, 'entry');
+    assert.deepStrictEqual(r.yaml, {});
+    assert.strictEqual(r.resolved.type, 'entry');
+  });
+
+  it('reads YAML frontmatter into the yaml plane and resolves them', () => {
+    const r = readAttrs('---\ntype: note\n---\n\nbody');
+    assert.strictEqual(r.yaml.type, 'note');
+    assert.deepStrictEqual(r.caml, {});
+    assert.strictEqual(r.resolved.type, 'note');
+  });
+
+  it('resolves caml-first when a key is in both engines (D7)', () => {
+    const r = readAttrs('---\ntype: fromyaml\n---\n: type :: fromcaml\n\nbody');
+    assert.strictEqual(r.resolved.type, 'fromcaml');
+  });
+
+  it('unions disjoint keys across engines', () => {
+    const r = readAttrs('---\nykey: y\n---\n: ckey :: c\n\nbody');
+    assert.strictEqual(r.resolved.ykey, 'y');
+    assert.strictEqual(r.resolved.ckey, 'c');
+  });
+
+  it('returns empty planes for a doc with no attrs', () => {
+    const r = readAttrs('# Just a heading\n\nbody');
+    assert.deepStrictEqual(r.caml, {});
+    assert.deepStrictEqual(r.yaml, {});
+    assert.deepStrictEqual(r.resolved, {});
+  });
+
+  it('degrades a malformed YAML block to an empty yaml plane without throwing', () => {
+    const r = readAttrs('---\nkey: [unclosed\n---\nbody');
+    assert.deepStrictEqual(r.yaml, {});
+  });
+
+  it('ignores a bare-list YAML frontmatter (not a top-level map)', () => {
+    const r = readAttrs('---\n- a\n- b\n---\nbody');
+    assert.deepStrictEqual(r.yaml, {});
+  });
+
+});
+
+
+describe('readAttrs: yaml frontmatter fidelity (migrated from thresh-scan)', () => {
+
+  const fm = (yaml: string): string => `---\n${yaml}\n---\n\nbody`;
+
+  it('flow lists parse to real arrays, not bracket-strings', () => {
+    assert.deepStrictEqual(readAttrs(fm('tags: [a, b, c]')).yaml.tags, ['a', 'b', 'c']);
+  });
+
+  it('block lists parse to real arrays, items not dropped', () => {
+    assert.deepStrictEqual(readAttrs(fm('tags:\n  - a\n  - b')).yaml.tags, ['a', 'b']);
+  });
+
+  it('nested maps stay nested — inner keys are NOT hoisted to top level', () => {
+    const y = readAttrs(fm('author:\n  name: someone\n  email: x@y.z')).yaml;
+    assert.deepStrictEqual(y.author, { name: 'someone', email: 'x@y.z' });
+    assert.strictEqual(y.name, undefined);
+    assert.strictEqual(y.email, undefined);
+  });
+
+  it('block scalars parse whole — colon-bearing prose does not spawn phantom keys', () => {
+    const y = readAttrs(fm('desc: |\n  first line\n  note: see below')).yaml;
+    assert.strictEqual(y.desc, 'first line\nnote: see below\n');
+    assert.strictEqual(y.note, undefined);
+  });
+
+  it('scalar types still infer: strings, quotes, numbers, bools, null', () => {
+    const y = readAttrs(fm('s: plain\nq: "quoted"\nn: 3\nb: true\nz: null')).yaml;
+    const expected: Record<string, unknown> = { s: 'plain', q: 'quoted', n: 3, b: true, z: null };
+    for (const k of Object.keys(expected)) {
+      assert.deepStrictEqual((y as any)[k], (expected as any)[k]);
+    }
+  });
+
+  it('malformed yaml degrades to empty attrs, never throws', () => {
+    assert.deepStrictEqual(readAttrs(fm('key: [unclosed\n  bad ::: {')).yaml, {});
+  });
+
+  it('non-map yaml docs (bare list/scalar) degrade to empty attrs', () => {
+    assert.deepStrictEqual(readAttrs(fm('- just\n- a list')).yaml, {});
+  });
+
+  it('unquoted [[link]] is yaml nested-list syntax — parses as data', () => {
+    assert.deepStrictEqual(readAttrs(fm('rel: [[a]]')).yaml.rel, [['a']]);
+  });
+
+  it('mixed lists keep raw items in the yaml plane', () => {
+    assert.deepStrictEqual(readAttrs(fm('related:\n  - "[[a]]"\n  - plain text')).yaml.related, ['[[a]]', 'plain text']);
+  });
+
+});

@@ -55,16 +55,26 @@ export {
   renameKey,
   seedAttrIfEmpty,
   initAttrs,
+  readAttrs,
 } from './lib/attr/attrs';
 
 export type {
   MutateOpts,
   AttrEngine,
+  AttrPlanes,
 } from './lib/attr/attrs';
 
 export {
+  splitFrontmatter,
   stripFrontmatter,
+  frontmatterText,
 } from './lib/attr/yaml';
+
+export {
+  stripAttrs,
+  blankAttrs,
+  splitTreeContent,
+} from './lib/attr/strip';
 
 export {
   formatDateTime,

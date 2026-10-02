@@ -1,8 +1,9 @@
 /** Engine-transparent attr mutation: one verb set over BOTH attr engines (CAML `: key :: value` attr lines and YAML `---` frontmatter). */
 
 import * as caml from '@wikibonsai/caml';
+import * as yaml from 'js-yaml';
 
-import { yamlGetVal, yamlSetVal, yamlRenameKey } from './yaml';
+import { frontmatterText, yamlGetVal, yamlSetVal, yamlRenameKey } from './yaml';
 
 
 // Write verbs are content-LAST `(key, ..., content)` per the fleet data-last rule
@@ -22,6 +23,49 @@ export interface MutateOpts {
   engine?: AttrEngine;
   /** write-once: only fill a BLANK value (create-time ctime/id seeding). */
   ifEmpty?: boolean;
+}
+
+/** The three attr planes a read exposes: each engine's raw parse plus the resolved merge.
+ *  `resolved` is the engine-agnostic read used everywhere EXCEPT generation (both engines are
+ *  read, CAML wins a key held in both: caml-first, D7). The raw `caml`/`yaml` planes stay
+ *  available for callers that need one syntax specifically (e.g. yaml-wikilink promotion). */
+export interface AttrPlanes {
+  caml: Record<string, unknown>;
+  yaml: Record<string, unknown>;
+  resolved: Record<string, unknown>;
+}
+
+/**
+ * Read a doc's attrs from BOTH engines into a record. Never throws out of a read: a malformed
+ * CAML or YAML block degrades THAT plane to empty (robust-to-malformed-vaults, as the scan
+ * always was). Only a top-level YAML map yields attrs (bare lists/scalars are not attr data).
+ * Resolution is caml-first (D7): the configured engine does NOT influence read precedence; it
+ * is a generation-only concern.
+ */
+export function readAttrs(content: string): AttrPlanes {
+  let camlData: Record<string, unknown> = {};
+  try {
+    const payload: caml.CamlLoadPayload = caml.load(content);
+    camlData = (payload?.data ?? {}) as Record<string, unknown>;
+  } catch {
+    // expected+recoverable: a malformed CAML block degrades to no caml attrs, never throws.
+  }
+  let yamlData: Record<string, unknown> = {};
+  try {
+    const inner: string | null = frontmatterText(content);
+    if (inner !== null) {
+      const parsed: unknown = yaml.load(inner);
+      // only a top-level map yields attrs; bare lists/scalars are not attr data.
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        yamlData = parsed as Record<string, unknown>;
+      }
+    }
+  } catch {
+    // expected+recoverable: a malformed YAML block degrades to no yaml attrs, never throws.
+  }
+  // caml-first merge: a key held in both engines resolves to its CAML value.
+  const resolved: Record<string, unknown> = { ...yamlData, ...camlData };
+  return { caml: camlData, yaml: yamlData, resolved };
 }
 
 // caml primitives (thin wrappers over @wikibonsai/caml)
