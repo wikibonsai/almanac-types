@@ -71,7 +71,7 @@ export {
 } from './lib/attr/yaml';
 
 export {
-  stripAttrs,
+  strip,
   blankAttrs,
   splitTreeContent,
 } from './lib/attr/strip';

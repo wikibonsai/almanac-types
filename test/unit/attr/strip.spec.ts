@@ -1,21 +1,21 @@
 import assert from 'node:assert/strict';
 
-import { stripAttrs, blankAttrs, splitTreeContent } from '../../../src/index';
+import { strip, blankAttrs, splitTreeContent } from '../../../src/index';
 
 
 describe('strip', () => {
 
-  describe('stripAttrs', () => {
+  describe('strip', () => {
 
     it('removes YAML frontmatter and CAML attr lines, leaving the body', () => {
       assert.strictEqual(
-        stripAttrs('---\ntype: index\n---\n: tags :: a\n\n- [[child]]'),
+        strip('---\ntype: index\n---\n: tags :: a\n\n- [[child]]'),
         '- [[child]]',
       );
     });
 
     it('leaves a body with no attrs unchanged', () => {
-      assert.strictEqual(stripAttrs('- [[a]]\n- [[b]]'), '- [[a]]\n- [[b]]');
+      assert.strictEqual(strip('- [[a]]\n- [[b]]'), '- [[a]]\n- [[b]]');
     });
 
   });
