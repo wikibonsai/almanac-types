@@ -2,6 +2,7 @@
 
 import * as caml from '@wikibonsai/caml';
 import * as yaml from 'js-yaml';
+import type { AttrEngine } from '@wikibonsai/trug-config';
 
 import { frontmatterText, yamlGetVal, yamlSetVal, yamlRenameKey } from './yaml';
 
@@ -14,9 +15,6 @@ import { frontmatterText, yamlGetVal, yamlSetVal, yamlRenameKey } from './yaml';
 // engine handling: auto-detect from content by default; `opts.engine` narrows
 // every read/write to that single engine (a doc holding BOTH yaml frontmatter
 // and caml attrs with `engine: 'caml'` only has its caml touched).
-
-/** which attr syntax an operation targets. */
-export type AttrEngine = 'caml' | 'yaml';
 
 export interface MutateOpts {
   /** narrow to ONE engine; absent = auto-detect from the content. */

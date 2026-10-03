@@ -2,8 +2,9 @@
 
 import * as caml from '@wikibonsai/caml';
 
+import type { AttrEngine } from '@wikibonsai/trug-config';
+
 import { addAffixes } from '../ontology/affix';
-import type { AttrEngine } from '../attr/attrs';
 import { fillPlaceholderData } from './placeholder';
 import type { DocOpts, PlaceholderData } from '../types';
 

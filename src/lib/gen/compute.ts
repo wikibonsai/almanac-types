@@ -68,6 +68,13 @@ export function formatDateTime(date: Date, format: string): string {
 
 // id
 
+/** the frontmatter attr key the durable node id persists under (read on scan, written on create). */
+export const ID_ATTR: string = 'id';
+/** default nanoid alphabet for generated content/node ids (matches vscode-tendr's tendr.attrs.id). */
+export const ID_ALPHABET: string = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+/** default nanoid size for generated content/node ids. */
+export const ID_SIZE: number = 21;
+
 // The VALUE function for the `id` attr (nanoid). UNLIKE the derivations above this is
 // GENERATIVE, not a pure derivation: the id attr is write-ONCE (set on create, never
 // re-derived), so its non-determinism can't cause a save-loop. `alphabet` empty → nanoid's

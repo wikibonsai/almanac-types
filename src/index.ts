@@ -59,7 +59,6 @@ export {
 
 export type {
   MutateOpts,
-  AttrEngine,
   AttrPlanes,
 } from './lib/attr/attrs';
 
@@ -76,6 +75,9 @@ export {
 } from './lib/attr/strip';
 
 export {
+  ID_ATTR,
+  ID_ALPHABET,
+  ID_SIZE,
   formatDateTime,
   formatTimestamp,
   generateId,
