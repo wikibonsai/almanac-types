@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { strip, blankAttrs, splitTreeContent } from '../../../src/index';
+import { strip, blankAttrs, splitMkdnContent } from '../../../src/index';
 
 
 describe('strip', () => {
@@ -85,25 +85,25 @@ describe('blankAttrs', () => {
 });
 
 
-describe('splitTreeContent', () => {
+describe('splitMkdnContent', () => {
 
   it('splits into preserved prefix + outline body (prefix + body === raw)', () => {
     const raw = ': title :: x index\n\n- [[alpha]]';
-    const { prefix, body } = splitTreeContent(raw);
+    const { prefix, body } = splitMkdnContent(raw);
     assert.strictEqual(body, '- [[alpha]]');
     assert.strictEqual(prefix + body, raw);
   });
 
   it('frontmatter rides in the prefix', () => {
     const raw = '---\ntitle: x\n---\n\n- [[alpha]]';
-    const { prefix, body } = splitTreeContent(raw);
+    const { prefix, body } = splitMkdnContent(raw);
     assert.strictEqual(body, '- [[alpha]]');
     assert.strictEqual(prefix + body, raw);
   });
 
   it('EMPTY body: the whole file is prefix (attrs-only index must not lose its title)', () => {
     const raw = ': title :: zombie index\n\n';
-    const { prefix, body } = splitTreeContent(raw);
+    const { prefix, body } = splitMkdnContent(raw);
     assert.strictEqual(body, '');
     assert.strictEqual(prefix, raw);
   });

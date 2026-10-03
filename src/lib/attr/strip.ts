@@ -41,7 +41,7 @@ export function blankAttrs(content: string): string {
  * `prefix + body === raw` always holds. A metadata-only file is ALL prefix (empty-body guard,
  * so the first child-add can't clobber the title).
  */
-export function splitTreeContent(raw: string): { prefix: string; body: string } {
+export function splitMkdnContent(raw: string): { prefix: string; body: string } {
   const body: string = strip(raw);
   if (body === '') return { prefix: raw, body: '' };
   return { prefix: raw.substring(0, raw.indexOf(body)), body };

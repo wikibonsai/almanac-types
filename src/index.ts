@@ -73,7 +73,7 @@ export {
 export {
   strip,
   blankAttrs,
-  splitTreeContent,
+  splitMkdnContent,
 } from './lib/attr/strip';
 
 export {
