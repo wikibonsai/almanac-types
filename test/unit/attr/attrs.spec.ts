@@ -5,7 +5,6 @@ import {
   setVal,
   updateVal,
   renameKey,
-  seedAttrIfEmpty,
   initAttrs,
 } from '../../../src/index';
 import { hasYamlFrontmatter } from '../../../src/lib/attr/yaml';
@@ -538,28 +537,6 @@ describe('attrs', () => {
         );
       });
 
-    });
-
-  });
-
-  // seedAttrIfEmpty must remain a behavior-compatible alias for
-  // setVal(key, value, content, { ifEmpty: true }); its fuller suite
-  // lives in scaffold.spec.ts (create-time seeding context).
-  describe('seedAttrIfEmpty (alias)', () => {
-
-    it('equals setVal w/ ifEmpty (caml blank)', () => {
-      assert.strictEqual(
-        seedAttrIfEmpty('ctime', '2026-01-01', CAML_DOC),
-        setVal('ctime', '2026-01-01', CAML_DOC, { ifEmpty: true }),
-      );
-    });
-
-    it('equals setVal w/ ifEmpty (yaml filled → null)', () => {
-      assert.strictEqual(
-        seedAttrIfEmpty('type', 'note', YAML_DOC),
-        setVal('type', 'note', YAML_DOC, { ifEmpty: true }),
-      );
-      assert.strictEqual(seedAttrIfEmpty('type', 'note', YAML_DOC), null);
     });
 
   });

@@ -192,16 +192,6 @@ export function renameKey(
 }
 
 /**
- * Format-preserving write-ONCE seed (create-time ctime/mtime/vtime): fill `key`
- * with `value` only when it's DECLARED and BLANK, in whichever engine the note
- * uses. Null when absent or already filled, so a copied file / template's
- * explicit values are never clobbered. Alias for `setVal(…, { ifEmpty: true })`.
- */
-export function seedAttrIfEmpty(key: string, value: string, content: string): string | null {
-  return setVal(key, value, content, { ifEmpty: true });
-}
-
-/**
  * Create-time INITIALIZATION of a note's write-once attrs (the "birth" set:
  * id/ctime/mtime/vtime…). For each DECLARED, BLANK key it fills the value via
  * setVal({ ifEmpty }): format-preserving, in whichever engine the note already uses

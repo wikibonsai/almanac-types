@@ -53,7 +53,6 @@ export {
   setVal,
   updateVal,
   renameKey,
-  seedAttrIfEmpty,
   initAttrs,
   readAttrs,
 } from './lib/attr/attrs';
