@@ -17,7 +17,10 @@ function stripCamlAttrs(content: string): string {
 /** Strip the whole attr block, exposing the tree/body portion: compose the two per-engine
  *  strippers (YAML frontmatter, then CAML attr lines), then trim leading blank lines. */
 export function strip(content: string): string {
-  return stripCamlAttrs(stripFrontmatter(content)).replace(/^\n+/, '');
+  const stripCaml: string = stripCamlAttrs(content);
+  const stripYaml: string = stripFrontmatter(stripCaml);
+  const result: string = stripYaml.replace(/^\n+/, '');
+  return result;
 }
 
 /** LINE-PRESERVING attr removal: blank frontmatter/attr lines instead of deleting them, so a
