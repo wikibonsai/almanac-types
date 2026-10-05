@@ -1,0 +1,91 @@
+/**
+ * Durable id (write side): ensure a file's content carries its caudex node id in frontmatter,
+ * so the node keeps the same id across rescans and sessions. The read side is readAttrs;
+ * this is the write direction (id-language -> markdown attr block).
+ */
+
+import type { AttrEngine } from '@wikibonsai/trug-config';
+
+import { ID_ATTR } from '../gen/compute';
+import type { AttrPlanes } from './attrs';
+import { readAttrs } from './attrs';
+
+/** a non-empty string id, else undefined (a valueless `: id ::` or blank `id:` counts as absent). */
+function asId(raw: unknown): string | undefined {
+  return (typeof raw === 'string' && raw.length > 0) ? raw : undefined;
+}
+
+/** checkID's result: the (possibly rewritten) content, the durable id, whether it changed, and an
+ *  `error` set (errors-as-data, NEVER thrown) when the file carries CONFLICTING ids across engines.
+ *  `id` is then the caml-first value the node already resolves to; the consumer's logger/UI decides
+ *  what to do with the conflict. */
+export interface CheckIdResult {
+  content: string;
+  id: string;
+  changed: boolean;
+  error?: string;
+}
+
+/**
+ * Ensure content carries ONE durable id in its frontmatter. If an id is present it is echoed back
+ * untouched (changed=false); otherwise genId() mints one and injectId writes it (CAML colon-line,
+ * or into/onto a YAML block). Pure: genId is injected so callers control generation (e.g. caudex.genID()).
+ *
+ * A file must carry a SINGLE identity. If both engines declare an id and they CONFLICT, that is a
+ * shadow identity (the node already resolves caml-first; the other would flip on an engine switch).
+ * We surface it as DATA on `error` (base is silent; the consumer logs/resolves it), never throw.
+ * Matching ids across both engines are fine (they agree).
+ */
+export function checkID(
+  content: string,
+  engine: AttrEngine,
+  genId: () => string,
+): CheckIdResult {
+  const planes: AttrPlanes = readAttrs(content);
+  const camlId: string | undefined = asId(planes.caml[ID_ATTR]);
+  const yamlId: string | undefined = asId(planes.yaml[ID_ATTR]);
+  if (camlId !== undefined && yamlId !== undefined && camlId !== yamlId) {
+    return {
+      content,
+      id: camlId,   // caml-first: the value the node already resolves to
+      changed: false,
+      error: `conflicting id fields in one file — caml "${camlId}" vs yaml "${yamlId}"`,
+    };
+  }
+  const existing: string | undefined = camlId ?? yamlId;   // caml-first; equal when both present
+  if (existing !== undefined) {
+    return { content, id: existing, changed: false };
+  }
+  const id: string = genId();
+  return { content: injectId(content, id, engine), id, changed: true };
+}
+
+/**
+ * Inject an id attr into content, FORMAT-PRESERVING: fill the blank id in whatever block the note
+ * ACTUALLY uses (a caml `: id ::` OR a yaml `id:` in the leading frontmatter), independent of the
+ * `engine` param: a stale/wrong engine must never leak the other syntax (a caml `: id ::` prepended
+ * above a yaml frontmatter both used the wrong syntax AND pushed the frontmatter off line 1). Only
+ * when the note has NO attr block at all does `engine` decide which one to create.
+ */
+export function injectId(content: string, id: string, engine: AttrEngine): string {
+  // caml blank `: id ::` (incl. prefix-less + pretty key-padding) -> fill in place
+  const camlBlank: RegExp = new RegExp(`^(:? ?${ID_ATTR}[ \\t]*::)[ \\t]*$`, 'm');
+  if (camlBlank.test(content)) {
+    return content.replace(camlBlank, `$1 ${id}`);
+  }
+  // leading YAML frontmatter -> fill a blank `id:`, else insert one after the opening `---`
+  if (content.startsWith('---')) {
+    const endIdx: number = content.indexOf('\n---', 3);
+    if (endIdx !== -1) {
+      const fm: string = content.slice(0, endIdx);
+      const yamlBlank: RegExp = new RegExp(`^([ \\t]*${ID_ATTR}[ \\t]*:)[ \\t]*$`, 'm');
+      if (yamlBlank.test(fm)) {
+        return fm.replace(yamlBlank, `$1 ${id}`) + content.slice(endIdx);
+      }
+      return content.slice(0, 4) + `${ID_ATTR}: ${id}\n` + content.slice(4); // after '---\n'
+    }
+  }
+  // no attr block -> create one in the configured engine
+  if (engine === 'yaml') return `---\n${ID_ATTR}: ${id}\n---\n\n` + content;
+  return `: ${ID_ATTR} :: ${id}\n` + content;
+}

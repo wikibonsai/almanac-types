@@ -63,6 +63,13 @@ export type {
 } from './lib/attr/attrs';
 
 export {
+  checkID,
+  injectId,
+} from './lib/attr/id';
+
+export type { CheckIdResult } from './lib/attr/id';
+
+export {
   splitFrontmatter,
   stripFrontmatter,
   frontmatterText,
