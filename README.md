@@ -238,12 +238,12 @@ Constants for consumers that want almanac's defaults instead of wiring their own
 The default type manifests are plain constants generated from `default/*.toml` at build time (`yarn gen:defaults`; `yarn verify:defaults` gates drift), so the toml files stay the single source and runtime code needs no fs:
 
 ```ts
-import {
-  DEFAULT_DOC_TOML,    // raw t.doc.toml text, embedded at build time
-  DEFAULT_ATTR_TOML,   // raw t.attr.toml text, embedded at build time
-  DEFAULT_DOCTYPES,    // the parsed DocTypeData (via the live loader)
-  DEFAULT_ATTRTYPES,   // the parsed AttrTypeData
-} from '@wikibonsai/almanac-types';
+import * as almanac from '@wikibonsai/almanac-types';
+
+almanac.DEFAULT_DOC_TOML;    // raw t.doc.toml text, embedded at build time
+almanac.DEFAULT_ATTR_TOML;   // raw t.attr.toml text, embedded at build time
+almanac.DEFAULT_DOCTYPES;    // the parsed DocTypeData (via the live loader)
+almanac.DEFAULT_ATTRTYPES;   // the parsed AttrTypeData
 ```
 
 ### Resolve
