@@ -5,7 +5,7 @@ import type { DocOpts } from '../types';
 /**
  * Whether a wikiref target can be CREATED, i.e. hovering/clicking it should offer
  * "click to create" rather than open/preview. The one predicate every ref surface
- * (and the app's descriptor) branches on for zombie/void behaviour.
+ * (and a host's ref descriptor) branches on for zombie/void behaviour.
  *
  * v0 (hardening pass): state-only, behaviour-preserving; zombie|void are creatable,
  * live is not. The `doctype` param is accepted but IGNORED; it is the seam for later

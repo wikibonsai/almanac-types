@@ -70,7 +70,7 @@ export function formatDateTime(date: Date, format: string): string {
 
 /** the frontmatter attr key the durable node id persists under (read on scan, written on create). */
 export const ID_ATTR: string = 'id';
-/** default nanoid alphabet for generated content/node ids (matches vscode-tendr's tendr.attrs.id). */
+/** default nanoid alphabet for generated content/node ids (the alphabet consumers' id settings default to). */
 export const ID_ALPHABET: string = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 /** default nanoid size for generated content/node ids. */
 export const ID_SIZE: number = 21;
