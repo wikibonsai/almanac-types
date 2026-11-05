@@ -226,6 +226,8 @@ const attrData: AttrTypeData = loadAttrTypesFromString(tomlText, '.toml');
 
 Constants for consumers that want almanac's defaults instead of wiring their own:
 
+- `DOCTYPE_FILE`: doctype manifest filename (`'t.doc.toml'`).
+- `ATTRTYPE_FILE`: attrtype manifest filename (`'t.attr.toml'`).
 - `DEFAULT_DOCTYPE_PATH`: default doctype manifest path (`'./t.doc.toml'`).
 - `DEFAULT_ATTRTYPE_PATH`: default attrtype manifest path (`'./t.attr.toml'`).
 - `DEFAULT_ID_ALPHABET`: default alphabet for generated ids (lowercase alphanumerics).
