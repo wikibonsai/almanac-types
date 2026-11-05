@@ -132,7 +132,7 @@ export function scaffold(
     } else if (key === 'id') {
       attrs[key] = placeholder.id ?? '';
     } else {
-      // everything else blank (discoverable); the app/scan stamps durable fields
+      // everything else blank (discoverable); consumers stamp durable fields
       // (id, ctime/mtime) on write; deeper auto-stamping is deferred.
       attrs[key] = '';
     }
