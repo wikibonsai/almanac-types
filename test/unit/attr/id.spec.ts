@@ -41,7 +41,7 @@ describe('checkID', () => {
     assert.strictEqual(readId(res.content), 'fresh1');
   });
 
-  it('fills a blank prefix-less id line (caml_prefix = false)', () => {
+  it('fills a blank prefix-less id line ([attr.caml] prefix = false)', () => {
     const content: string = 'title:: Note\nid::\n\nbody';
     const res = checkID(content, 'caml', () => 'fresh2');
     assert.ok(res.content.includes('id:: fresh2'));

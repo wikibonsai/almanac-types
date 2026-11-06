@@ -16,7 +16,7 @@ export interface ScaffoldResult {
   content: string;               // CAML attr block + body
 }
 
-/** trug `[format]` caml attr-line shape (caml_space / caml_prefix) */
+/** trug `[attr.caml]` attr-line shape (space / prefix) */
 export interface CamlFormat {
   format: 'pretty' | 'pad' | 'none';
   prefix: boolean;
