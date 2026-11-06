@@ -419,6 +419,26 @@ interface MutateOpts {
 }
 ```
 
+#### `readAttrs()`
+
+```ts
+readAttrs(content: string): AttrPlanes
+```
+
+Reads a doc's attrs from BOTH engines into an `AttrPlanes` record: the raw `caml` plane, the raw `yaml` plane, and the `resolved` merge. A read never throws: a malformed CAML or YAML block degrades THAT plane to empty, so vaults with broken blocks stay readable. Only a top-level YAML map yields attrs (bare lists and scalars are not attr data). Resolution is caml-first: a key held in both engines resolves to its CAML value.
+
+- `content`: the document text.
+- returns: an `AttrPlanes` (`{ caml, yaml, resolved }`), each a key-to-value record.
+
+```ts
+readAttrs(': type :: entry\n\n---\ntitle: My Note\n---\nbody');
+// {
+//   caml:     { type: 'entry' },
+//   yaml:     { title: 'My Note' },
+//   resolved: { title: 'My Note', type: 'entry' },  // caml wins a shared key
+// }
+```
+
 #### `getVal()`
 
 ```ts
@@ -497,19 +517,6 @@ renameKey('type', 'kind', ': type :: entry\n');   // ': kind :: entry\n'
 renameKey('type', 'kind', bothDoc);               // renames caml AND yaml
 ```
 
-#### `seedAttrIfEmpty()`
-
-```ts
-seedAttrIfEmpty(key: string, value: string, content: string): string | null
-```
-
-Format-preserving write-ONCE seed (create-time `ctime`/`mtime`/`vtime`): alias for `setVal(key, value, content, { ifEmpty: true })`.
-
-- `key`: the attr key to seed.
-- `value`: the seed value.
-- `content`: the document text.
-- returns: the updated content, or `null` when the key is absent or already filled, so a copied file / template's explicit values are never clobbered.
-
 #### `initAttrs()`
 
 ```ts
@@ -532,6 +539,84 @@ Strips a leading YAML frontmatter block, returning the body with leading newline
 
 - `content`: the document text.
 - returns: the body, or the content unchanged when there is no closed block.
+
+#### `splitFrontmatter()`
+
+```ts
+splitFrontmatter(content: string): { frontmatter: string, body: string } | null
+```
+
+Splits content into its leading YAML frontmatter block and the body that follows. Where `stripFrontmatter` discards the block, this keeps both halves.
+
+- `content`: the document text.
+- returns: `{ frontmatter, body }`, or `null` when there is no closed `---` block.
+
+#### `frontmatterText()`
+
+```ts
+frontmatterText(content: string): string | null
+```
+
+Returns the INNER YAML text of a leading frontmatter block (the text between the `---` fences), feeding a full-block parse. The fences are dropped so they do not read as YAML document markers.
+
+- `content`: the document text.
+- returns: the inner frontmatter text, or `null` when there is no closed block.
+
+#### `blankAttrs()`
+
+```ts
+blankAttrs(content: string): string
+```
+
+LINE-PRESERVING attr removal: blanks the frontmatter and CAML attr lines in place instead of deleting them, so a line-numbered pass (such as a semtree update) stays accurate. It also hides attr wikirefs from index-closure link following.
+
+- `content`: the document text.
+- returns: the content with every attr line blanked, the line count preserved.
+
+#### `splitMkdnContent()`
+
+```ts
+splitMkdnContent(raw: string): { prefix: string; body: string }
+```
+
+Splits raw index-file content into the preserved metadata `prefix` (frontmatter, attr lines, and surrounding blank lines) and the outline `body` that tree operations may rewrite. `prefix + body === raw` always holds. A metadata-only file is ALL prefix, so the first child-add cannot clobber the title.
+
+- `raw`: the raw file content.
+- returns: `{ prefix, body }`.
+
+### Durable id
+
+The write side of the durable caudex node id: ensure a file carries ONE id in its attr block, so the node keeps the same id across rescans and sessions. (`readAttrs` is the matching read side.)
+
+- `ID_ATTR`: the attr key the durable id persists under (`'id'`).
+- `ID_ALPHABET`: the default nanoid alphabet for generated content/node ids (upper + lower alphanumerics).
+- `ID_SIZE`: the default nanoid length for generated content/node ids (`21`).
+
+#### `checkID()`
+
+```ts
+checkID(content: string, engine: AttrEngine, genId: () => string): CheckIdResult
+```
+
+Ensures content carries one durable id in its attr block. An existing id is echoed back untouched (`changed: false`); otherwise `genId()` mints one and `injectId` writes it. Pure: `genId` is injected so the caller controls generation. If both engines declare an id and they CONFLICT, that shadow identity surfaces as DATA on `error` (caml-first value on `id`, never thrown).
+
+- `content`: the document text.
+- `engine`: the attr engine to CREATE a block in when the note has none (`'caml'` | `'yaml'`).
+- `genId`: the id generator the caller supplies.
+- returns: a `CheckIdResult` (`{ content, id, changed, error? }`).
+
+#### `injectId()`
+
+```ts
+injectId(content: string, id: string, engine: AttrEngine): string
+```
+
+Injects an id attr, FORMAT-PRESERVING: fills a blank id in whatever block the note ACTUALLY uses (a caml `: id ::` or a yaml `id:` in the leading frontmatter), independent of `engine`, so a stale engine never leaks the other syntax. Only when the note has NO attr block at all does `engine` decide which one to create.
+
+- `content`: the document text.
+- `id`: the id value to write.
+- `engine`: which engine to create a block in when the note has none.
+- returns: the content with the id written.
 
 ### Compute
 
@@ -559,30 +644,6 @@ compute('nope', {});                             // undefined (unknown name)
 #### `CREATE_COMPUTES`
 
 The create-hook set: the computes whose value seeds at file **creation**, sharing one birth instant (`created` = `modified` = `viewed` at birth): `['created', 'modified', 'viewed']`. `published` is excluded (publishing is its own event); `id` seeds at create too but through the consumer's durable-id channel. Consumers gate their create-time stamping on this set so app + cli can't drift.
-
-#### `applyCase()`
-
-```ts
-applyCase(str: string, c: Case): string
-```
-
-Applies a `Case` to a string (re-exported from [`@wikibonsai/twine-utils`](https://github.com/wikibonsai/twine-utils), the one canonical Case engine).
-
-- `str`: the string to case.
-- `c`: the `Case` to apply.
-- returns: the cased string.
-
-#### `formatTitle()`
-
-```ts
-formatTitle(filename: string, c: Case): string
-```
-
-Derives a display title from a filename per the given `Case` (re-exported from [`@wikibonsai/twine-utils`](https://github.com/wikibonsai/twine-utils)).
-
-- `filename`: the note's base name.
-- `c`: the `Case` to apply.
-- returns: the formatted title.
 
 #### `formatDateTime()`
 
