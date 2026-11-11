@@ -125,7 +125,7 @@ describe('validate', () => {
       const docData: DocTypeData = {
         types: {
           entry: { path: '/' },
-          book: { attrs: ['ghost'] },    // attr-unknown (ghost not in attrData)
+          book: { attrs: ['missing'] },  // attr-unknown (missing not in attrData)
         },
       };
       const result: CheckResult = check(docData, attrData);
