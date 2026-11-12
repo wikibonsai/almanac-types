@@ -50,6 +50,7 @@ export type {
   ScaffoldResult,
   ScaffoldOpts,
   CamlFormat,
+  AttrValue,
 } from './lib/gen/scaffold';
 
 export {

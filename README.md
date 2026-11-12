@@ -137,8 +137,9 @@ A generated note's attrs resolve across three layers and the result always carri
 1. **Inherited schema**: the doctype's ancestors in the type projection (`actualAttrs` with a `project()` chain): root-most first, first occurrence wins position, no duplicates, `!attr` anywhere in the chain excludes that attr globally.
 2. **Own schema**: the doctype's `attrs` list appends after the inherited set (`actualAttrs` output = layers 1+2, passed as `docOpts.attrs`).
 3. **Template attr block**: a template may OPEN with caml attr lines (`splitTemplateAttrs`); they resolve against the schema: template-only keys append (template order), a **non-blank** template value overrides the scaffold default, a blank one is a no-op (the auto-filled `title` survives). `id` is scaffold-owned (a template id value is ignored) and the block is stripped from the body.
+4. **Given attrs**: `scaffoldOpts.attrs` (ordered `[key, value]` pairs, e.g. `tendr add --attr`) merge last: a given value wins, new keys append in input order, and a repeated key becomes a list. A given `id` throws, since the write layer stamps it.
 
-Value precedence, lowest to highest: scaffold defaults (blank keys, auto `title`, `placeholder.id`), then non-blank template values. Attr lines past the first body line are body, not schema.
+Value precedence, lowest to highest: scaffold defaults (blank keys, auto `title`, `placeholder.id`), then non-blank template values, then given attrs. Attr lines past the first body line are body, not schema.
 
 ## System
 
@@ -371,7 +372,7 @@ Generates a new note's skeleton from a doctype's `DocOpts`: content-*generation*
 - `placeholder`: placeholder data (`id`, `date`) for filename + attr fills.
 - `templateBody`: optional template content; a leading attr block resolves against the schema (see [Attr Resolution](#attr-resolution)).
 - `title`: optional explicit title (otherwise derived from the name).
-- `scaffoldOpts`: `ensureId` forces an `id` line into the block (blank unless `placeholder.id`; the write layer stamps the durable id in place); `camlFormat` serializes the attr block through [caml](https://github.com/wikibonsai/caml)'s `dump` in the vault's style (absent means a simple unaligned hand-format).
+- `scaffoldOpts`: `ensureId` forces an `id` line into the block (blank unless `placeholder.id`; the write layer stamps the durable id in place); `camlFormat` serializes the attr block through [caml](https://github.com/wikibonsai/caml)'s `dump` in the vault's style (absent means a simple unaligned hand-format); `attrs` merges caller attrs last (see [Attr Resolution](#attr-resolution)).
 - returns: a `ScaffoldResult` (`filename`, resolved `attrs`, template `body` with the attr block stripped, and assembled `content`).
 
 ```ts

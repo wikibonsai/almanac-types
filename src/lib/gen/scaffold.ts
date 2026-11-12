@@ -11,10 +11,13 @@ import type { DocOpts, PlaceholderData } from '../types';
 
 export interface ScaffoldResult {
   filename: string;              // base name with prefix/suffix applied + placeholders filled
-  attrs: Record<string, string>; // resolved attr keys (schema + template), auto fields stamped
+  attrs: Record<string, AttrValue>; // resolved attr keys (schema + template + given), auto fields stamped
   body: string;                  // template body with any leading attr block STRIPPED
   content: string;               // CAML attr block + body
 }
+
+/** one resolved attr value: a repeated given key becomes a list */
+export type AttrValue = string | string[];
 
 /** trug `[attr.caml]` attr-line shape (space / prefix) */
 export interface CamlFormat {
@@ -38,16 +41,21 @@ export interface ScaffoldOpts {
    *  CAML serializer) in the vault's style; absent = the simple unaligned
    *  hand-format (backward-compatible). Ignored under `engine: 'yaml'`. */
   camlFormat?: CamlFormat;
+  /** caller attrs, merged last in input order: a given value wins, new keys append,
+   *  a repeated key becomes a list. `id` is stamped at write time, so it throws. */
+  attrs?: [string, string][];
 }
 
 /** Serialize an ordered attr map as a `---` YAML frontmatter block. Blank values emit a bare
  *  `key:`; values that aren't plain scalars (contain `: # [ ] { }` etc., a `[[wikilink]]`, edge
  *  whitespace, or a yaml keyword) are double-quoted so the frontmatter round-trips. */
-function dumpYamlFrontmatter(attrs: Record<string, string>): string {
+function dumpYamlFrontmatter(attrs: Record<string, AttrValue>): string {
   const NEEDS_QUOTE: RegExp = /[:#[\]{}&*!|>'"%@`,]|^\s|\s$|^(?:true|false|null|yes|no|~)$/i;
-  const lines: string[] = Object.entries(attrs).map(([key, value]: [string, string]): string => {
+  const scalar = (value: string): string => (NEEDS_QUOTE.test(value) ? JSON.stringify(value) : value);
+  const lines: string[] = Object.entries(attrs).map(([key, value]: [string, AttrValue]): string => {
+    if (Array.isArray(value)) return `${key}:` + value.map((v: string): string => `\n  - ${scalar(v)}`).join('');
     if (value === '') return `${key}:`;
-    return `${key}: ${NEEDS_QUOTE.test(value) ? JSON.stringify(value) : value}`;
+    return `${key}: ${scalar(value)}`;
   });
   return '---\n' + lines.join('\n') + '\n---';
 }
@@ -125,7 +133,7 @@ export function scaffold(
   const keys: string[] = docOpts.attrs === undefined
     ? []
     : (Array.isArray(docOpts.attrs) ? docOpts.attrs : [docOpts.attrs]);
-  const attrs: Record<string, string> = {};
+  const attrs: Record<string, AttrValue> = {};
   for (const key of keys) {
     if (key === 'title') {
       attrs[key] = title ?? unslugify(name);
@@ -139,7 +147,7 @@ export function scaffold(
   }
   // id-presence policy: id in the block regardless of schema, after title
   if (scaffoldOpts?.ensureId && !('id' in attrs)) {
-    const entries: [string, string][] = Object.entries(attrs);
+    const entries: [string, AttrValue][] = Object.entries(attrs);
     const at: number = entries.length > 0 && entries[0][0] === 'title' ? 1 : 0;
     entries.splice(at, 0, ['id', placeholder.id ?? '']);
     for (const key of Object.keys(attrs)) { delete attrs[key]; }
@@ -153,6 +161,18 @@ export function scaffold(
       attrs[key] = value;                             // template-only key appends
     } else if (value !== '') {
       attrs[key] = value;                             // explicit value wins
+    }
+  }
+  // caller attrs: the first occurrence of a key sets it, each repeat extends a list
+  const given: Set<string> = new Set<string>();
+  for (const [key, value] of scaffoldOpts?.attrs ?? []) {
+    if (key === 'id') { throw new Error('scaffold: "id" is stamped at write time and can\'t be given'); }
+    if (!given.has(key)) {
+      given.add(key);
+      attrs[key] = value;
+    } else {
+      const prev: AttrValue = attrs[key];
+      attrs[key] = Array.isArray(prev) ? [...prev, value] : [prev, value];
     }
   }
   const body: string = split.body;
@@ -173,7 +193,7 @@ export function scaffold(
       .replace(/\n+$/, '');
   } else {
     attrBlock = Object.entries(attrs)
-      .map(([key, value]: [string, string]): string => (': ' + key + ' :: ' + value).trimEnd())
+      .map(([key, value]: [string, AttrValue]): string => (': ' + key + ' :: ' + (Array.isArray(value) ? value.join(', ') : value)).trimEnd())
       .join('\n');
   }
   const content: string = attrBlock ? (attrBlock + '\n\n' + body) : body;

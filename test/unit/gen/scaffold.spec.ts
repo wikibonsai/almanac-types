@@ -254,6 +254,59 @@ describe('scaffold', () => {
 
   });
 
+  // caller attrs (e.g. `tendr add --attr`): merged after the schema + template, in input order
+  describe('scaffold opts: attrs', () => {
+
+    it('a given value wins over the schema default (title included)', () => {
+      const res: ScaffoldResult = scaffold({ attrs: ['title', 'tldr'] }, 'foo', {}, undefined, undefined,
+        { attrs: [['title', 'My Note'], ['tldr', 'short']] });
+      assert.deepStrictEqual(res.attrs, { title: 'My Note', tldr: 'short' });
+    });
+
+    it('a given value wins over a template value', () => {
+      const res: ScaffoldResult = scaffold({ attrs: ['title'] }, 'foo', {}, ': status :: wip\n\nbody\n', undefined,
+        { attrs: [['status', 'draft']] });
+      assert.deepStrictEqual(res.attrs, { title: 'foo', status: 'draft' });
+    });
+
+    it('new keys append after the schema + template keys, in input order', () => {
+      const res: ScaffoldResult = scaffold({ attrs: ['title'] }, 'foo', {}, ': status :: wip\n', undefined,
+        { attrs: [['zeta', '1'], ['alpha', '2']] });
+      assert.deepStrictEqual(Object.keys(res.attrs), ['title', 'status', 'zeta', 'alpha']);
+    });
+
+    it('a repeated key becomes a list, in input order', () => {
+      const res: ScaffoldResult = scaffold({ attrs: ['tags'] }, 'foo', {}, undefined, undefined,
+        { attrs: [['tags', 'x'], ['status', 'draft'], ['tags', 'y']] });
+      assert.deepStrictEqual(res.attrs, { tags: ['x', 'y'], status: 'draft' });
+    });
+
+    it('no attrs given → the schema result is unchanged', () => {
+      const res: ScaffoldResult = scaffold({ attrs: ['title'] }, 'foo', {}, undefined, undefined, { attrs: [] });
+      assert.deepStrictEqual(res.attrs, { title: 'foo' });
+    });
+
+    it('caml: a list value serializes as a caml list', () => {
+      const res: ScaffoldResult = scaffold({}, 'foo', {}, undefined, undefined,
+        { attrs: [['tags', 'x'], ['tags', 'y']], camlFormat: { format: 'pretty', prefix: true } });
+      assert.strictEqual(res.content, ': tags ::\n          - x\n          - y\n\n');
+    });
+
+    it('yaml: a list value serializes as a block sequence', () => {
+      const res: ScaffoldResult = scaffold({ attrs: ['title'] }, 'foo', {}, undefined, 'Foo',
+        { attrs: [['tags', 'x'], ['tags', 'a: b']], engine: 'yaml' });
+      assert.strictEqual(res.content, '---\ntitle: Foo\ntags:\n  - x\n  - "a: b"\n---\n\n');
+    });
+
+    it('error; id is stamped at write time, so a given id throws', () => {
+      assert.throws(
+        () => scaffold({ attrs: ['title'] }, 'foo', {}, undefined, undefined, { attrs: [['id', 'abc']] }),
+        /scaffold: "id" is stamped at write time and can't be given/,
+      );
+    });
+
+  });
+
   // body-side placeholder fill: fills :title + the date vocab GLOBALLY (headings,
   // repeated tokens); filenames use fillPlaceholderData (first occurrence only).
   // :id is never filled; the durable id is stamped at write-time into the attr
