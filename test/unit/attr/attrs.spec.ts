@@ -6,6 +6,7 @@ import {
   updateVal,
   renameKey,
   initAttrs,
+  setAttrs,
 } from '../../../src/index';
 import { hasYamlFrontmatter } from '../../../src/lib/attr/yaml';
 
@@ -604,5 +605,73 @@ describe('initAttrs (create-time seed of declared-blank attrs)', () => {
     const doc: string = 'plain body, no attrs';
     assert.strictEqual(initAttrs({ id: 'abc', ctime: '2026-01-01' }, doc), doc);
   });
+
+});
+
+describe('setAttrs (change-only overwrite of declared attrs)', () => {
+
+  interface SetAttrsCase {
+    name: string;
+    values: Record<string, string>;
+    content: string;
+    expd: string | null;
+  }
+
+  const cases: SetAttrsCase[] = [
+    {
+      name: 'overwrites every declared caml key, filled or blank',
+      values: { mtime: '2026-01-02', vtime: '2026-01-03' },
+      content: ': mtime :: 2026-01-01\n: vtime ::\n\nbody',
+      expd: ': mtime :: 2026-01-02\n: vtime :: 2026-01-03\n\nbody',
+    },
+    {
+      name: 'overwrites declared yaml keys',
+      values: { mtime: '2026-01-02' },
+      content: '---\nmtime: 2026-01-01\n---\nbody',
+      expd: '---\nmtime: 2026-01-02\n---\nbody',
+    },
+    {
+      name: 'auto-detects the engine per key',
+      values: { mtime: '2026-01-02', vtime: '2026-01-03' },
+      content: '---\nmtime: 2026-01-01\n---\n: vtime :: 2026-01-01\n\nbody',
+      expd: '---\nmtime: 2026-01-02\n---\n: vtime :: 2026-01-03\n\nbody',
+    },
+    {
+      name: 'skips undeclared keys (never injects) while writing the declared ones',
+      values: { mtime: '2026-01-02', ctime: '2026-01-02' },
+      content: ': mtime :: 2026-01-01\n\nbody',
+      expd: ': mtime :: 2026-01-02\n\nbody',
+    },
+    {
+      name: 'null when no key is declared',
+      values: { mtime: '2026-01-02' },
+      content: 'plain body, no attrs',
+      expd: null,
+    },
+    {
+      name: 'null when every declared value is already equal (save-loop-safe)',
+      values: { mtime: '2026-01-01', vtime: '2026-01-01' },
+      content: ': mtime :: 2026-01-01\n: vtime :: 2026-01-01\n\nbody',
+      expd: null,
+    },
+    {
+      name: 'a mix of equal and changed values writes only the changed one',
+      values: { mtime: '2026-01-01', vtime: '2026-01-03' },
+      content: ': mtime :: 2026-01-01\n: vtime :: 2026-01-01\n\nbody',
+      expd: ': mtime :: 2026-01-01\n: vtime :: 2026-01-03\n\nbody',
+    },
+    {
+      name: 'null for an empty value map',
+      values: {},
+      content: ': mtime :: 2026-01-01\n\nbody',
+      expd: null,
+    },
+  ];
+
+  for (const c of cases) {
+    it(c.name, () => {
+      assert.strictEqual(setAttrs(c.values, c.content), c.expd);
+    });
+  }
 
 });

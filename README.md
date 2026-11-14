@@ -531,6 +531,25 @@ Create-time initialization of a note's write-once attrs (the "birth" set: id/cti
 - `content`: the document text.
 - returns: the content with every applicable seed applied (never null; it applies what it can).
 
+#### `setAttrs()`
+
+```ts
+setAttrs(attrs: Record<string, string>, content: string): string | null
+```
+
+Change-only overwrite of a note's declared attrs (the save / focus stamp set: mtime, vtime). For each DECLARED key whose value differs it writes the value, format-preserving, in whichever engine the note already uses (auto-detected per key). Absent keys are skipped; it never injects. The multi-key `updateVal()`, paired with `compute()` the way `initAttrs()` is at create.
+
+- `attrs`: the key-to-value map to write.
+- `content`: the document text.
+- returns: the updated content, or `null` when nothing changed (no key declared, or every declared value already equal).
+
+```ts
+setAttrs({ mtime: '2026-01-02', vtime: '2026-01-02' }, ': mtime :: 2026-01-01\n: vtime ::\n');
+// ': mtime :: 2026-01-02\n: vtime :: 2026-01-02\n'
+setAttrs({ mtime: '2026-01-01' }, ': mtime :: 2026-01-01\n');   // null (no change)
+setAttrs({ mtime: '2026-01-01' }, 'body');                       // null (never injects)
+```
+
 #### `stripFrontmatter()`
 
 ```ts

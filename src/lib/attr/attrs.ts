@@ -221,3 +221,19 @@ export function initAttrs(attrs: Record<string, string>, content: string): strin
   }
   return out;
 }
+
+/**
+ * Change-only OVERWRITE of a note's declared attrs (the save / focus stamp set:
+ * mtime, vtime…). For each DECLARED key (blank or filled) it writes the value via
+ * setVal: format-preserving, in whichever engine the note already uses (auto-detected
+ * per key). Absent keys are skipped (never injects). Null when nothing changed, so a
+ * caller never writes a no-op (no save-loop).
+ */
+export function setAttrs(attrs: Record<string, string>, content: string): string | null {
+  let out: string = content;
+  for (const [key, value] of Object.entries(attrs)) {
+    const next: string | null = setVal(key, value, out);
+    if (next !== null) { out = next; }
+  }
+  return (out !== content) ? out : null;
+}

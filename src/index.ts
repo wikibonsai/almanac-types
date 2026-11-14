@@ -59,6 +59,7 @@ export {
   updateVal,
   renameKey,
   initAttrs,
+  setAttrs,
   readAttrs,
 } from './lib/attr/attrs';
 
