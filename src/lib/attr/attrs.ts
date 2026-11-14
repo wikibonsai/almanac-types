@@ -23,30 +23,42 @@ export interface MutateOpts {
   ifEmpty?: boolean;
 }
 
+/** One engine's read failure, surfaced as data: the engine whose plane degraded to empty
+ *  and the parser's original message. The consumer (logger / UI) decides what to do with it. */
+export interface AttrReadError {
+  engine: AttrEngine;
+  message: string;
+}
+
 /** The three attr planes a read exposes: each engine's raw parse plus the resolved merge.
  *  `resolved` is the engine-agnostic read used everywhere EXCEPT generation (both engines are
  *  read, CAML wins a key held in both: caml-first, D7). The raw `caml`/`yaml` planes stay
- *  available for callers that need one syntax specifically (e.g. yaml-wikilink promotion). */
+ *  available for callers that need one syntax specifically (e.g. yaml-wikilink promotion).
+ *  `errors` carries each engine whose parse failed (empty when both planes read clean). */
 export interface AttrPlanes {
   caml: Record<string, unknown>;
   yaml: Record<string, unknown>;
   resolved: Record<string, unknown>;
+  errors: AttrReadError[];
 }
 
 /**
  * Read a doc's attrs from BOTH engines into a record. Never throws out of a read: a malformed
  * CAML or YAML block degrades THAT plane to empty (robust-to-malformed-vaults, as the scan
- * always was). Only a top-level YAML map yields attrs (bare lists/scalars are not attr data).
- * Resolution is caml-first (D7): the configured engine does NOT influence read precedence; it
- * is a generation-only concern.
+ * always was) and the failure is kept as data on `errors` (engine + original message), so the
+ * consumer can report it. Only a top-level YAML map yields attrs (bare lists/scalars are not
+ * attr data). Resolution is caml-first (D7): the configured engine does NOT influence read
+ * precedence; it is a generation-only concern.
  */
 export function readAttrs(content: string): AttrPlanes {
+  const errors: AttrReadError[] = [];
   let camlData: Record<string, unknown> = {};
   try {
     const payload: caml.CamlLoadPayload = caml.load(content);
     camlData = (payload?.data ?? {}) as Record<string, unknown>;
-  } catch {
-    // expected+recoverable: a malformed CAML block degrades to no caml attrs, never throws.
+  } catch (e: unknown) {
+    // errors-as-data: a malformed CAML block degrades to no caml attrs; the failure rides on `errors`.
+    errors.push({ engine: 'caml', message: e instanceof Error ? e.message : String(e) });
   }
   let yamlData: Record<string, unknown> = {};
   try {
@@ -58,12 +70,13 @@ export function readAttrs(content: string): AttrPlanes {
         yamlData = parsed as Record<string, unknown>;
       }
     }
-  } catch {
-    // expected+recoverable: a malformed YAML block degrades to no yaml attrs, never throws.
+  } catch (e: unknown) {
+    // errors-as-data: a malformed YAML block degrades to no yaml attrs; the failure rides on `errors`.
+    errors.push({ engine: 'yaml', message: e instanceof Error ? e.message : String(e) });
   }
   // caml-first merge: a key held in both engines resolves to its CAML value.
   const resolved: Record<string, unknown> = { ...yamlData, ...camlData };
-  return { caml: camlData, yaml: yamlData, resolved };
+  return { caml: camlData, yaml: yamlData, resolved, errors };
 }
 
 // caml primitives (thin wrappers over @wikibonsai/caml)
@@ -77,7 +90,7 @@ function camlValToString(value: null | boolean | number | bigint | Date | string
 /** read a caml key's value as string(s); undefined when absent, or blank
  *  (caml resolves a valueless `: key ::` to no value). */
 function camlGetVal(content: string, key: string): string | string[] | undefined {
-  const value: ReturnType<typeof caml.getVal> = caml.getVal(content, key);
+  const value: ReturnType<typeof caml.getVal> = caml.getVal(key, content);
   if (value === undefined) { return undefined; }
   return Array.isArray(value) ? value.map(camlValToString) : camlValToString(value);
 }

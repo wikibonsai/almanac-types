@@ -426,10 +426,10 @@ interface MutateOpts {
 readAttrs(content: string): AttrPlanes
 ```
 
-Reads a doc's attrs from BOTH engines into an `AttrPlanes` record: the raw `caml` plane, the raw `yaml` plane, and the `resolved` merge. A read never throws: a malformed CAML or YAML block degrades THAT plane to empty, so vaults with broken blocks stay readable. Only a top-level YAML map yields attrs (bare lists and scalars are not attr data). Resolution is caml-first: a key held in both engines resolves to its CAML value.
+Reads a doc's attrs from BOTH engines into an `AttrPlanes` record: the raw `caml` plane, the raw `yaml` plane, the `resolved` merge, and `errors`. A read never throws: a malformed CAML or YAML block degrades THAT plane to empty, so vaults with broken blocks stay readable, and the failure is kept as data in `errors` (one `{ engine, message }` per failed engine, the parser's original message preserved) so the caller can report it. `errors` is empty when both planes read clean. Only a top-level YAML map yields attrs (bare lists and scalars are not attr data). Resolution is caml-first: a key held in both engines resolves to its CAML value.
 
 - `content`: the document text.
-- returns: an `AttrPlanes` (`{ caml, yaml, resolved }`), each a key-to-value record.
+- returns: an `AttrPlanes` (`{ caml, yaml, resolved, errors }`); the planes are key-to-value records, `errors` an `AttrReadError[]`.
 
 ```ts
 readAttrs(': type :: entry\n\n---\ntitle: My Note\n---\nbody');
@@ -437,6 +437,7 @@ readAttrs(': type :: entry\n\n---\ntitle: My Note\n---\nbody');
 //   caml:     { type: 'entry' },
 //   yaml:     { title: 'My Note' },
 //   resolved: { title: 'My Note', type: 'entry' },  // caml wins a shared key
+//   errors:   [],
 // }
 ```
 

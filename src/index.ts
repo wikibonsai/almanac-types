@@ -65,6 +65,7 @@ export {
 export type {
   MutateOpts,
   AttrPlanes,
+  AttrReadError,
 } from './lib/attr/attrs';
 
 export {

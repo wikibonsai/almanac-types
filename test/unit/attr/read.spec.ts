@@ -42,6 +42,32 @@ describe('readAttrs', () => {
     assert.deepStrictEqual(r.yaml, {});
   });
 
+  it('reports no errors for a well-formed doc', () => {
+    const r = readAttrs(': type :: entry\n\n---\ntitle: My Note\n---\nbody');
+    assert.deepStrictEqual(r.errors, []);
+  });
+
+  it('failure: a malformed YAML block surfaces the parse failure as data on errors', () => {
+    const r = readAttrs('---\nkey: [unclosed\n---\nbody');
+    assert.strictEqual(r.errors.length, 1);
+    assert.strictEqual(r.errors[0].engine, 'yaml');
+    assert.ok(r.errors[0].message.length > 0, 'original parse message is preserved');
+    // the other plane is untouched by the failure
+    assert.deepStrictEqual(r.caml, {});
+  });
+
+  it('failure: a non-string content fails BOTH engines as data, one entry per engine, never throws', () => {
+    // caml.load never throws on a string, so a non-string is the one input that reaches its catch
+    const r = readAttrs(undefined as unknown as string);
+    assert.deepStrictEqual(r.caml, {});
+    assert.deepStrictEqual(r.yaml, {});
+    assert.deepStrictEqual(r.resolved, {});
+    assert.deepStrictEqual(r.errors.map((e) => e.engine), ['caml', 'yaml']);
+    for (const e of r.errors) {
+      assert.ok(e.message.length > 0, `${e.engine}: original error message is preserved`);
+    }
+  });
+
   it('ignores a bare-list YAML frontmatter (not a top-level map)', () => {
     const r = readAttrs('---\n- a\n- b\n---\nbody');
     assert.deepStrictEqual(r.yaml, {});
