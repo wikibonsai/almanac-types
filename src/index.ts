@@ -95,12 +95,17 @@ export {
   formatTimestamp,
   generateId,
   compute,
-  CREATE_COMPUTES,
+  DEFAULT_COMPUTES,
   isOpenableUri,
   openAttrKey,
   resolveOpenTarget,
 } from './lib/gen/compute';
-export type { ComputeContext, ComputeOpts, OpenTarget } from './lib/gen/compute';
+export type {
+  ComputeContext,
+  ComputeFn,
+  ComputeOpts,
+  OpenTarget,
+} from './lib/gen/compute';
 
 export {
   prefixes,

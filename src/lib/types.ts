@@ -52,12 +52,9 @@ export interface AttrType {
   // "string | wiki"). Drives instance schema validation (validateInstanceAttrs).
   type?: string;
   sync?: string;
-  // binds this attr to a compute-FUNCTION (by name) from the function index, e.g.
-  // `compute = "created"` stamps a creation timestamp, `compute = "open"` makes the attr's
-  // URI OS-openable. Always a function-name string; params ride as sibling keys (typed
-  // below, so a row is directly assignable as `compute()`'s ComputeOpts) and the function's
-  // hook + kind live tendr-core-side.
-  // (Design: _roadmap/design--compute-functions.md.)
+  // binds this attr to a compute fn by name (DEFAULT_COMPUTES), e.g. `compute = "created"`
+  // stamps a creation timestamp, `compute = "open"` makes the attr's URI OS-openable.
+  // Params ride as sibling keys (typed below), so a row is directly a ComputeOpts.
   compute?: string;
   case?: twine.Case;
   target?: string;

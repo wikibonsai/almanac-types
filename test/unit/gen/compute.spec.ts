@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict';
 
-import { formatDateTime, formatTimestamp, generateId, compute, CREATE_COMPUTES } from '../../../src/index';
+import {
+  formatDateTime,
+  formatTimestamp,
+  generateId,
+  compute,
+  DEFAULT_COMPUTES,
+} from '../../../src/index';
 import * as twine from '@wikibonsai/twine-utils';
-import type { AttrType } from '../../../src/index';
+import type { AttrType, ComputeFn } from '../../../src/index';
 
 
 describe('compute', () => {
@@ -151,65 +157,137 @@ describe('compute', () => {
 
   });
 
-  // the registry: compute-NAME (from a t.attr.toml row's `compute =`) → value fn,
-  // with the row itself as the params object (sibling keys) + a caller-supplied ctx.
-  // This is the dispatch consumers (app file-ops, cli add) drive instead of
-  // hand-wiring per-attr calls: schema says so, not code.
-  describe('compute (the compute-fn registry)', () => {
+  // compute: the schema's rows say WHICH attrs get a value (`compute = "<name>"`, the row
+  // itself as the params); the caller says WHEN, by the registry it passes.
+  describe('compute (the attr rows whose compute is in the given registry)', () => {
+
+    const NOW: Date = new Date(2026, 0, 2, 3, 4, 5);
+    const STAMP: string = formatTimestamp(NOW);
+    const shout: ComputeFn = (): string => 'HI';
+    const D: Readonly<Record<string, ComputeFn>> = DEFAULT_COMPUTES;
+    const CREATE: Record<string, ComputeFn> = {
+      created: D.created,
+      modified: D.modified,
+      viewed: D.viewed,
+    };
+
+    interface ComputeCase {
+      name: string;
+      attrTypes: Record<string, AttrType>;
+      ctx?: { date?: Date };
+      computes?: Record<string, ComputeFn>;
+      expd: Record<string, string>;
+    }
+
+    const cases: ComputeCase[] = [
+      {
+        name: 'create: empty attrTypes → almanac\'s default trio',
+        attrTypes: {},
+        computes: CREATE,
+        expd: { ctime: STAMP, mtime: STAMP, vtime: STAMP },
+      },
+      {
+        name: 'save: a one-compute registry stamps only its rows',
+        attrTypes: {},
+        computes: { modified: D.modified },
+        expd: { mtime: STAMP },
+      },
+      {
+        name: 'default registry: each timestamp compute stamps formatTimestamp(ctx.date)',
+        attrTypes: {
+          a: { type: 'timestamp', compute: 'created' },
+          b: { type: 'timestamp', compute: 'modified' },
+          c: { type: 'timestamp', compute: 'viewed' },
+          d: { type: 'timestamp', compute: 'published' },
+        },
+        expd: { a: STAMP, b: STAMP, c: STAMP, d: STAMP },
+      },
+      {
+        name: 'no ctx.date → timestamps are skipped (almanac never reads the clock)',
+        attrTypes: {},
+        ctx: {},
+        computes: CREATE,
+        expd: {},
+      },
+      {
+        name: 'custom keys bound to registered computes keep their names',
+        attrTypes: {
+          born: { type: 'timestamp', compute: 'created' },
+          seen: { type: 'timestamp', compute: 'viewed' },
+        },
+        computes: CREATE,
+        expd: { born: STAMP, seen: STAMP },
+      },
+      {
+        name: 'rows bound to unregistered computes, or none, are skipped',
+        attrTypes: {
+          ptime: { type: 'timestamp', compute: 'published' },
+          title: { type: 'string' },
+          mtime: { type: 'timestamp', compute: 'modified' },
+        },
+        computes: CREATE,
+        expd: { mtime: STAMP },
+      },
+      {
+        name: 'declared attrTypes without matching rows → nothing (no default fallback)',
+        attrTypes: { title: { type: 'string' } },
+        computes: CREATE,
+        expd: {},
+      },
+      {
+        name: 'unregistered names are skipped (`open` resolves, it does not compute)',
+        attrTypes: {
+          a: { type: 'string', compute: 'nope' },
+          b: { type: 'string', compute: 'open' },
+          c: { type: 'string', compute: 'toString' },
+        },
+        expd: {},
+      },
+      {
+        name: 'a registered fn computes its rows',
+        attrTypes: { greeting: { type: 'string', compute: 'shout' } },
+        computes: { ...DEFAULT_COMPUTES, shout },
+        expd: { greeting: 'HI' },
+      },
+    ];
+
+    for (const c of cases) {
+      it(c.name, () => {
+        const ctx: { date?: Date } = c.ctx ?? { date: NOW };
+        assert.deepStrictEqual(compute(c.attrTypes, ctx, c.computes), c.expd);
+      });
+    }
 
     describe('id', () => {
 
-      it('dispatches to generateId with defaults', () => {
-        const id: string | undefined = compute('id', {});
-        assert.ok(id);
-        assert.match(id!, /^[A-Za-z0-9_-]{21}$/);
+      it('generates a 21-char nanoid by default', () => {
+        const row: AttrType = { type: 'string', compute: 'id' };
+        const out: Record<string, string> = compute({ id: row }, {});
+        assert.match(out.id, /^[A-Za-z0-9_-]{21}$/);
       });
 
-      it('row params steer generation: an AttrType row IS assignable as the opts', () => {
-        const row: AttrType = { type: 'string', compute: 'id', size: 8 } as AttrType;
-        const id: string | undefined = compute('id', {}, row);   // no cast: ComputeOpts is all-optional
-        assert.strictEqual(id!.length, 8);
-      });
-
-      it('custom alphabet rides the row too', () => {
-        const id: string | undefined = compute('id', {}, { alphabet: 'ab', size: 12 });
-        assert.match(id!, /^[ab]{12}$/);
+      it('row params steer generation: the row IS the opts', () => {
+        const row: AttrType = {
+          type: 'string', compute: 'id', size: 12, alphabet: 'ab',
+        } as AttrType;
+        const out: Record<string, string> = compute({ id: row }, {});
+        assert.match(out.id, /^[ab]{12}$/);
       });
 
     });
 
-    describe('timestamps (created / modified / viewed / published)', () => {
-
-      const date: Date = new Date(2026, 8, 15, 10, 4, 5);
-
-      for (const name of ['created', 'modified', 'viewed', 'published']) {
-        it(`${name} → formatTimestamp(ctx.date)`, () => {
-          assert.strictEqual(compute(name, { date }), formatTimestamp(date));
-        });
-      }
-
-      it('no ctx.date → undefined (almanac never reads the clock, for determinism)', () => {
-        assert.strictEqual(compute('created', {}), undefined);
-      });
-
+    it('DEFAULT_COMPUTES registers the four timestamps and id', () => {
+      assert.deepStrictEqual(
+        Object.keys(DEFAULT_COMPUTES).sort(),
+        ['created', 'id', 'modified', 'published', 'viewed'],
+      );
     });
 
-    it('unknown compute name → undefined (caller skips the attr)', () => {
-      assert.strictEqual(compute('nope', { date: new Date(2026, 0, 1) }), undefined);
-      // `open` is identity-index kind (no create-time value); unregistered for now
-      assert.strictEqual(compute('open', {}), undefined);
-    });
-
-    describe('CREATE_COMPUTES (the create-hook set)', () => {
-
-      it('is the birth trio: created/modified/viewed share one instant at file creation', () => {
-        assert.deepStrictEqual([...CREATE_COMPUTES].sort(), ['created', 'modified', 'viewed']);
-      });
-
-      it('excludes `published`: publishing is its own (future) event, not birth', () => {
-        assert.ok(!CREATE_COMPUTES.includes('published'));
-      });
-
+    it('failure: an invalid date throws instead of stamping NaN text', () => {
+      assert.throws(
+        () => compute({}, { date: new Date(NaN) }, CREATE),
+        /invalid date/,
+      );
     });
 
   });

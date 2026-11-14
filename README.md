@@ -625,27 +625,35 @@ Injects an id attr, FORMAT-PRESERVING: fills a blank id in whatever block the no
 #### `compute()`
 
 ```ts
-compute(name: string, ctx: ComputeContext, opts?: ComputeOpts): string | undefined
+compute(attrTypes: AttrTypeData, ctx: ComputeContext, computes?: Record<string, ComputeFn>): Record<string, string>
 ```
 
-The compute-fn **registry**: dispatches a `compute` name (from a `t.attr.toml` row) to its value function. The schema decides *which* attrs are computed; the caller decides *when* (create/save/view hooks stay consumer-side, as does writing the value into content).
+Computes the values for every attr row whose `compute` name is in `computes`, each off the one `ctx`. The schema decides *which* attrs are computed (`compute = "<name>"` on a `t.attr.toml` row); the caller decides *when*, by the registry it passes. Writing the values into content stays with the caller (pair it with `initAttrs()`).
 
-- `name`: the row's `compute` string. Registered: `id` (generative, write-once) and `created` / `modified` / `viewed` / `published` (which produce `formatTimestamp(ctx.date)`). `open` is resolution-kind (no stampable value) and unregistered.
-- `ctx`: `ComputeContext`, the runtime inputs the *caller* supplies (`date` for the timestamp computes; absent means `undefined`, for determinism: almanac never reads the clock).
-- `opts`: `ComputeOpts` (`{ size?, alphabet? }`), the per-attr compute params. All-optional, so an `AttrType` **row is directly assignable**: pass the row straight through and its sibling keys steer the function.
-- returns: the computed value, or `undefined` when the name is unknown or the ctx lacks what the fn needs (the caller skips stamping that attr).
+- `attrTypes`: the vault's attr types. Empty (an unconfigured vault) falls back to `DEFAULT_ATTRTYPES`.
+- `ctx`: `ComputeContext`, the runtime inputs the caller supplies (`date` for the timestamps; almanac never reads the clock). An invalid date throws.
+- `computes`: the registry, which is also the selection; defaults to `DEFAULT_COMPUTES` (all of them).
+- returns: attr key to computed value. Rows bound to an unregistered compute, or whose fn lacks what it needs (no `ctx.date`), are skipped. Each row is passed to its fn as `ComputeOpts`, so sibling keys (`size`, `alphabet`) steer it.
 
 ```ts
-compute('created', { date: new Date() });        // '2026-09-15 10:04:05 -04:00'
-compute('id', {});                               // 'V1StGXR8_Z5jdHi6B-myT'  (21-char nanoid)
-compute('id', {}, { size: 8, alphabet: 'abc' }); // 'abcbacab'               (row params steer)
-compute('created', {});                          // undefined (no ctx.date)
-compute('nope', {});                             // undefined (unknown name)
+const { created, modified, viewed } = DEFAULT_COMPUTES;
+compute({}, { date: now }, { created, modified, viewed });   // at create
+// { ctime: '2026-01-02 03:04:05 -05:00', mtime: '…', vtime: '…' }
+compute({}, { date: now }, { modified });                    // at save
+// { mtime: '2026-01-02 03:04:05 -05:00' }
+compute({ id: { type: 'string', compute: 'id', size: 8 } }, {});
+// { id: 'V1StGXR8' }
 ```
 
-#### `CREATE_COMPUTES`
+#### `DEFAULT_COMPUTES`
 
-The create-hook set: the computes whose value seeds at file **creation**, sharing one birth instant (`created` = `modified` = `viewed` at birth): `['created', 'modified', 'viewed']`. `published` is excluded (publishing is its own event); `id` seeds at create too but through the consumer's durable-id channel. Consumers gate their create-time stamping on this set so app + cli can't drift.
+The built-in compute registry, compute name to `ComputeFn` (`(ctx, opts?) => string | undefined`): `created` / `modified` / `viewed` / `published`, which share one timestamp fn, plus `id` (nanoid). `open` is not registered: it resolves an existing value (see `resolveOpenTarget()`). Register your own computes by passing an extended map to `compute()`:
+
+```ts
+const computes: Record<string, ComputeFn> = { ...DEFAULT_COMPUTES, shout: () => 'HI' };
+compute({ greeting: { type: 'string', compute: 'shout' } }, {}, computes);
+// { greeting: 'HI' }
+```
 
 #### `formatDateTime()`
 
