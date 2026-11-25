@@ -1,6 +1,7 @@
 # almanac-types
 
 [![A WikiBonsai Project](https://img.shields.io/badge/%F0%9F%8E%8B-A%20WikiBonsai%20Project-brightgreen)](https://github.com/wikibonsai/wikibonsai)
+[![underhood: no magic](https://underhood-badge.netlify.app/badges/code-only.svg)](https://underhood-badge.netlify.app)
 [![NPM package](https://img.shields.io/npm/v/@wikibonsai/almanac-types)](https://npmjs.org/package/@wikibonsai/almanac-types)
 
 `almanac-types` is a type system that reads doctypes (`t.doc.toml`) and attrtypes (`t.attr.toml`) with tree information ([`semtree`](https://github.com/wikibonsai/semtree)). Supports type resolution, affixes, placeholders, and validation. Both TOML and YAML manifest formats are accepted.
@@ -87,8 +88,7 @@ synonym  = { sync = "synonym" }
 title    = { case = "lower case" }
 ```
 
-Keep each entry an inline table (`name = { … }`); if you expand a long one to an
-`[name]` section, those sections must come *after* all inline top-level keys.
+Keep each entry an inline table (`name = { … }`); if you expand a long one to an `[name]` section, those sections must come *after* all inline top-level keys.
 
 #### AttrType Properties
 
@@ -132,44 +132,46 @@ The classic 12-digit zettelkasten id (`YYYYMMDDHHmm`) is composable from the dat
 
 ### Attr Resolution
 
-A generated note's attrs resolve across three layers and the result always carries exactly **one** attrbox:
+A generated note's attrs resolve across four layers and the result always carries exactly **one** attrbox:
 
 1. **Inherited schema**: the doctype's ancestors in the type projection (`actualAttrs` with a `project()` chain): root-most first, first occurrence wins position, no duplicates, `!attr` anywhere in the chain excludes that attr globally.
 2. **Own schema**: the doctype's `attrs` list appends after the inherited set (`actualAttrs` output = layers 1+2, passed as `docOpts.attrs`).
 3. **Template attr block**: a template may OPEN with caml attr lines (`splitTemplateAttrs`); they resolve against the schema: template-only keys append (template order), a **non-blank** template value overrides the scaffold default, a blank one is a no-op (the auto-filled `title` survives). `id` is scaffold-owned (a template id value is ignored) and the block is stripped from the body.
-4. **Given attrs**: `scaffoldOpts.attrs` (ordered `[key, value]` pairs, e.g. `tendr add --attr`) merge last: a given value wins, new keys append in input order, and a repeated key becomes a list. A given `id` throws, since the write layer stamps it.
+4. **Given attrs**: `scaffoldOpts.attrs` (ordered `[key, value]` pairs) merge last: a given value wins, new keys append in input order, and a repeated key becomes a list. A given `id` throws, since the write layer stamps it.
 
 Value precedence, lowest to highest: scaffold defaults (blank keys, auto `title`, `placeholder.id`), then non-blank template values, then given attrs. Attr lines past the first body line are body, not schema.
 
 ## System
 
 ```mermaid
-%% wb:diagram
-%% wb:unbound pkgs
+%% wb:diagram system
+%% wb:unbound consumers
+%% wb:role blue = stateless compute
 flowchart TB
-    manifests["📜 type manifests (t.doc.toml · t.attr.toml)"]
+    consumers["<b>consumers</b><br/>own the manifests, the notes and the tree"]
 
-    schema["schema/<br/>load.ts · validate.ts<br/><b>loadDocTypesFromString()</b> · parse + validate<br/>(default/: toml → generated defaults.ts at build time)"]
-    ontology["ontology/<br/>resolve.ts · motif.ts · affix.ts<br/><b>resolve()</b> · type identity + inheritance"]
-    gen["gen/<br/>scaffold.ts · template.ts · compute.ts · placeholder.ts<br/><b>scaffold()</b> · generate new docs"]
-    attr["attr/<br/>attrs.ts · yaml.ts<br/>setVal · renameKey · rewrite attrs in place"]
-    vocab["types.ts · const.ts<br/>(the shared type vocabulary)"]
-
-    subgraph deps["deps"]
-        pkgs["twine-utils · kernel-contract · caml-mkdn · @iarna/toml · js-yaml"]
+    subgraph work[" "]
+        schema["<b>schema</b><br/>parses and validates manifests<br/>owns: the rule names<hr/><i>src/lib/schema/load.ts, src/lib/schema/validate.ts</i>"]
+        ontology["<b>ontology</b><br/>a note's type, its inherited attrs, its look<br/>owns: type precedence<hr/><i>src/lib/ontology/resolve.ts, src/lib/ontology/ontology.ts, src/lib/ontology/affix.ts, src/lib/ontology/motif.ts, src/lib/ontology/creatable.ts</i>"]
+        gen["<b>gen</b><br/>new note text, computed values<br/>owns: the placeholders, the computes<hr/><i>src/lib/gen/scaffold.ts, src/lib/gen/template.ts, src/lib/gen/compute.ts, src/lib/gen/placeholder.ts</i>"]
+        attr["<b>attr</b><br/>reads and rewrites a note's attrs<br/>owns: caml over yaml precedence<hr/><i>src/lib/attr/attrs.ts, src/lib/attr/yaml.ts, src/lib/attr/id.ts, src/lib/attr/strip.ts</i>"]
+        gen -.-> ontology
+        gen -.-> attr
     end
 
-    manifests --> schema
-    schema --> vocab
-    ontology --> vocab
-    gen --> vocab
-    gen --> ontology
-    gen --> attr
-    schema -.-> pkgs
-    ontology -.-> pkgs
-    vocab -.-> pkgs
-    attr -.-> pkgs
-    gen -.-> pkgs
+    vocab["<b>vocab</b><br/>what a doctype and an attrtype hold<br/>owns: the types, the default manifests<hr/><i>src/lib/types.ts, src/lib/const.ts, src/default/defaults.ts</i>"]
+
+    consumers -->|"manifest text"| schema
+    consumers -->|"filename, parent map"| ontology
+    consumers -->|"doctype, name"| gen
+    consumers -->|"key, value, markdown"| attr
+
+    schema -.-> vocab
+    ontology -.-> vocab
+    gen -.-> vocab
+
+    style work stroke:#5a8fd6,stroke-width:2px,fill:none
+    style consumers stroke-dasharray:6 4,fill:none
 ```
 
 ## API
@@ -229,6 +231,8 @@ Constants for consumers that want almanac's defaults instead of wiring their own
 
 - `DOCTYPE_FILE`: doctype manifest filename (`'t.doc.toml'`).
 - `ATTRTYPE_FILE`: attrtype manifest filename (`'t.attr.toml'`).
+- `DOCTYPE_FILES`: the doctype manifests a vault may hold, in resolution order: `t.doc.toml`, `t.doc.yaml`, `t.doc.yml`, each with its `format` and `ext`.
+- `ATTRTYPE_FILES`: the same for attrtypes: `t.attr.toml`, `t.attr.yaml`, `t.attr.yml`.
 - `DEFAULT_DOCTYPE_PATH`: default doctype manifest path (`'./t.doc.toml'`).
 - `DEFAULT_ATTRTYPE_PATH`: default attrtype manifest path (`'./t.attr.toml'`).
 - `DEFAULT_ID_ALPHABET`: default alphabet for generated ids (lowercase alphanumerics).
