@@ -1,4 +1,4 @@
-/** Attr-block stripping: remove CAML attr lines + YAML frontmatter to expose the tree-outline body. */
+/** Attr-block stripping: remove CAML attr lines + YAML frontmatter. */
 
 import { stripFrontmatter } from './yaml';
 

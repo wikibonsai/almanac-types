@@ -1,19 +1,19 @@
 /** Package defaults: manifest paths, generated-id format, and the root doctype name. */
 
-import type { ConfigFile } from '@wikibonsai/trug-config';
+import type * as trug from '@wikibonsai/trug-config';
 
 /** doctype manifest filename. */
 export const DOCTYPE_FILE         : string = 't.doc.toml';
 /** attrtype manifest filename. */
 export const ATTRTYPE_FILE        : string = 't.attr.toml';
 /** the doctype manifests a vault may hold, in resolution order. */
-export const DOCTYPE_FILES        : readonly ConfigFile[] = [
+export const DOCTYPE_FILES        : readonly trug.ConfigFile[] = [
   { name: DOCTYPE_FILE, format: 'toml', ext: '.toml' },
   { name: 't.doc.yaml', format: 'yaml', ext: '.yaml' },
   { name: 't.doc.yml',  format: 'yaml', ext: '.yml' },
 ];
 /** the attrtype manifests a vault may hold, in resolution order. */
-export const ATTRTYPE_FILES       : readonly ConfigFile[] = [
+export const ATTRTYPE_FILES       : readonly trug.ConfigFile[] = [
   { name: ATTRTYPE_FILE, format: 'toml', ext: '.toml' },
   { name: 't.attr.yaml', format: 'yaml', ext: '.yaml' },
   { name: 't.attr.yml',  format: 'yaml', ext: '.yml' },
@@ -29,5 +29,3 @@ export const DEFAULT_ID_SIZE      : number = 6;
 
 /** the root/default doctype name: semtree root + resolve() fallback. */
 export const NODE_TYPE_DEFAULT    : string = 'doc';
-
-// the canonical Case display-list (its Case union TYPE lives in ./types)

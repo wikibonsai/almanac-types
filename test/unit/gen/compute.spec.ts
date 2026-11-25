@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 
+import * as twine from '@wikibonsai/twine-utils';
+
 import {
   formatDateTime,
   formatTimestamp,
@@ -7,7 +9,6 @@ import {
   compute,
   DEFAULT_COMPUTES,
 } from '../../../src/index';
-import * as twine from '@wikibonsai/twine-utils';
 import type { AttrType, ComputeFn } from '../../../src/index';
 
 

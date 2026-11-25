@@ -39,7 +39,7 @@ describe('motif', () => {
 
   it('the default doctype → just the base doc class (no duplicate)', () => {
     const m = resolveMotif({ state: 'live', type: 'doc' }, opts);
-    assert.deepStrictEqual(m.classes, ['wb-type--doc']);   // === default: base only, not doubled
+    assert.deepStrictEqual(m.classes, ['wb-type--doc']);   // default: base only, not doubled
     assert.strictEqual(m.color, '#31AF31');
     assert.strictEqual(m.icon, undefined);
   });

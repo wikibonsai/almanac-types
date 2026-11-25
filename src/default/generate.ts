@@ -2,10 +2,8 @@
  * Pre-compile step: embed default/t.doc.toml + t.attr.toml ONCE, at build time,
  * into defaults.ts as plain string constants (the parsed DEFAULT_* forms derive
  * from those strings through the live loaders, so parse logic stays
- * single-sourced). Runtime code never touches the filesystem for defaults (the
- * old lib/schema/defaults-node.ts read the toml at import, which forced the
- * fs-quarantined /node entry). Run via `yarn gen:defaults`;
- * `yarn verify:defaults` regenerates and fails on drift.
+ * single-sourced). Runtime code never touches the filesystem for defaults. Run via
+ * `yarn gen:defaults`; `yarn verify:defaults` regenerates and fails on drift.
  */
 
 import fs from 'fs';
@@ -26,18 +24,25 @@ function main(): void {
   const outPath: string = path.join(__dirname, 'defaults.ts');
 
   const out: string = [
-    '/** GENERATED from default/t.doc.toml + t.attr.toml by generate.ts; do not edit. Regen: `yarn gen:defaults` (drift gate: `yarn verify:defaults`). */',
+    '/**',
+    ' * GENERATED from default/t.doc.toml + t.attr.toml by generate.ts; do not edit.',
+    ' * Regen: `yarn gen:defaults` (drift gate: `yarn verify:defaults`).',
+    ' */',
     '',
     'import toml from \'@iarna/toml\';',
     '',
     'import type { DocTypeData, AttrTypeData } from \'../lib/types\';',
     'import { loadDocTypesFromString } from \'../lib/schema/load\';',
     '',
+    '/* eslint-disable @stylistic/max-len -- embedded manifests, aligned comment columns */',
+    '',
     '/** Raw text of the default doctype manifest (t.doc.toml), embedded at build time. */',
     `export const DEFAULT_DOC_TOML: string = ${templateLiteral(docToml)};`,
     '',
     '/** Raw text of the default attrtype manifest (t.attr.toml), embedded at build time. */',
     `export const DEFAULT_ATTR_TOML: string = ${templateLiteral(attrToml)};`,
+    '',
+    '/* eslint-enable @stylistic/max-len */',
     '',
     '/** The default doctype manifest, parsed through the live loader. */',
     'export const DEFAULT_DOCTYPES: DocTypeData = loadDocTypesFromString(DEFAULT_DOC_TOML, \'.toml\');',

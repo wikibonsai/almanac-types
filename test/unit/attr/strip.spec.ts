@@ -54,7 +54,6 @@ describe('strip', () => {
 
 });
 
-
 describe('blankAttrs', () => {
 
   // LINE-PRESERVING removal: the index-closure feeds semtree.update(), whose lint reports
@@ -83,7 +82,6 @@ describe('blankAttrs', () => {
   });
 
 });
-
 
 describe('splitMkdnContent', () => {
 

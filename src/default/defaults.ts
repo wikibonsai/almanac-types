@@ -1,9 +1,14 @@
-/** GENERATED from default/t.doc.toml + t.attr.toml by generate.ts; do not edit. Regen: `yarn gen:defaults` (drift gate: `yarn verify:defaults`). */
+/**
+ * GENERATED from default/t.doc.toml + t.attr.toml by generate.ts; do not edit.
+ * Regen: `yarn gen:defaults` (drift gate: `yarn verify:defaults`).
+ */
 
 import toml from '@iarna/toml';
 
 import type { DocTypeData, AttrTypeData } from '../lib/types';
 import { loadDocTypesFromString } from '../lib/schema/load';
+
+/* eslint-disable @stylistic/max-len -- embedded manifests, aligned comment columns */
 
 /** Raw text of the default doctype manifest (t.doc.toml), embedded at build time. */
 export const DEFAULT_DOC_TOML: string = `#
@@ -98,6 +103,8 @@ synonym  = { type = "wiki",                                                 sync
 title    = { type = "string",                           case = "lower case"                                                      }
 vtime    = { type = "timestamp", compute = "viewed"                                                                              }
 `;
+
+/* eslint-enable @stylistic/max-len */
 
 /** The default doctype manifest, parsed through the live loader. */
 export const DEFAULT_DOCTYPES: DocTypeData = loadDocTypesFromString(DEFAULT_DOC_TOML, '.toml');

@@ -5,15 +5,12 @@ import * as kernel from '@wikibonsai/kernel-contract';
 import type { DocOpts, DocOptsIndex, AttrType, AttrTypeData } from '../types';
 import { NODE_TYPE_DEFAULT } from '../const';
 
-// The doctype's display symbol: an emoji today, a custom svg/url later (discriminated
-// so consumers narrow on the shape, not a magic string).
+/** The doctype's display symbol. */
 export type Icon = { emoji: string } | { url: string };
 
 /**
  * Motif is a node's resolved presentation: the cascade classes + the config-declared
- * color/icon + the zombie dim flag. The ONE shape every surface (tree dot, editor token,
- * hover, link chips, graph) applies, so "what color/icon is this node?" is answered once
- * here instead of re-derived per surface.
+ * color/icon + the zombie dim flag.
  */
 export interface Motif {
   classes: string[];   // state/kind/type cascade classes (wb-state-- / wb-kind-- / wb-type--)
@@ -28,9 +25,8 @@ export interface Motif {
  *   media  → media kind class      (short-circuit)
  *   doc    → the resolved doctype's { color, icon } from t.doc.toml
  *
- * `type` is the ALREADY-RESOLVED doctype (via `resolveDocType`: prefix > attr > path);
- * `docTypeOpts` is the t.doc.toml map so color/icon read from config. Pure; the twin of
- * `isCreatable` in almanac's node-derivation family (given a node, derive X).
+ * `type` is the ALREADY-RESOLVED doctype (via `resolve`: prefix > attr > path);
+ * `docTypeOpts` is the t.doc.toml map so color/icon read from config.
  */
 export function resolveMotif(
   node: { state: kernel.NODE.STATE; kind?: kernel.NODE.KIND; type?: string },

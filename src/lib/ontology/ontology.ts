@@ -1,9 +1,7 @@
 /**
- * The dynamic ontology: type inheritance derived from the garden tree
- * (the almanac<-semtree contract): consumers flatten their semtree into a
- * plain parent-map; `project()` derives each doctype's ancestry chain from
- * it, and `actualAttrs()` folds attrs down that chain. No semtree/caudex
- * dependency in either direction. The pair is one operation in two phases:
+ * The dynamic ontology: type inheritance derived from the garden tree. Consumers
+ * flatten their tree into a plain parent-map; `project()` derives each doctype's
+ * ancestry chain from it, and `actualAttrs()` folds attrs down that chain:
  *
  *   actualAttrs(opts, name, { chain: project(parents, opts)[name] })
  */
@@ -20,19 +18,15 @@ function pinCandidates(doctype: string, opts: DocOpts | undefined, indexPrefix: 
 
 /**
  * Project a supplied semtree onto the doctype hierarchy. `parents` is a `nodeFilename ->
- * parentFilename` map of the WHOLE garden tree (the core builds it from the semtree; the
+ * parentFilename` map of the WHOLE garden tree (the
  * root maps to `''`), and `docTypeOpts` is the flat doctype index (t.doc.toml sections).
  *
- * For each registered doctype it resolves its node (see nodeCandidates), walks the tree
+ * For each registered doctype it resolves its node (see pinCandidates), walks the tree
  * ancestry, and returns the chain of registered-doctype ancestors (root-most first,
  * self last), walking THROUGH but never including non-doctype intermediate nodes (an
  * index/grouping node between `book` and `scifi` contributes nothing). A doctype with no
  * node in the tree resolves to just itself. The index prefix is the `[index]` doctype's
  * `prefix` (default `i.`).
- *
- * The almanac<-semtree contract's projection: the core supplies the tree + caches this
- * skeleton, then feeds each doctype's chain to `actualAttrs`. almanac reads only a
- * plain parent-map: no semtree-package dependency, no index/caudex dependency.
  */
 export function project(
   parents: Record<string, string>,
@@ -74,11 +68,9 @@ export function project(
 
 /**
  * Resolve a doctype's EFFECTIVE attr schema by additive inheritance up its doctype
- * chain. With a projected `chain` (from `project()`) the walk follows the semtree's
- * registered-doctype ancestry; without one it falls back to the flat one-level rule
- * (root + self). The root type applies to everything, so it is always first. Each
- * doctype's list APPENDS (deduped, root-most first); a `!attr` entry anywhere in the
- * chain EXCLUDES that attr ("override by exclusion").
+ * chain. Without a projected `chain` (from `project()`) it is the root + self. The root
+ * type is always first. Each doctype's list APPENDS (deduped, root-most first); a `!attr`
+ * entry anywhere in the chain EXCLUDES that attr.
  *
  * @param typeOpts  - the type options index
  * @param name      - the doctype to resolve

@@ -75,7 +75,7 @@ export const ID_ALPHABET: string = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqr
 /** default nanoid size. */
 export const ID_SIZE: number = 21;
 
-/** a fresh unique id: custom `alphabet` (empty → nanoid default) at `size` length. */
+/** custom `alphabet` (empty → nanoid default) at `size` length. */
 export function generateId(opts: { alphabet?: string; size?: number } = {}): string {
   const size: number = opts.size ?? ID_SIZE;
   const alphabet: string = opts.alphabet ?? '';

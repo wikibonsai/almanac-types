@@ -75,7 +75,6 @@ describe('readAttrs', () => {
 
 });
 
-
 describe('readAttrs: yaml frontmatter fidelity (migrated from thresh-scan)', () => {
 
   const fm = (yaml: string): string => `---\n${yaml}\n---\n\nbody`;

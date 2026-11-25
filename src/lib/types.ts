@@ -17,7 +17,7 @@ export interface DocOpts {
   stem?: string;
   color?: string;
   template?: string;
-  // the doctype's display symbol: an emoji today, eventually custom svg
+  // the doctype's display symbol: an emoji
   icon?: string;
   /** @deprecated Use `icon` instead. */
   emoji?: string;
@@ -41,9 +41,6 @@ export interface DocTypeData {
 
 // attrtypes
 
-// how a string is re-cased, for compute values (title), and later attr-key / filename
-// casing. Declared per-attr in t.attr.toml via `case`.
-
 // An attr type, keyed by attr NAME in t.attr.toml (the map is the file). `sync` / `case`
 // are behavior fields; `compute` binds a behavior; `target` / `color` / `directional`
 // are schema/display props.
@@ -60,7 +57,6 @@ export interface AttrType {
   target?: string;
   color?: string;
   directional?: boolean;
-  // compute params (sibling keys; mirror compute.ts ComputeOpts):
   /** nanoid custom alphabet (`compute = "id"`); empty/absent → url-safe default. */
   alphabet?: string;
   /** nanoid length (`compute = "id"`); absent → 21. */

@@ -1,8 +1,10 @@
-/** Note scaffolding: a new note's filename, attr block, and body from a doctype's DocOpts (+ optional template). */
+/**
+ * Note scaffolding: a new note's filename, attr block, and body from a doctype's DocOpts
+ * (+ optional template).
+ */
 
 import * as caml from '@wikibonsai/caml';
-
-import type { AttrEngine } from '@wikibonsai/trug-config';
+import type * as trug from '@wikibonsai/trug-config';
 
 import { addAffixes } from '../ontology/affix';
 import { fillPlaceholderData } from './placeholder';
@@ -25,21 +27,16 @@ export interface CamlFormat {
   prefix: boolean;
 }
 
-// which attr syntax a new note's block is written in: the same `AttrEngine`
-// the mutate verbs target (defined in ./attrs, re-exported via the index).
-
-/** consumer policy knobs */
 export interface ScaffoldOpts {
   /** `id` ALWAYS in the block, BLANK unless placeholder.id, placed after `title`
    *  when present. The write layer stamps the durable id in place. */
   ensureId?: boolean;
   /** attr-block syntax: `caml` (default) → a `: key :: value` attrbox; `yaml` →
-   *  a leading `---` frontmatter block. Honors the vault's attrEngine so a
-   *  yaml-configured vault creates yaml-native notes. */
-  engine?: AttrEngine;
+   *  a leading `---` frontmatter block. */
+  engine?: trug.AttrEngine;
   /** serialize the CAML attr block through @wikibonsai/caml's dump (the canonical
    *  CAML serializer) in the vault's style; absent = the simple unaligned
-   *  hand-format (backward-compatible). Ignored under `engine: 'yaml'`. */
+   *  hand-format. Ignored under `engine: 'yaml'`. */
   camlFormat?: CamlFormat;
   /** caller attrs, merged last in input order: a given value wins, new keys append,
    *  a repeated key becomes a list. `id` is stamped at write time, so it throws. */
@@ -53,11 +50,14 @@ function dumpYamlFrontmatter(attrs: Record<string, AttrValue>): string {
   const NEEDS_QUOTE: RegExp = /[:#[\]{}&*!|>'"%@`,]|^\s|\s$|^(?:true|false|null|yes|no|~)$/i;
   const scalar = (value: string): string => (NEEDS_QUOTE.test(value) ? JSON.stringify(value) : value);
   const lines: string[] = Object.entries(attrs).map(([key, value]: [string, AttrValue]): string => {
-    if (Array.isArray(value)) return `${key}:` + value.map((v: string): string => `\n  - ${scalar(v)}`).join('');
+    if (Array.isArray(value)) {
+      const items: string[] = value.map((v: string): string => `  - ${scalar(v)}`);
+      return [`${key}:`, ...items].join('\n');
+    }
     if (value === '') return `${key}:`;
     return `${key}: ${scalar(value)}`;
   });
-  return '---\n' + lines.join('\n') + '\n---';
+  return '---\n' + lines.join('\n') + '\n' + '---';
 }
 
 /** a leading single-line caml attr line (`: key :: value`), composed from
@@ -94,27 +94,15 @@ export function splitTemplateAttrs(templateBody: string): {
 }
 
 /**
- * Generate a new note's skeleton from a doctype's `DocOpts`: content-*generation*
- * only; file-*writing* is the caller's job (mirrors the init split).
- *
- * Attr keys come from `docOpts.attrs` (the schema). A template MAY open with an
- * attr block; it RESOLVES against the schema instead of doubling up:
- * template-only keys append after the schema keys, a non-blank
- * template value wins over the scaffold default (except `id`, which stays
- * scaffold-owned, stamped at write-time), and the block is stripped from the
- * body so the result carries exactly ONE attrbox. Auto-fills `title` (from the
- * name) and `id` (from the placeholder); every other key is left blank so it
- * stays discoverable. No `type_tree`/inheritance is consulted here; pass the
- * effective (inherited) list in `docOpts.attrs` (see `actualAttrs`).
+ * Generate a new note's skeleton from a doctype's `DocOpts`; writes no file.
+ * No inheritance is consulted here; pass the effective (inherited) list in
+ * `docOpts.attrs` (see `actualAttrs`).
  *
  * @param docOpts     - the resolved doctype's config
  * @param name        - the new note's base name (caller-normalized)
  * @param placeholder - `{ id, date }` used to fill filename placeholders + the `id` attr
  * @param templateBody - optional template string; a leading attr block resolves as above
- * @param title       - optional explicit `title` attr value (verbatim). When omitted,
- *                      the title is derived by un-slugifying `name`. The caller owns
- *                      title *formatting* (Title Case / kebab / …, a config concern),
- *                      so it can pass the value it wants preserved.
+ * @param title       - optional `title` attr value (verbatim); omitted, `name` un-slugified
  */
 export function scaffold(
   docOpts: DocOpts,
@@ -124,12 +112,10 @@ export function scaffold(
   title?: string,
   scaffoldOpts?: ScaffoldOpts,
 ): ScaffoldResult {
-  // filename: apply the doctype's prefix/suffix, then fill any :id/:date placeholders.
   const filename: string = fillPlaceholderData(
     addAffixes(name, docOpts.prefix, docOpts.suffix),
     placeholder,
   );
-  // attr keys come from the doctype schema (string | string[] | undefined).
   const keys: string[] = docOpts.attrs === undefined
     ? []
     : (Array.isArray(docOpts.attrs) ? docOpts.attrs : [docOpts.attrs]);
@@ -140,8 +126,7 @@ export function scaffold(
     } else if (key === 'id') {
       attrs[key] = placeholder.id ?? '';
     } else {
-      // everything else blank (discoverable); consumers stamp durable fields
-      // (id, ctime/mtime) on write; deeper auto-stamping is deferred.
+      // everything else blank (discoverable)
       attrs[key] = '';
     }
   }
@@ -158,9 +143,9 @@ export function scaffold(
   for (const [key, value] of split.attrs) {
     if (key === 'id') { continue; }                   // scaffold-owned
     if (!(key in attrs)) {
-      attrs[key] = value;                             // template-only key appends
+      attrs[key] = value; // template-only key appends
     } else if (value !== '') {
-      attrs[key] = value;                             // explicit value wins
+      attrs[key] = value; // explicit value wins
     }
   }
   // caller attrs: the first occurrence of a key sets it, each repeat extends a list
@@ -193,7 +178,10 @@ export function scaffold(
       .replace(/\n+$/, '');
   } else {
     attrBlock = Object.entries(attrs)
-      .map(([key, value]: [string, AttrValue]): string => (': ' + key + ' :: ' + (Array.isArray(value) ? value.join(', ') : value)).trimEnd())
+      .map(([key, value]: [string, AttrValue]): string => {
+        const text: string = Array.isArray(value) ? value.join(', ') : value;
+        return (': ' + key + ' :: ' + text).trimEnd();
+      })
       .join('\n');
   }
   const content: string = attrBlock ? (attrBlock + '\n\n' + body) : body;

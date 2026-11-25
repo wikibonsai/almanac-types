@@ -152,8 +152,7 @@ describe('scaffold', () => {
 
   });
 
-  // template-attr RESOLUTION (RULED 2026-09-01): a template MAY open with an
-  // attr block; it resolves against the schema instead of doubling up.
+  // a template may open with an attr block:
   //   - keys: schema order first, template-only keys APPEND after
   //   - values: a non-blank template value WINS over the scaffold default
   //     (except `id`, which stays scaffold-owned, stamped at write-time)

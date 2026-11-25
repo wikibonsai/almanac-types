@@ -1,10 +1,9 @@
-/** @wikibonsai/almanac-types: the public barrel for the type-system API (browser-safe; the /node entry adds the fs-read defaults). */
+/** Public surface. No filesystem dependency. */
 
 export {
   loadDocTypesFromString,
   loadAttrTypesFromString,
 } from './lib/schema/load';
-
 
 export {
   DOCTYPE_FILE,
@@ -35,7 +34,10 @@ export {
   resolveMotif,
   resolveRefMotif,
 } from './lib/ontology/motif';
-export type { Motif, Icon } from './lib/ontology/motif';
+export type {
+  Motif,
+  Icon,
+} from './lib/ontology/motif';
 
 export {
   isTemplate,

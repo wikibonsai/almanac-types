@@ -1,10 +1,9 @@
 /**
- * Durable id (write side): ensure a file's content carries its caudex node id in frontmatter,
- * so the node keeps the same id across rescans and sessions. The read side is readAttrs;
- * this is the write direction (id-language -> markdown attr block).
+ * Durable id (write side): ensure a file's content carries its node id in an attr,
+ * so the node keeps the same id across rescans and sessions. The read side is readAttrs.
  */
 
-import type { AttrEngine } from '@wikibonsai/trug-config';
+import type * as trug from '@wikibonsai/trug-config';
 
 import { ID_ATTR } from '../gen/compute';
 import type { AttrPlanes } from './attrs';
@@ -17,8 +16,7 @@ function asId(raw: unknown): string | undefined {
 
 /** checkID's result: the (possibly rewritten) content, the durable id, whether it changed, and an
  *  `error` set (errors-as-data, NEVER thrown) when the file carries CONFLICTING ids across engines.
- *  `id` is then the caml-first value the node already resolves to; the consumer's logger/UI decides
- *  what to do with the conflict. */
+ *  `id` is then the caml-first value the node already resolves to. */
 export interface CheckIdResult {
   content: string;
   id: string;
@@ -29,16 +27,15 @@ export interface CheckIdResult {
 /**
  * Ensure content carries ONE durable id in its frontmatter. If an id is present it is echoed back
  * untouched (changed=false); otherwise genId() mints one and injectId writes it (CAML colon-line,
- * or into/onto a YAML block). Pure: genId is injected so callers control generation (e.g. caudex.genID()).
+ * or into/onto a YAML block). genId is injected so callers control generation.
  *
  * A file must carry a SINGLE identity. If both engines declare an id and they CONFLICT, that is a
  * shadow identity (the node already resolves caml-first; the other would flip on an engine switch).
- * We surface it as DATA on `error` (base is silent; the consumer logs/resolves it), never throw.
- * Matching ids across both engines are fine (they agree).
+ * It surfaces as DATA on `error`, never a throw. Matching ids across both engines are fine.
  */
 export function checkID(
   content: string,
-  engine: AttrEngine,
+  engine: trug.AttrEngine,
   genId: () => string,
 ): CheckIdResult {
   const planes: AttrPlanes = readAttrs(content);
@@ -67,7 +64,7 @@ export function checkID(
  * above a yaml frontmatter both used the wrong syntax AND pushed the frontmatter off line 1). Only
  * when the note has NO attr block at all does `engine` decide which one to create.
  */
-export function injectId(content: string, id: string, engine: AttrEngine): string {
+export function injectId(content: string, id: string, engine: trug.AttrEngine): string {
   // caml blank `: id ::` (incl. prefix-less + pretty key-padding) -> fill in place
   const camlBlank: RegExp = new RegExp(`^(:? ?${ID_ATTR}[ \\t]*::)[ \\t]*$`, 'm');
   if (camlBlank.test(content)) {

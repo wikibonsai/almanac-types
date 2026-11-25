@@ -1,16 +1,18 @@
-/** Engine-transparent attr mutation: one verb set over BOTH attr engines (CAML `: key :: value` attr lines and YAML `---` frontmatter). */
+/**
+ * Attr reads and writes over BOTH attr engines: CAML `: key :: value` attr lines and
+ * YAML `---` frontmatter.
+ */
+
+import * as yaml from 'js-yaml';
 
 import * as caml from '@wikibonsai/caml';
-import * as yaml from 'js-yaml';
-import type { AttrEngine } from '@wikibonsai/trug-config';
+import type * as trug from '@wikibonsai/trug-config';
 
 import { frontmatterText, yamlGetVal, yamlSetVal, yamlRenameKey } from './yaml';
 
 
-// Write verbs are content-LAST `(key, ..., content)` per the fleet data-last rule
-// (the operation's own args lead, the document string trails; reads stay
-// content-first). All verbs are format-preserving and NEVER inject a key: a doc's
-// declared attrs are the write surface; adding keys is the scaffold/schema layer's job.
+// Writes take `content` last; reads take it first. Writes are format-preserving and
+// NEVER inject a key: adding keys is the scaffold's job.
 //
 // engine handling: auto-detect from content by default; `opts.engine` narrows
 // every read/write to that single engine (a doc holding BOTH yaml frontmatter
@@ -18,22 +20,21 @@ import { frontmatterText, yamlGetVal, yamlSetVal, yamlRenameKey } from './yaml';
 
 export interface MutateOpts {
   /** narrow to ONE engine; absent = auto-detect from the content. */
-  engine?: AttrEngine;
+  engine?: trug.AttrEngine;
   /** write-once: only fill a BLANK value (create-time ctime/id seeding). */
   ifEmpty?: boolean;
 }
 
 /** One engine's read failure, surfaced as data: the engine whose plane degraded to empty
- *  and the parser's original message. The consumer (logger / UI) decides what to do with it. */
+ *  and the parser's original message. */
 export interface AttrReadError {
-  engine: AttrEngine;
+  engine: trug.AttrEngine;
   message: string;
 }
 
 /** The three attr planes a read exposes: each engine's raw parse plus the resolved merge.
- *  `resolved` is the engine-agnostic read used everywhere EXCEPT generation (both engines are
- *  read, CAML wins a key held in both: caml-first, D7). The raw `caml`/`yaml` planes stay
- *  available for callers that need one syntax specifically (e.g. yaml-wikilink promotion).
+ *  `resolved` reads both engines, and CAML wins a key held in both. The raw `caml`/`yaml`
+ *  planes are for callers that need one syntax specifically.
  *  `errors` carries each engine whose parse failed (empty when both planes read clean). */
 export interface AttrPlanes {
   caml: Record<string, unknown>;
@@ -44,11 +45,10 @@ export interface AttrPlanes {
 
 /**
  * Read a doc's attrs from BOTH engines into a record. Never throws out of a read: a malformed
- * CAML or YAML block degrades THAT plane to empty (robust-to-malformed-vaults, as the scan
- * always was) and the failure is kept as data on `errors` (engine + original message), so the
- * consumer can report it. Only a top-level YAML map yields attrs (bare lists/scalars are not
- * attr data). Resolution is caml-first (D7): the configured engine does NOT influence read
- * precedence; it is a generation-only concern.
+ * CAML or YAML block degrades THAT plane to empty and the failure is kept as data on `errors`
+ * (engine + original message). Only a top-level YAML map yields attrs (bare lists/scalars are
+ * not attr data). Resolution is caml-first: the configured engine does NOT influence read
+ * precedence.
  */
 export function readAttrs(content: string): AttrPlanes {
   const errors: AttrReadError[] = [];
@@ -57,7 +57,7 @@ export function readAttrs(content: string): AttrPlanes {
     const payload: caml.CamlLoadPayload = caml.load(content);
     camlData = (payload?.data ?? {}) as Record<string, unknown>;
   } catch (e: unknown) {
-    // errors-as-data: a malformed CAML block degrades to no caml attrs; the failure rides on `errors`.
+    // errors-as-data: a malformed CAML block degrades to no caml attrs
     errors.push({ engine: 'caml', message: e instanceof Error ? e.message : String(e) });
   }
   let yamlData: Record<string, unknown> = {};
@@ -65,16 +65,14 @@ export function readAttrs(content: string): AttrPlanes {
     const inner: string | null = frontmatterText(content);
     if (inner !== null) {
       const parsed: unknown = yaml.load(inner);
-      // only a top-level map yields attrs; bare lists/scalars are not attr data.
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
         yamlData = parsed as Record<string, unknown>;
       }
     }
   } catch (e: unknown) {
-    // errors-as-data: a malformed YAML block degrades to no yaml attrs; the failure rides on `errors`.
+    // errors-as-data: a malformed YAML block degrades to no yaml attrs
     errors.push({ engine: 'yaml', message: e instanceof Error ? e.message : String(e) });
   }
-  // caml-first merge: a key held in both engines resolves to its CAML value.
   const resolved: Record<string, unknown> = { ...yamlData, ...camlData };
   return { caml: camlData, yaml: yamlData, resolved, errors };
 }
@@ -152,10 +150,10 @@ function updateOneEngine(
   key: string,
   value: string,
   content: string,
-  engine: AttrEngine,
+  engine: trug.AttrEngine,
 ): string | null {
   const current: string | string[] | undefined = getVal(content, key, { engine });
-  if (current === undefined) { return null; }                       // absent; never inject
+  if (current === undefined) { return null; } // absent
   if (!Array.isArray(current) && current === value) { return null; } // already equal
   const updated: string | null = setVal(key, value, content, { engine });
   if (updated === null || updated === content) { return null; }      // no effective change
@@ -163,8 +161,8 @@ function updateOneEngine(
 }
 
 /**
- * Write `key`'s value ONLY when it actually changes (save-loop-safe: the
- * "reflect a changed value" verb, with no `ifEmpty` semantics). Null when the key
+ * Write `key`'s value ONLY when it actually changes (no `ifEmpty`
+ * semantics). Null when the key
  * is absent OR the value is already equal (including byte-identical round-trips
  * of caml-typed values like datetimes). With `opts.engine`, compares + writes
  * ONLY that engine; otherwise reflects the change in EVERY declaring engine
@@ -208,10 +206,7 @@ export function renameKey(
  * setVal({ ifEmpty }): format-preserving, in whichever engine the note already uses
  * (auto-detected per key, so it deals with whatever attrs are given). Absent or
  * already-filled keys are skipped. Returns the content with every applicable seed
- * applied (never null; it applies what it can).
- *
- * Engine is auto-detected here: `AttrEngine` is a GENERATION concern (scaffold decides
- * the format of a NEW attr block from pure data), not needed once the attrs exist.
+ * applied (never null).
  */
 export function initAttrs(attrs: Record<string, string>, content: string): string {
   let out: string = content;
@@ -226,8 +221,7 @@ export function initAttrs(attrs: Record<string, string>, content: string): strin
  * Change-only OVERWRITE of a note's declared attrs (the save / focus stamp set:
  * mtime, vtime…). For each DECLARED key (blank or filled) it writes the value via
  * setVal: format-preserving, in whichever engine the note already uses (auto-detected
- * per key). Absent keys are skipped (never injects). Null when nothing changed, so a
- * caller never writes a no-op (no save-loop).
+ * per key). Absent keys are skipped (never injects). Null when nothing changed.
  */
 export function setAttrs(attrs: Record<string, string>, content: string): string | null {
   let out: string = content;
