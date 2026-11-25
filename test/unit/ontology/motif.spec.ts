@@ -4,10 +4,24 @@ import { resolveMotif, resolveRefMotif } from '../../../src/index';
 import type { DocOptsIndex, AttrTypeData, Motif } from '../../../src/index';
 
 
+interface MotifCase {
+  node: Parameters<typeof resolveMotif>[0];
+  docTypeOpts?: DocOptsIndex;
+  // the fields the case pins
+  expected: Record<string, unknown>;
+}
+
 // resolveMotif: the state ⊃ kind ⊃ type cascade → a node's presentation. The twin of
 // isCreatable (given a node, derive X). zombie short-circuits to muted; media short-
 // circuits to the media class; a live doc reads its resolved doctype's color/icon.
 describe('motif', () => {
+
+  const testMotif = (cse: MotifCase) => (): void => {
+    const m: Motif = resolveMotif(cse.node, cse.docTypeOpts);
+    for (const [field, value] of Object.entries(cse.expected)) {
+      assert.deepStrictEqual(m[field as keyof Motif], value);
+    }
+  };
 
   const opts: DocOptsIndex = {
     doc:   { color: '#31AF31' },
@@ -15,47 +29,64 @@ describe('motif', () => {
     book:  { color: '#4477CC', icon: '📚' },
   };
 
-  it('zombie → muted, wb-state--zombie (docstate precedes doctype)', () => {
-    const m = resolveMotif({ state: 'zombie', type: 'book' }, opts);
-    assert.deepStrictEqual(m.classes, ['wb-state--zombie']);
-    assert.strictEqual(m.muted, true);
-    assert.strictEqual(m.color, undefined);   // no doctype color leaks through a zombie
-    assert.strictEqual(m.icon, undefined);
-  });
+  it('zombie → muted, wb-state--zombie (docstate precedes doctype)', testMotif({
+    node: { state: 'zombie', type: 'book' },
+    docTypeOpts: opts,
+    expected: {
+      classes: ['wb-state--zombie'],
+      muted: true,
+      color: undefined,   // no doctype color leaks through a zombie
+      icon: undefined,
+    },
+  }));
 
-  it('media → wb-kind--media (short-circuit, before doctype)', () => {
-    const m = resolveMotif({ state: 'live', kind: 'media' }, opts);
-    assert.deepStrictEqual(m.classes, ['wb-kind--media']);
-    assert.strictEqual(m.muted, false);
-  });
+  it('media → wb-kind--media (short-circuit, before doctype)', testMotif({
+    node: { state: 'live', kind: 'media' },
+    docTypeOpts: opts,
+    expected: {
+      classes: ['wb-kind--media'],
+      muted: false,
+    },
+  }));
 
-  it('live doc → base doc class + resolved doctype class, color + icon from config', () => {
-    const m = resolveMotif({ state: 'live', kind: 'doc', type: 'book' }, opts);
-    assert.deepStrictEqual(m.classes, ['wb-type--doc', 'wb-type--book']);   // base fallback + specific
-    assert.strictEqual(m.color, '#4477CC');
-    assert.deepStrictEqual(m.icon, { emoji: '📚' });
-    assert.strictEqual(m.muted, false);
-  });
+  it('live doc → base doc class + resolved doctype class, color + icon from config', testMotif({
+    node: { state: 'live', kind: 'doc', type: 'book' },
+    docTypeOpts: opts,
+    expected: {
+      classes: ['wb-type--doc', 'wb-type--book'],   // base fallback + specific
+      color: '#4477CC',
+      icon: { emoji: '📚' },
+      muted: false,
+    },
+  }));
 
-  it('the default doctype → just the base doc class (no duplicate)', () => {
-    const m = resolveMotif({ state: 'live', type: 'doc' }, opts);
-    assert.deepStrictEqual(m.classes, ['wb-type--doc']);   // default: base only, not doubled
-    assert.strictEqual(m.color, '#31AF31');
-    assert.strictEqual(m.icon, undefined);
-  });
+  it('the default doctype → just the base doc class (no duplicate)', testMotif({
+    node: { state: 'live', type: 'doc' },
+    docTypeOpts: opts,
+    expected: {
+      classes: ['wb-type--doc'],   // default: base only, not doubled
+      color: '#31AF31',
+      icon: undefined,
+    },
+  }));
 
-  it('undeclared doctype → NODE_TYPE_DEFAULT class, no color/icon', () => {
-    const m = resolveMotif({ state: 'live' }, opts);   // no type
-    assert.deepStrictEqual(m.classes, ['wb-type--doc']);   // NODE_TYPE_DEFAULT = 'doc'
-    assert.strictEqual(m.color, '#31AF31');                // (opts['doc'] exists here)
-  });
+  it('undeclared doctype → NODE_TYPE_DEFAULT class, no color/icon', testMotif({
+    node: { state: 'live' },   // no type
+    docTypeOpts: opts,
+    expected: {
+      classes: ['wb-type--doc'],   // NODE_TYPE_DEFAULT = 'doc'
+      color: '#31AF31',             // (opts['doc'] exists here)
+    },
+  }));
 
-  it('no config → base doc + specific class (color/icon undefined, never throws)', () => {
-    const m = resolveMotif({ state: 'live', type: 'book' });
-    assert.deepStrictEqual(m.classes, ['wb-type--doc', 'wb-type--book']);   // base fallback still present
-    assert.strictEqual(m.color, undefined);
-    assert.strictEqual(m.icon, undefined);
-  });
+  it('no config → base doc + specific class (color/icon undefined, never throws)', testMotif({
+    node: { state: 'live', type: 'book' },
+    expected: {
+      classes: ['wb-type--doc', 'wb-type--book'],   // base fallback still present
+      color: undefined,
+      icon: undefined,
+    },
+  }));
 
 });
 

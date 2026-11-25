@@ -19,7 +19,49 @@ import {
 
 import { DEFAULT_DOCTYPES, DEFAULT_ATTRTYPES } from '../../src/index';
 
-import type { DocOpts, DocOptsIndex, DocTypeData, AttrTypeData } from '../../src/index';
+import type { DocOpts, DocOptsIndex, DocTypeData, AttrTypeData, PlaceholderData } from '../../src/index';
+
+
+interface IconCase {
+  content: string;
+  expected: string;
+}
+
+interface ResolveCase {
+  typeOpts: DocOptsIndex;
+  filename: string;
+  uri?: string;
+  wsDir?: string;
+  attrs?: Record<string, unknown>;
+  expected: string;
+}
+
+interface HasAffixCase {
+  typeOpts: DocOptsIndex;
+  filename: string;
+  // [unfixed, affixed]
+  expected: [string, string];
+}
+
+interface AffixCase {
+  filename: string;
+  prefix?: string;
+  suffix?: string;
+  expected: string;
+}
+
+interface RegexCase {
+  str: string;
+  kind: 'prefix' | 'suffix';
+  matches: string[];
+  rejects: string[];
+}
+
+interface FillCase {
+  str: string;
+  data: PlaceholderData;
+  expected: string;
+}
 
 
 describe('almanac-types', () => {
@@ -97,6 +139,11 @@ describe('almanac-types', () => {
 
     describe('toml', () => {
 
+      const testIcon = (cse: IconCase) => (): void => {
+        const data: DocTypeData = loadDocTypesFromString(cse.content, '.toml');
+        assert.strictEqual(data.types!.entry?.icon, cse.expected);
+      };
+
       it('parses type definitions', () => {
         const content: string = '[entry]\n'
                       + 'prefix = "e."\n'
@@ -133,27 +180,24 @@ describe('almanac-types', () => {
         assert.strictEqual(data.resAttr, true);
       });
 
-      it('parses the icon field', () => {
-        const content: string = '[entry]\n'
-                      + 'icon = "🏷"\n';
-        const data: DocTypeData = loadDocTypesFromString(content, '.toml');
-        assert.strictEqual(data.types!.entry?.icon, '🏷');
-      });
+      it('parses the icon field', testIcon({
+        content: '[entry]\n'
+               + 'icon = "🏷"\n',
+        expected: '🏷',
+      }));
 
-      it('accepts legacy "emoji" key as an "icon" alias', () => {
-        const content: string = '[entry]\n'
-                      + 'emoji = "🏷"\n';
-        const data: DocTypeData = loadDocTypesFromString(content, '.toml');
-        assert.strictEqual(data.types!.entry?.icon, '🏷');
-      });
+      it('accepts legacy "emoji" key as an "icon" alias', testIcon({
+        content: '[entry]\n'
+               + 'emoji = "🏷"\n',
+        expected: '🏷',
+      }));
 
-      it('"icon" wins when both "icon" and legacy "emoji" are present', () => {
-        const content: string = '[entry]\n'
-                      + 'icon = "🌱"\n'
-                      + 'emoji = "🏷"\n';
-        const data: DocTypeData = loadDocTypesFromString(content, '.toml');
-        assert.strictEqual(data.types!.entry?.icon, '🌱');
-      });
+      it('"icon" wins when both "icon" and legacy "emoji" are present', testIcon({
+        content: '[entry]\n'
+               + 'icon = "🌱"\n'
+               + 'emoji = "🏷"\n',
+        expected: '🌱',
+      }));
 
     });
 
@@ -225,6 +269,11 @@ describe('almanac-types', () => {
 
   describe('resolve()', () => {
 
+    const testResolve = (cse: ResolveCase) => (): void => {
+      const result: string = resolve(cse.typeOpts, cse.filename, cse.uri, cse.wsDir, cse.attrs);
+      assert.strictEqual(result, cse.expected);
+    };
+
     const typeOpts: DocOptsIndex = {
       entry: { prefix: 'e.' },
       journal: { prefix: ':date.' },
@@ -232,45 +281,58 @@ describe('almanac-types', () => {
       tagged: { attr: 'type' },
     };
 
-    it('resolves by prefix (highest precedence)', () => {
-      const result: string = resolve(typeOpts, 'e.my-entry');
-      assert.strictEqual(result, 'entry');
-    });
+    it('resolves by prefix (highest precedence)', testResolve({
+      typeOpts,
+      filename: 'e.my-entry',
+      expected: 'entry',
+    }));
 
-    it('resolves by attr (second precedence)', () => {
-      const result: string = resolve(typeOpts, 'some-file', undefined, undefined, { type: 'tagged' });
-      assert.strictEqual(result, 'tagged');
-    });
+    it('resolves by attr (second precedence)', testResolve({
+      typeOpts,
+      filename: 'some-file',
+      attrs: { type: 'tagged' },
+      expected: 'tagged',
+    }));
 
-    it('resolves by path (lowest precedence)', () => {
-      const result: string = resolve(typeOpts, 'my-note', '/ws/notes/my-note', '/ws');
-      assert.strictEqual(result, 'note');
-    });
+    it('resolves by path (lowest precedence)', testResolve({
+      typeOpts,
+      filename: 'my-note',
+      uri: '/ws/notes/my-note',
+      wsDir: '/ws',
+      expected: 'note',
+    }));
 
-    it('returns default when no match', () => {
-      const result: string = resolve(typeOpts, 'random-file');
-      assert.strictEqual(result, NODE_TYPE_DEFAULT);
-    });
+    it('returns default when no match', testResolve({
+      typeOpts,
+      filename: 'random-file',
+      expected: NODE_TYPE_DEFAULT,
+    }));
 
-    it('returns default for empty typeOpts', () => {
-      const result: string = resolve({}, 'anything');
-      assert.strictEqual(result, NODE_TYPE_DEFAULT);
-    });
+    it('returns default for empty typeOpts', testResolve({
+      typeOpts: {},
+      filename: 'anything',
+      expected: NODE_TYPE_DEFAULT,
+    }));
 
-    it('prefix takes precedence over attr', () => {
-      const result: string = resolve(typeOpts, 'e.my-entry', undefined, undefined, { type: 'tagged' });
-      assert.strictEqual(result, 'entry');
-    });
+    it('prefix takes precedence over attr', testResolve({
+      typeOpts,
+      filename: 'e.my-entry',
+      attrs: { type: 'tagged' },
+      expected: 'entry',
+    }));
 
-    it('attr value must match type name', () => {
-      const result: string = resolve(typeOpts, 'some-file', undefined, undefined, { type: 'entry' });
-      assert.strictEqual(result, NODE_TYPE_DEFAULT);
-    });
+    it('attr value must match type name', testResolve({
+      typeOpts,
+      filename: 'some-file',
+      attrs: { type: 'entry' },
+      expected: NODE_TYPE_DEFAULT,
+    }));
 
-    it('resolves placeholder prefix', () => {
-      const result: string = resolve(typeOpts, '2024-01-15.daily');
-      assert.strictEqual(result, 'journal');
-    });
+    it('resolves placeholder prefix', testResolve({
+      typeOpts,
+      filename: '2024-01-15.daily',
+      expected: 'journal',
+    }));
 
   });
 
@@ -301,83 +363,106 @@ describe('almanac-types', () => {
 
     describe('hasAffix()', () => {
 
-      it('detects prefix', () => {
-        const [unfixed, affixed]: [string, string] = hasAffix(typeOpts, 'e.my-entry');
-        assert.strictEqual(unfixed, 'my-entry');
-        assert.strictEqual(affixed, 'e.my-entry');
-      });
+      const testHasAffix = (cse: HasAffixCase) => (): void => {
+        const [unfixed, affixed]: [string, string] = hasAffix(cse.typeOpts, cse.filename);
+        assert.strictEqual(unfixed, cse.expected[0]);
+        assert.strictEqual(affixed, cse.expected[1]);
+      };
 
-      it('detects suffix', () => {
-        const [unfixed, affixed]: [string, string] = hasAffix(typeOpts, 'my-doc.rev');
-        assert.strictEqual(unfixed, 'my-doc');
-        assert.strictEqual(affixed, 'my-doc.rev');
-      });
+      it('detects prefix', testHasAffix({
+        typeOpts,
+        filename: 'e.my-entry',
+        expected: ['my-entry', 'e.my-entry'],
+      }));
 
-      it('returns same for no affix', () => {
-        const [unfixed, affixed]: [string, string] = hasAffix(typeOpts, 'plain-file');
-        assert.strictEqual(unfixed, 'plain-file');
-        assert.strictEqual(affixed, 'plain-file');
-      });
+      it('detects suffix', testHasAffix({
+        typeOpts,
+        filename: 'my-doc.rev',
+        expected: ['my-doc', 'my-doc.rev'],
+      }));
 
-      it('detects placeholder prefix', () => {
-        const placeholderOpts: DocOptsIndex = { journal: { prefix: ':date.' } };
-        const [unfixed, affixed]: [string, string] = hasAffix(placeholderOpts, '2024-01-15.daily');
-        assert.strictEqual(unfixed, 'daily');
-        assert.strictEqual(affixed, '2024-01-15.daily');
-      });
+      it('returns same for no affix', testHasAffix({
+        typeOpts,
+        filename: 'plain-file',
+        expected: ['plain-file', 'plain-file'],
+      }));
+
+      it('detects placeholder prefix', testHasAffix({
+        typeOpts: { journal: { prefix: ':date.' } },
+        filename: '2024-01-15.daily',
+        expected: ['daily', '2024-01-15.daily'],
+      }));
 
     });
 
     describe('addAffixes()', () => {
 
-      it('adds prefix', () => {
-        const result: string = addAffixes('my-entry', 'e.', undefined);
-        assert.strictEqual(result, 'e.my-entry');
-      });
+      const testAddAffixes = (cse: AffixCase) => (): void => {
+        assert.strictEqual(addAffixes(cse.filename, cse.prefix, cse.suffix), cse.expected);
+      };
 
-      it('adds suffix', () => {
-        const result: string = addAffixes('my-doc', undefined, '.rev');
-        assert.strictEqual(result, 'my-doc.rev');
-      });
+      it('adds prefix', testAddAffixes({
+        filename: 'my-entry',
+        prefix: 'e.',
+        expected: 'e.my-entry',
+      }));
 
-      it('adds both', () => {
-        const result: string = addAffixes('doc', 'pre-', '-suf');
-        assert.strictEqual(result, 'pre-doc-suf');
-      });
+      it('adds suffix', testAddAffixes({
+        filename: 'my-doc',
+        suffix: '.rev',
+        expected: 'my-doc.rev',
+      }));
 
-      it('does not double-add prefix', () => {
-        const result: string = addAffixes('e.my-entry', 'e.', undefined);
-        assert.strictEqual(result, 'e.my-entry');
-      });
+      it('adds both', testAddAffixes({
+        filename: 'doc',
+        prefix: 'pre-',
+        suffix: '-suf',
+        expected: 'pre-doc-suf',
+      }));
 
-      it('does not double-add suffix', () => {
-        const result: string = addAffixes('my-doc.rev', undefined, '.rev');
-        assert.strictEqual(result, 'my-doc.rev');
-      });
+      it('does not double-add prefix', testAddAffixes({
+        filename: 'e.my-entry',
+        prefix: 'e.',
+        expected: 'e.my-entry',
+      }));
 
-      it('does not double-add placeholder prefix', () => {
-        const result: string = addAffixes('2024-01-15.daily', ':date.', undefined);
-        assert.strictEqual(result, '2024-01-15.daily');
-      });
+      it('does not double-add suffix', testAddAffixes({
+        filename: 'my-doc.rev',
+        suffix: '.rev',
+        expected: 'my-doc.rev',
+      }));
+
+      it('does not double-add placeholder prefix', testAddAffixes({
+        filename: '2024-01-15.daily',
+        prefix: ':date.',
+        expected: '2024-01-15.daily',
+      }));
 
     });
 
     describe('stripAffixes()', () => {
 
-      it('strips prefix', () => {
-        const result: string = stripAffixes('e.my-entry', 'e.', undefined);
-        assert.strictEqual(result, 'my-entry');
-      });
+      const testStripAffixes = (cse: AffixCase) => (): void => {
+        assert.strictEqual(stripAffixes(cse.filename, cse.prefix, cse.suffix), cse.expected);
+      };
 
-      it('strips suffix', () => {
-        const result: string = stripAffixes('my-doc.rev', undefined, '.rev');
-        assert.strictEqual(result, 'my-doc');
-      });
+      it('strips prefix', testStripAffixes({
+        filename: 'e.my-entry',
+        prefix: 'e.',
+        expected: 'my-entry',
+      }));
 
-      it('strips placeholder prefix', () => {
-        const result: string = stripAffixes('2024-01-15.daily', ':date.', undefined);
-        assert.strictEqual(result, 'daily');
-      });
+      it('strips suffix', testStripAffixes({
+        filename: 'my-doc.rev',
+        suffix: '.rev',
+        expected: 'my-doc',
+      }));
+
+      it('strips placeholder prefix', testStripAffixes({
+        filename: '2024-01-15.daily',
+        prefix: ':date.',
+        expected: 'daily',
+      }));
 
     });
 
@@ -399,54 +484,71 @@ describe('almanac-types', () => {
 
     describe('convertPlaceholderToRegex()', () => {
 
-      it('converts :date placeholder for prefix', () => {
-        const rgx: RegExp = convertPlaceholderToRegex(':date.', 'prefix');
-        assert.ok(rgx.test('2024-01-15.'));
-        assert.ok(!rgx.test('not-a-date.'));
-      });
+      const testRegex = (cse: RegexCase) => (): void => {
+        const rgx: RegExp = convertPlaceholderToRegex(cse.str, cse.kind);
+        for (const text of cse.matches) { assert.ok(rgx.test(text)); }
+        for (const text of cse.rejects) { assert.ok(!rgx.test(text)); }
+      };
 
-      it('converts :year placeholder for suffix', () => {
-        const rgx: RegExp = convertPlaceholderToRegex('.:year', 'suffix');
-        assert.ok(rgx.test('.2024'));
-      });
+      it('converts :date placeholder for prefix', testRegex({
+        str: ':date.',
+        kind: 'prefix',
+        matches: ['2024-01-15.'],
+        rejects: ['not-a-date.'],
+      }));
 
-      it('converts :id placeholder', () => {
-        const rgx: RegExp = convertPlaceholderToRegex(':id-', 'prefix');
-        assert.ok(rgx.test('abc123-'));
-      });
+      it('converts :year placeholder for suffix', testRegex({
+        str: '.:year',
+        kind: 'suffix',
+        matches: ['.2024'],
+        rejects: [],
+      }));
 
-      it('escapes all dots in pattern', () => {
-        const rgx: RegExp = convertPlaceholderToRegex(':date.daily.', 'prefix');
-        assert.ok(rgx.test('2024-01-15.daily.'));
-        assert.ok(!rgx.test('2024-01-15xdailyx'));
-      });
+      it('converts :id placeholder', testRegex({
+        str: ':id-',
+        kind: 'prefix',
+        matches: ['abc123-'],
+        rejects: [],
+      }));
+
+      it('escapes all dots in pattern', testRegex({
+        str: ':date.daily.',
+        kind: 'prefix',
+        matches: ['2024-01-15.daily.'],
+        rejects: ['2024-01-15xdailyx'],
+      }));
 
     });
 
     describe('fillPlaceholderData()', () => {
 
-      it('fills :id', () => {
-        const result: string = fillPlaceholderData(':id.test', { id: 'abc123' });
-        assert.strictEqual(result, 'abc123.test');
-      });
+      const testFill = (cse: FillCase) => (): void => {
+        assert.strictEqual(fillPlaceholderData(cse.str, cse.data), cse.expected);
+      };
 
-      it('fills :date', () => {
-        const date: Date = new Date(2024, 0, 15); // Jan 15 2024
-        const result: string = fillPlaceholderData(':date.daily', { date });
-        assert.strictEqual(result, '2024-01-15.daily');
-      });
+      it('fills :id', testFill({
+        str: ':id.test',
+        data: { id: 'abc123' },
+        expected: 'abc123.test',
+      }));
 
-      it('fills :year, :month, :day', () => {
-        const date: Date = new Date(2024, 2, 5); // Mar 5 2024
-        const result: string = fillPlaceholderData(':year-:month-:day', { date });
-        assert.strictEqual(result, '2024-03-05');
-      });
+      it('fills :date', testFill({
+        str: ':date.daily',
+        data: { date: new Date(2024, 0, 15) }, // Jan 15 2024
+        expected: '2024-01-15.daily',
+      }));
 
-      it('fills :hour, :minute', () => {
-        const date: Date = new Date(2024, 0, 1, 9, 5);
-        const result: string = fillPlaceholderData(':hour::minute', { date });
-        assert.strictEqual(result, '09:05');
-      });
+      it('fills :year, :month, :day', testFill({
+        str: ':year-:month-:day',
+        data: { date: new Date(2024, 2, 5) }, // Mar 5 2024
+        expected: '2024-03-05',
+      }));
+
+      it('fills :hour, :minute', testFill({
+        str: ':hour::minute',
+        data: { date: new Date(2024, 0, 1, 9, 5) },
+        expected: '09:05',
+      }));
 
       it('uses current date when no date provided', () => {
         const result: string = fillPlaceholderData(':year');

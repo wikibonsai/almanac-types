@@ -12,28 +12,83 @@ import {
 import type { AttrType, ComputeFn } from '../../../src/index';
 
 
+interface ApplyCaseCase {
+  case: twine.Case;
+  expected: string;
+}
+
+interface FormatCase {
+  date: Date;
+  format: string;
+  expected: string;
+}
+
+interface ComputeCase {
+  attrTypes: Record<string, AttrType>;
+  ctx?: { date?: Date };
+  computes?: Record<string, ComputeFn>;
+  expected: Record<string, string>;
+}
+
 describe('compute', () => {
 
   describe('twine.applyCase', () => {
 
     const src: string = 'the-quick_brown fox';
-    const cases: [string, string][] = [
-      ['UPPER CASE', 'THE QUICK BROWN FOX'],
-      ['Title Case', 'The Quick Brown Fox'],
-      ['Train-Case', 'The-Quick-Brown-Fox'],
-      ['Macro_Case', 'THE_QUICK_BROWN_FOX'],
-      ['lower case', 'the quick brown fox'],
-      ['kebab-case', 'the-quick-brown-fox'],
-      ['snake_case', 'the_quick_brown_fox'],
-      ['camelCase',  'theQuickBrownFox'],
-      ['PascalCase', 'TheQuickBrownFox'],
-      ['none',       'the-quick_brown fox'],
-    ];
-    for (const [c, expected] of cases) {
-      it(`${c} → ${expected}`, () => {
-        assert.strictEqual(twine.applyCase(src, c as any), expected);
-      });
-    }
+
+    const testApplyCase = (cse: ApplyCaseCase) => (): void => {
+      assert.strictEqual(twine.applyCase(src, cse.case), cse.expected);
+    };
+
+    it('UPPER CASE → THE QUICK BROWN FOX', testApplyCase({
+      case: 'UPPER CASE',
+      expected: 'THE QUICK BROWN FOX',
+    }));
+
+    it('Title Case → The Quick Brown Fox', testApplyCase({
+      case: 'Title Case',
+      expected: 'The Quick Brown Fox',
+    }));
+
+    it('Train-Case → The-Quick-Brown-Fox', testApplyCase({
+      case: 'Train-Case',
+      expected: 'The-Quick-Brown-Fox',
+    }));
+
+    it('Macro_Case → THE_QUICK_BROWN_FOX', testApplyCase({
+      case: 'Macro_Case',
+      expected: 'THE_QUICK_BROWN_FOX',
+    }));
+
+    it('lower case → the quick brown fox', testApplyCase({
+      case: 'lower case',
+      expected: 'the quick brown fox',
+    }));
+
+    it('kebab-case → the-quick-brown-fox', testApplyCase({
+      case: 'kebab-case',
+      expected: 'the-quick-brown-fox',
+    }));
+
+    it('snake_case → the_quick_brown_fox', testApplyCase({
+      case: 'snake_case',
+      expected: 'the_quick_brown_fox',
+    }));
+
+    it('camelCase → theQuickBrownFox', testApplyCase({
+      case: 'camelCase',
+      expected: 'theQuickBrownFox',
+    }));
+
+    it('PascalCase → TheQuickBrownFox', testApplyCase({
+      case: 'PascalCase',
+      expected: 'TheQuickBrownFox',
+    }));
+
+    it('none → the-quick_brown fox', testApplyCase({
+      case: 'none',
+      expected: 'the-quick_brown fox',
+    }));
 
     it('Title Case / Pascal preserve an acronym (does not lowercase the rest)', () => {
       assert.strictEqual(twine.applyCase('API-docs', 'Title Case'), 'API Docs');
@@ -61,32 +116,48 @@ describe('compute', () => {
 
   describe('formatDateTime', () => {
 
+    const testFormat = (cse: FormatCase) => (): void => {
+      assert.strictEqual(formatDateTime(cse.date, cse.format), cse.expected);
+    };
+
     // local Date (year, monthIndex, day, hour, min, sec, ms); Jan is 0
     const d: Date = new Date(2020, 0, 5, 9, 3, 7, 42);
 
-    it('YYYY-MM-DD → zero-padded date', () => {
-      assert.strictEqual(formatDateTime(d, 'YYYY-MM-DD'), '2020-01-05');
-    });
+    it('YYYY-MM-DD → zero-padded date', testFormat({
+      date: d,
+      format: 'YYYY-MM-DD',
+      expected: '2020-01-05',
+    }));
 
-    it('YYYY-MM-DDTHH:mm:ss → zero-padded timestamp', () => {
-      assert.strictEqual(formatDateTime(d, 'YYYY-MM-DDTHH:mm:ss'), '2020-01-05T09:03:07');
-    });
+    it('YYYY-MM-DDTHH:mm:ss → zero-padded timestamp', testFormat({
+      date: d,
+      format: 'YYYY-MM-DDTHH:mm:ss',
+      expected: '2020-01-05T09:03:07',
+    }));
 
-    it('YYYY-MM-DD HH:mm:ss → space-separated (YAML) form', () => {
-      assert.strictEqual(formatDateTime(d, 'YYYY-MM-DD HH:mm:ss'), '2020-01-05 09:03:07');
-    });
+    it('YYYY-MM-DD HH:mm:ss → space-separated (YAML) form', testFormat({
+      date: d,
+      format: 'YYYY-MM-DD HH:mm:ss',
+      expected: '2020-01-05 09:03:07',
+    }));
 
-    it('SSS → zero-padded milliseconds (3 digits)', () => {
-      assert.strictEqual(formatDateTime(d, 'YYYY-MM-DDTHH:mm:ss.SSS'), '2020-01-05T09:03:07.042');
-    });
+    it('SSS → zero-padded milliseconds (3 digits)', testFormat({
+      date: d,
+      format: 'YYYY-MM-DDTHH:mm:ss.SSS',
+      expected: '2020-01-05T09:03:07.042',
+    }));
 
-    it('distinguishes MM (month) from mm (minute)', () => {
-      assert.strictEqual(formatDateTime(d, 'MM/mm'), '01/03');
-    });
+    it('distinguishes MM (month) from mm (minute)', testFormat({
+      date: d,
+      format: 'MM/mm',
+      expected: '01/03',
+    }));
 
-    it('passes literal characters through', () => {
-      assert.strictEqual(formatDateTime(d, 'DD.MM.YYYY'), '05.01.2020');
-    });
+    it('passes literal characters through', testFormat({
+      date: d,
+      format: 'DD.MM.YYYY',
+      expected: '05.01.2020',
+    }));
 
     describe('timezone offset (local, machine-dependent → asserted against the Date itself)', () => {
 
@@ -107,13 +178,17 @@ describe('compute', () => {
         assert.match(formatDateTime(d, 'ZZ'), /^[+-]\d{4}$/);
       });
 
-      it('ZZ is Z without the colon (ZZ matched before Z)', () => {
-        assert.strictEqual(formatDateTime(d, 'ZZ'), formatDateTime(d, 'Z').replace(':', ''));
-      });
+      it('ZZ is Z without the colon (ZZ matched before Z)', testFormat({
+        date: d,
+        format: 'ZZ',
+        expected: formatDateTime(d, 'Z').replace(':', ''),
+      }));
 
-      it('full RFC 3339 timestamp with offset', () => {
-        assert.strictEqual(formatDateTime(d, 'YYYY-MM-DDTHH:mm:ssZ'), `2020-01-05T09:03:07${sign}${hh}:${mm}`);
-      });
+      it('full RFC 3339 timestamp with offset', testFormat({
+        date: d,
+        format: 'YYYY-MM-DDTHH:mm:ssZ',
+        expected: `2020-01-05T09:03:07${sign}${hh}:${mm}`,
+      }));
 
     });
 
@@ -172,92 +247,79 @@ describe('compute', () => {
       viewed: D.viewed,
     };
 
-    interface ComputeCase {
-      name: string;
-      attrTypes: Record<string, AttrType>;
-      ctx?: { date?: Date };
-      computes?: Record<string, ComputeFn>;
-      expd: Record<string, string>;
-    }
+    const testCompute = (cse: ComputeCase) => (): void => {
+      const ctx: { date?: Date } = cse.ctx ?? { date: NOW };
+      assert.deepStrictEqual(compute(cse.attrTypes, ctx, cse.computes), cse.expected);
+    };
 
-    const cases: ComputeCase[] = [
-      {
-        name: 'create: empty attrTypes → almanac\'s default trio',
-        attrTypes: {},
-        computes: CREATE,
-        expd: { ctime: STAMP, mtime: STAMP, vtime: STAMP },
-      },
-      {
-        name: 'save: a one-compute registry stamps only its rows',
-        attrTypes: {},
-        computes: { modified: D.modified },
-        expd: { mtime: STAMP },
-      },
-      {
-        name: 'default registry: each timestamp compute stamps formatTimestamp(ctx.date)',
-        attrTypes: {
-          a: { type: 'timestamp', compute: 'created' },
-          b: { type: 'timestamp', compute: 'modified' },
-          c: { type: 'timestamp', compute: 'viewed' },
-          d: { type: 'timestamp', compute: 'published' },
-        },
-        expd: { a: STAMP, b: STAMP, c: STAMP, d: STAMP },
-      },
-      {
-        name: 'no ctx.date → timestamps are skipped (almanac never reads the clock)',
-        attrTypes: {},
-        ctx: {},
-        computes: CREATE,
-        expd: {},
-      },
-      {
-        name: 'custom keys bound to registered computes keep their names',
-        attrTypes: {
-          born: { type: 'timestamp', compute: 'created' },
-          seen: { type: 'timestamp', compute: 'viewed' },
-        },
-        computes: CREATE,
-        expd: { born: STAMP, seen: STAMP },
-      },
-      {
-        name: 'rows bound to unregistered computes, or none, are skipped',
-        attrTypes: {
-          ptime: { type: 'timestamp', compute: 'published' },
-          title: { type: 'string' },
-          mtime: { type: 'timestamp', compute: 'modified' },
-        },
-        computes: CREATE,
-        expd: { mtime: STAMP },
-      },
-      {
-        name: 'declared attrTypes without matching rows → nothing (no default fallback)',
-        attrTypes: { title: { type: 'string' } },
-        computes: CREATE,
-        expd: {},
-      },
-      {
-        name: 'unregistered names are skipped (`open` resolves, it does not compute)',
-        attrTypes: {
-          a: { type: 'string', compute: 'nope' },
-          b: { type: 'string', compute: 'open' },
-          c: { type: 'string', compute: 'toString' },
-        },
-        expd: {},
-      },
-      {
-        name: 'a registered fn computes its rows',
-        attrTypes: { greeting: { type: 'string', compute: 'shout' } },
-        computes: { ...DEFAULT_COMPUTES, shout },
-        expd: { greeting: 'HI' },
-      },
-    ];
+    it('create: empty attrTypes → almanac\'s default trio', testCompute({
+      attrTypes: {},
+      computes: CREATE,
+      expected: { ctime: STAMP, mtime: STAMP, vtime: STAMP },
+    }));
 
-    for (const c of cases) {
-      it(c.name, () => {
-        const ctx: { date?: Date } = c.ctx ?? { date: NOW };
-        assert.deepStrictEqual(compute(c.attrTypes, ctx, c.computes), c.expd);
-      });
-    }
+    it('save: a one-compute registry stamps only its rows', testCompute({
+      attrTypes: {},
+      computes: { modified: D.modified },
+      expected: { mtime: STAMP },
+    }));
+
+    it('default registry: each timestamp compute stamps formatTimestamp(ctx.date)', testCompute({
+      attrTypes: {
+        a: { type: 'timestamp', compute: 'created' },
+        b: { type: 'timestamp', compute: 'modified' },
+        c: { type: 'timestamp', compute: 'viewed' },
+        d: { type: 'timestamp', compute: 'published' },
+      },
+      expected: { a: STAMP, b: STAMP, c: STAMP, d: STAMP },
+    }));
+
+    it('no ctx.date → timestamps are skipped (almanac never reads the clock)', testCompute({
+      attrTypes: {},
+      ctx: {},
+      computes: CREATE,
+      expected: {},
+    }));
+
+    it('custom keys bound to registered computes keep their names', testCompute({
+      attrTypes: {
+        born: { type: 'timestamp', compute: 'created' },
+        seen: { type: 'timestamp', compute: 'viewed' },
+      },
+      computes: CREATE,
+      expected: { born: STAMP, seen: STAMP },
+    }));
+
+    it('rows bound to unregistered computes, or none, are skipped', testCompute({
+      attrTypes: {
+        ptime: { type: 'timestamp', compute: 'published' },
+        title: { type: 'string' },
+        mtime: { type: 'timestamp', compute: 'modified' },
+      },
+      computes: CREATE,
+      expected: { mtime: STAMP },
+    }));
+
+    it('declared attrTypes without matching rows → nothing (no default fallback)', testCompute({
+      attrTypes: { title: { type: 'string' } },
+      computes: CREATE,
+      expected: {},
+    }));
+
+    it('unregistered names are skipped (`open` resolves, it does not compute)', testCompute({
+      attrTypes: {
+        a: { type: 'string', compute: 'nope' },
+        b: { type: 'string', compute: 'open' },
+        c: { type: 'string', compute: 'toString' },
+      },
+      expected: {},
+    }));
+
+    it('a registered fn computes its rows', testCompute({
+      attrTypes: { greeting: { type: 'string', compute: 'shout' } },
+      computes: { ...DEFAULT_COMPUTES, shout },
+      expected: { greeting: 'HI' },
+    }));
 
     describe('id', () => {
 
@@ -275,6 +337,16 @@ describe('compute', () => {
         assert.match(out.id, /^[ab]{12}$/);
       });
 
+    });
+
+    it('failure: an id row with junk params falls back to the defaults', () => {
+      const row: AttrType = { compute: 'id', size: '12', alphabet: 3 } as unknown as AttrType;
+      assert.match(compute({ id: row }, {}).id, /^[A-Za-z0-9_-]{21}$/);
+    });
+
+    it('failure: a null row is skipped', () => {
+      const rows: Record<string, AttrType> = { a: null } as unknown as Record<string, AttrType>;
+      assert.deepStrictEqual(compute(rows, { date: NOW }), {});
     });
 
     it('DEFAULT_COMPUTES registers the four timestamps and id', () => {

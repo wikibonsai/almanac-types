@@ -9,6 +9,11 @@ import {
 import type { CheckResult, DocTypeData, AttrTypeData } from '../../../src/index';
 
 
+interface CleanCase {
+  docData: DocTypeData;
+  attrData: AttrTypeData;
+}
+
 describe('validate', () => {
 
   describe('validateSyncPairs', () => {
@@ -67,16 +72,19 @@ describe('validate', () => {
 
   describe('validateDoctypeAttrs', () => {
 
-    it('attr exists in attrData', () => {
-      const docData: DocTypeData = {
+    const testClean = (cse: CleanCase) => (): void => {
+      const result: CheckResult = validateDoctypeAttrs(cse.docData, cse.attrData);
+      assert.strictEqual(result.warnings.length, 0);
+    };
+
+    it('attr exists in attrData', testClean({
+      docData: {
         types: {
           book: { attrs: ['author', 'title'] },
         },
-      };
-      const attrData: AttrTypeData = { author: {}, title: {} };
-      const result: CheckResult = validateDoctypeAttrs(docData, attrData);
-      assert.strictEqual(result.warnings.length, 0);
-    });
+      },
+      attrData: { author: {}, title: {} },
+    }));
 
     it('unknown attr warned', () => {
       const docData: DocTypeData = {
@@ -103,16 +111,14 @@ describe('validate', () => {
       assert.ok(result.warnings[0].message.includes('bogus'));
     });
 
-    it('string attrs (template ref) are skipped', () => {
-      const docData: DocTypeData = {
+    it('string attrs (template ref) are skipped', testClean({
+      docData: {
         types: {
           book: { attrs: 't.book' },
         },
-      };
-      const attrData: AttrTypeData = {};
-      const result: CheckResult = validateDoctypeAttrs(docData, attrData);
-      assert.strictEqual(result.warnings.length, 0);
-    });
+      },
+      attrData: {},
+    }));
 
   });
 

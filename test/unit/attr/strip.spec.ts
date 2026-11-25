@@ -3,54 +3,71 @@ import assert from 'node:assert/strict';
 import { strip, blankAttrs, splitMkdnContent } from '../../../src/index';
 
 
+interface StripCase {
+  content: string;
+  expected: string;
+}
+
+interface SplitCase {
+  raw: string;
+  body: string;
+}
+
 describe('strip', () => {
 
-  it('strips prefixed CAML attributes', () => {
-    const content = ': title :: My Note\n: tags :: a, b\n\n- [[item1]]\n- [[item2]]';
-    assert.strictEqual(strip(content), '- [[item1]]\n- [[item2]]');
-  });
+  const testStrip = (cse: StripCase) => (): void => {
+    assert.strictEqual(strip(cse.content), cse.expected);
+  };
 
-  it('strips unprefixed CAML attributes', () => {
-    const content = 'title :: My Note\ntags :: a, b\n\n- [[item1]]';
-    assert.strictEqual(strip(content), '- [[item1]]');
-  });
+  it('strips prefixed CAML attributes', testStrip({
+    content: ': title :: My Note\n: tags :: a, b\n\n- [[item1]]\n- [[item2]]',
+    expected: '- [[item1]]\n- [[item2]]',
+  }));
 
-  it('preserves non-attribute content', () => {
-    const content = '- [[alpha]]\n  - [[beta]]\n- [[gamma]]';
-    assert.strictEqual(strip(content), '- [[alpha]]\n  - [[beta]]\n- [[gamma]]');
-  });
+  it('strips unprefixed CAML attributes', testStrip({
+    content: 'title :: My Note\ntags :: a, b\n\n- [[item1]]',
+    expected: '- [[item1]]',
+  }));
 
-  it('handles content with only attributes', () => {
-    assert.strictEqual(strip(': title :: Note\n: id :: abc123'), '');
-  });
+  it('preserves non-attribute content', testStrip({
+    content: '- [[alpha]]\n  - [[beta]]\n- [[gamma]]',
+    expected: '- [[alpha]]\n  - [[beta]]\n- [[gamma]]',
+  }));
 
-  it('strips leading newlines after attribute removal', () => {
-    assert.strictEqual(strip(': title :: Note\n\n\n- [[item]]'), '- [[item]]');
-  });
+  it('handles content with only attributes', testStrip({
+    content: ': title :: Note\n: id :: abc123',
+    expected: '',
+  }));
 
-  it('handles empty content', () => {
-    assert.strictEqual(strip(''), '');
-  });
+  it('strips leading newlines after attribute removal', testStrip({
+    content: ': title :: Note\n\n\n- [[item]]',
+    expected: '- [[item]]',
+  }));
 
-  it('strips YAML frontmatter', () => {
-    const content = '---\ntitle: reading index\ntags: [a, b]\n---\n\n- [[alpha]]';
-    assert.strictEqual(strip(content), '- [[alpha]]');
-  });
+  it('handles empty content', testStrip({
+    content: '',
+    expected: '',
+  }));
 
-  it('strips frontmatter AND caml attrs together', () => {
-    const content = '---\ntitle: x\n---\n: type :: index\n\n- [[alpha]]';
-    assert.strictEqual(strip(content), '- [[alpha]]');
-  });
+  it('strips YAML frontmatter', testStrip({
+    content: '---\ntitle: reading index\ntags: [a, b]\n---\n\n- [[alpha]]',
+    expected: '- [[alpha]]',
+  }));
 
-  it('keeps wikilinks inside frontmatter OUT of the body', () => {
-    const content = '---\nrelated: "[[alpha]]"\n---\n- [[alpha]]\n- [[beta]]';
-    assert.strictEqual(strip(content), '- [[alpha]]\n- [[beta]]');
-  });
+  it('strips frontmatter AND caml attrs together', testStrip({
+    content: '---\ntitle: x\n---\n: type :: index\n\n- [[alpha]]',
+    expected: '- [[alpha]]',
+  }));
 
-  it('does not treat a mid-document --- (horizontal rule) as frontmatter', () => {
-    const content = '- [[alpha]]\n---\n- [[beta]]';
-    assert.strictEqual(strip(content), '- [[alpha]]\n---\n- [[beta]]');
-  });
+  it('keeps wikilinks inside frontmatter OUT of the body', testStrip({
+    content: '---\nrelated: "[[alpha]]"\n---\n- [[alpha]]\n- [[beta]]',
+    expected: '- [[alpha]]\n- [[beta]]',
+  }));
+
+  it('does not treat a mid-document --- (horizontal rule) as frontmatter', testStrip({
+    content: '- [[alpha]]\n---\n- [[beta]]',
+    expected: '- [[alpha]]\n---\n- [[beta]]',
+  }));
 
 });
 
@@ -85,19 +102,21 @@ describe('blankAttrs', () => {
 
 describe('splitMkdnContent', () => {
 
-  it('splits into preserved prefix + outline body (prefix + body === raw)', () => {
-    const raw = ': title :: x index\n\n- [[alpha]]';
-    const { prefix, body } = splitMkdnContent(raw);
-    assert.strictEqual(body, '- [[alpha]]');
-    assert.strictEqual(prefix + body, raw);
-  });
+  const testSplit = (cse: SplitCase) => (): void => {
+    const { prefix, body } = splitMkdnContent(cse.raw);
+    assert.strictEqual(body, cse.body);
+    assert.strictEqual(prefix + body, cse.raw);
+  };
 
-  it('frontmatter rides in the prefix', () => {
-    const raw = '---\ntitle: x\n---\n\n- [[alpha]]';
-    const { prefix, body } = splitMkdnContent(raw);
-    assert.strictEqual(body, '- [[alpha]]');
-    assert.strictEqual(prefix + body, raw);
-  });
+  it('splits into preserved prefix + outline body (prefix + body === raw)', testSplit({
+    raw: ': title :: x index\n\n- [[alpha]]',
+    body: '- [[alpha]]',
+  }));
+
+  it('frontmatter rides in the prefix', testSplit({
+    raw: '---\ntitle: x\n---\n\n- [[alpha]]',
+    body: '- [[alpha]]',
+  }));
 
   it('EMPTY body: the whole file is prefix (attrs-only index must not lose its title)', () => {
     const raw = ': title :: zombie index\n\n';

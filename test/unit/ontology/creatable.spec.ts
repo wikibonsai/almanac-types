@@ -1,25 +1,39 @@
 import assert from 'node:assert/strict';
 
+import type * as kernel from '@wikibonsai/kernel-contract';
+
 import { isCreatable } from '../../../src/index';
 import type { DocOpts } from '../../../src/index';
 
+
+interface IsCreatableCase {
+  state: kernel.NODE.STATE;
+  expected: boolean;
+}
 
 // isCreatable v0: behaviour-preserving, state-only. zombie|void are creatable
 // (offer "click to create"); live is not (a document already backs it). The
 // doctype param is accepted but IGNORED (the seam for v2 doctype-aware policy).
 describe('creatable', () => {
 
-  it('zombie is creatable (referenced elsewhere, no file yet)', () => {
-    assert.strictEqual(isCreatable('zombie'), true);
-  });
+  const testIsCreatable = (cse: IsCreatableCase) => (): void => {
+    assert.strictEqual(isCreatable(cse.state), cse.expected);
+  };
 
-  it('void is creatable (bare string, nothing behind it in the index)', () => {
-    assert.strictEqual(isCreatable('void'), true);
-  });
+  it('zombie is creatable (referenced elsewhere, no file yet)', testIsCreatable({
+    state: 'zombie',
+    expected: true,
+  }));
 
-  it('live is NOT creatable (a document already backs it)', () => {
-    assert.strictEqual(isCreatable('live'), false);
-  });
+  it('void is creatable (bare string, nothing behind it in the index)', testIsCreatable({
+    state: 'void',
+    expected: true,
+  }));
+
+  it('live is NOT creatable (a document already backs it)', testIsCreatable({
+    state: 'live',
+    expected: false,
+  }));
 
   it('accepts but ignores the doctype param (v0 seam for v2 policy)', () => {
     const docOpts: DocOpts = { path: 'entries/', pfx: 't.' } as unknown as DocOpts;

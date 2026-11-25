@@ -12,9 +12,27 @@ import { validateInstanceAttrs } from '../../src/lib/schema/validate';
 // contribute nothing. actualAttrs unions attrs along that chain (root `doc` applies
 // to everything). validateInstanceAttrs checks a note's attrs against the schema.
 
+interface ProjectCase {
+  parents: Record<string, string>;
+  docTypeOpts: DocOptsIndex;
+  doctype: string;
+  expected: string[];
+}
+
+interface ActualAttrsCase {
+  typeOpts: DocOptsIndex;
+  name: string;
+  chain?: string[];
+  expected: string[];
+}
+
 describe('ontology', () => {
 
   describe('project (semtree -> doctype ancestry)', () => {
+
+    const testProject = (cse: ProjectCase) => (): void => {
+      assert.deepStrictEqual(project(cse.parents, cse.docTypeOpts)[cse.doctype], cse.expected);
+    };
 
     // registered doctypes; the `[index]` doctype supplies the index-node prefix.
     const docTypeOpts: DocOptsIndex = {
@@ -42,30 +60,44 @@ describe('ontology', () => {
       assert.ok(!project(parents, docTypeOpts)['scifi'].includes('genre'));   // the crux
     });
 
-    it('a doctype with no tree node → just itself (doc = root type, applied by actualAttrs)', () => {
-      assert.deepStrictEqual(project(parents, docTypeOpts)['doc'], ['doc']);
-    });
+    it('a doctype with no tree node → just itself (doc = root type, applied by actualAttrs)', testProject({
+      parents,
+      docTypeOpts,
+      doctype: 'doc',
+      expected: ['doc'],
+    }));
 
-    it('falls back to a bare-name node when i.<name> is absent', () => {
-      const bare: Record<string, string> = { scifi: 'book', book: '' };
-      assert.deepStrictEqual(project(bare, docTypeOpts)['scifi'], ['book', 'scifi']);
-    });
+    it('falls back to a bare-name node when i.<name> is absent', testProject({
+      parents: { scifi: 'book', book: '' },
+      docTypeOpts,
+      doctype: 'scifi',
+      expected: ['book', 'scifi'],
+    }));
 
-    it('honors an explicit `pin` override on the doctype opts', () => {
-      const opts: DocOptsIndex = { ...docTypeOpts, book: { attrs: ['author'], pin: 'i.tomes' } };
-      const p: Record<string, string> = { 'i.tomes': '', 'i.scifi': 'i.tomes' };
-      assert.deepStrictEqual(project(p, opts)['scifi'], ['book', 'scifi']);
-    });
+    it('honors an explicit `pin` override on the doctype opts', testProject({
+      parents: { 'i.tomes': '', 'i.scifi': 'i.tomes' },
+      docTypeOpts: { ...docTypeOpts, book: { attrs: ['author'], pin: 'i.tomes' } },
+      doctype: 'scifi',
+      expected: ['book', 'scifi'],
+    }));
 
-    it('derives the index prefix from the [index] doctype opts', () => {
-      const opts: DocOptsIndex = { ...docTypeOpts, index: { prefix: 'idx.' } };
-      const p: Record<string, string> = { 'idx.book': '', 'idx.scifi': 'idx.book' };
-      assert.deepStrictEqual(project(p, opts)['scifi'], ['book', 'scifi']);
-    });
+    it('derives the index prefix from the [index] doctype opts', testProject({
+      parents: { 'idx.book': '', 'idx.scifi': 'idx.book' },
+      docTypeOpts: { ...docTypeOpts, index: { prefix: 'idx.' } },
+      doctype: 'scifi',
+      expected: ['book', 'scifi'],
+    }));
 
   });
 
   describe('actualAttrs with a projected chain', () => {
+
+    const testActualAttrs = (cse: ActualAttrsCase) => (): void => {
+      assert.deepStrictEqual(
+        actualAttrs(cse.typeOpts, cse.name, cse.chain ? { chain: cse.chain } : undefined),
+        cse.expected,
+      );
+    };
 
     const types: DocOptsIndex = {
       doc:   { attrs: ['title', 'id'] },
@@ -73,40 +105,43 @@ describe('ontology', () => {
       scifi: { attrs: ['science-topics'] },
     };
 
-    it('additive inheritance along the doctype chain (book > scifi)', () => {
-      assert.deepStrictEqual(
-        actualAttrs(types, 'scifi', { chain: ['doc', 'book', 'scifi'] }),
-        ['title', 'id', 'author', 'pdate', 'science-topics']);
-    });
+    it('additive inheritance along the doctype chain (book > scifi)', testActualAttrs({
+      typeOpts: types,
+      name: 'scifi',
+      chain: ['doc', 'book', 'scifi'],
+      expected: ['title', 'id', 'author', 'pdate', 'science-topics'],
+    }));
 
-    it('a mid-chain doctype gets only its ancestors (book → doc + book)', () => {
-      assert.deepStrictEqual(
-        actualAttrs(types, 'book', { chain: ['doc', 'book'] }),
-        ['title', 'id', 'author', 'pdate']);
-    });
+    it('a mid-chain doctype gets only its ancestors (book → doc + book)', testActualAttrs({
+      typeOpts: types,
+      name: 'book',
+      chain: ['doc', 'book'],
+      expected: ['title', 'id', 'author', 'pdate'],
+    }));
 
-    it('root `doc` applies even if the chain omits it', () => {
-      assert.deepStrictEqual(
-        actualAttrs(types, 'scifi', { chain: ['book', 'scifi'] }),
-        ['title', 'id', 'author', 'pdate', 'science-topics']);
-    });
+    it('root `doc` applies even if the chain omits it', testActualAttrs({
+      typeOpts: types,
+      name: 'scifi',
+      chain: ['book', 'scifi'],
+      expected: ['title', 'id', 'author', 'pdate', 'science-topics'],
+    }));
 
-    it('no chain → flat root + self (backward-compatible)', () => {
-      assert.deepStrictEqual(
-        actualAttrs(types, 'book'),
-        ['title', 'id', 'author', 'pdate']);
-    });
+    it('no chain → flat root + self (backward-compatible)', testActualAttrs({
+      typeOpts: types,
+      name: 'book',
+      expected: ['title', 'id', 'author', 'pdate'],
+    }));
 
-    it('`!attr` anywhere in the chain excludes an inherited attr', () => {
-      const t: DocOptsIndex = {
+    it('`!attr` anywhere in the chain excludes an inherited attr', testActualAttrs({
+      typeOpts: {
         doc:   { attrs: ['title', 'id'] },
         book:  { attrs: ['author'] },
         scifi: { attrs: ['!id', 'science-topics'] },
-      };
-      assert.deepStrictEqual(
-        actualAttrs(t, 'scifi', { chain: ['doc', 'book', 'scifi'] }),
-        ['title', 'author', 'science-topics']);
-    });
+      },
+      name: 'scifi',
+      chain: ['doc', 'book', 'scifi'],
+      expected: ['title', 'author', 'science-topics'],
+    }));
 
   });
 

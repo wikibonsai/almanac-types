@@ -3,6 +3,17 @@ import assert from 'node:assert/strict';
 import { readAttrs } from '../../../src/index';
 
 
+interface YamlPlaneCase {
+  yaml: string;
+  expected: Record<string, unknown>;
+}
+
+interface YamlKeyCase {
+  yaml: string;
+  key: string;
+  expected: unknown;
+}
+
 describe('readAttrs', () => {
 
   it('reads CAML attrs into the caml plane and resolves them', () => {
@@ -68,6 +79,16 @@ describe('readAttrs', () => {
     }
   });
 
+  it('failure: a thrown value that is not an Error is kept as its text', () => {
+    const content: string = new Proxy({}, {
+      get: (): never => { throw 'raw reason'; },
+    }) as unknown as string;
+    assert.deepStrictEqual(readAttrs(content).errors, [
+      { engine: 'caml', message: 'raw reason' },
+      { engine: 'yaml', message: 'raw reason' },
+    ]);
+  });
+
   it('ignores a bare-list YAML frontmatter (not a top-level map)', () => {
     const r = readAttrs('---\n- a\n- b\n---\nbody');
     assert.deepStrictEqual(r.yaml, {});
@@ -79,13 +100,25 @@ describe('readAttrs: yaml frontmatter fidelity (migrated from thresh-scan)', () 
 
   const fm = (yaml: string): string => `---\n${yaml}\n---\n\nbody`;
 
-  it('flow lists parse to real arrays, not bracket-strings', () => {
-    assert.deepStrictEqual(readAttrs(fm('tags: [a, b, c]')).yaml.tags, ['a', 'b', 'c']);
-  });
+  const testYamlPlane = (cse: YamlPlaneCase) => (): void => {
+    assert.deepStrictEqual(readAttrs(fm(cse.yaml)).yaml, cse.expected);
+  };
 
-  it('block lists parse to real arrays, items not dropped', () => {
-    assert.deepStrictEqual(readAttrs(fm('tags:\n  - a\n  - b')).yaml.tags, ['a', 'b']);
-  });
+  const testYamlKey = (cse: YamlKeyCase) => (): void => {
+    assert.deepStrictEqual(readAttrs(fm(cse.yaml)).yaml[cse.key], cse.expected);
+  };
+
+  it('flow lists parse to real arrays, not bracket-strings', testYamlKey({
+    yaml: 'tags: [a, b, c]',
+    key: 'tags',
+    expected: ['a', 'b', 'c'],
+  }));
+
+  it('block lists parse to real arrays, items not dropped', testYamlKey({
+    yaml: 'tags:\n  - a\n  - b',
+    key: 'tags',
+    expected: ['a', 'b'],
+  }));
 
   it('nested maps stay nested — inner keys are NOT hoisted to top level', () => {
     const y = readAttrs(fm('author:\n  name: someone\n  email: x@y.z')).yaml;
@@ -108,20 +141,26 @@ describe('readAttrs: yaml frontmatter fidelity (migrated from thresh-scan)', () 
     }
   });
 
-  it('malformed yaml degrades to empty attrs, never throws', () => {
-    assert.deepStrictEqual(readAttrs(fm('key: [unclosed\n  bad ::: {')).yaml, {});
-  });
+  it('malformed yaml degrades to empty attrs, never throws', testYamlPlane({
+    yaml: 'key: [unclosed\n  bad ::: {',
+    expected: {},
+  }));
 
-  it('non-map yaml docs (bare list/scalar) degrade to empty attrs', () => {
-    assert.deepStrictEqual(readAttrs(fm('- just\n- a list')).yaml, {});
-  });
+  it('non-map yaml docs (bare list/scalar) degrade to empty attrs', testYamlPlane({
+    yaml: '- just\n- a list',
+    expected: {},
+  }));
 
-  it('unquoted [[link]] is yaml nested-list syntax — parses as data', () => {
-    assert.deepStrictEqual(readAttrs(fm('rel: [[a]]')).yaml.rel, [['a']]);
-  });
+  it('unquoted [[link]] is yaml nested-list syntax — parses as data', testYamlKey({
+    yaml: 'rel: [[a]]',
+    key: 'rel',
+    expected: [['a']],
+  }));
 
-  it('mixed lists keep raw items in the yaml plane', () => {
-    assert.deepStrictEqual(readAttrs(fm('related:\n  - "[[a]]"\n  - plain text')).yaml.related, ['[[a]]', 'plain text']);
-  });
+  it('mixed lists keep raw items in the yaml plane', testYamlKey({
+    yaml: 'related:\n  - "[[a]]"\n  - plain text',
+    key: 'related',
+    expected: ['[[a]]', 'plain text'],
+  }));
 
 });

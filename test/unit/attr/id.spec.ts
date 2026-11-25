@@ -2,18 +2,44 @@
 import assert from 'node:assert/strict';
 
 import { checkID, readAttrs, ID_ATTR } from '../../../src/index';
+import type { CheckIdResult } from '../../../src/index';
 
 // read the id back the way the read-side does (readAttrs), so these stay thresh-free.
 const readId = (content: string): unknown => readAttrs(content).resolved[ID_ATTR];
 
+// the result plus the id its content reads back as
+interface CheckIdFacts extends CheckIdResult {
+  readBack: unknown;
+}
+
+interface CheckIdCase {
+  content: string;
+  engine: 'caml' | 'yaml';
+  newId: string;
+  // the facts the case pins
+  expected: Record<string, unknown>;
+}
+
 describe('checkID', () => {
 
-  it('injects a CAML id line when absent, and it reads back', () => {
-    const res = checkID('# Note\n', 'caml', () => 'new-caml-id');
-    assert.strictEqual(res.changed, true);
-    assert.strictEqual(res.id, 'new-caml-id');
-    assert.strictEqual(readId(res.content), 'new-caml-id');
-  });
+  const testCheckId = (cse: CheckIdCase) => (): void => {
+    const res: CheckIdResult = checkID(cse.content, cse.engine, () => cse.newId);
+    const facts: CheckIdFacts = { ...res, readBack: readId(res.content) };
+    for (const [fact, value] of Object.entries(cse.expected)) {
+      assert.strictEqual(facts[fact as keyof CheckIdFacts], value);
+    }
+  };
+
+  it('injects a CAML id line when absent, and it reads back', testCheckId({
+    content: '# Note\n',
+    engine: 'caml',
+    newId: 'new-caml-id',
+    expected: {
+      changed: true,
+      id: 'new-caml-id',
+      readBack: 'new-caml-id',
+    },
+  }));
 
   it('is idempotent (no change, keeps existing id) when one is present', () => {
     const res = checkID(': id :: existing\n\n# Note', 'caml', () => 'should-not-be-used');
@@ -22,24 +48,35 @@ describe('checkID', () => {
     assert.ok(res.content.includes(': id :: existing'));
   });
 
-  it('injects into an existing YAML frontmatter block (yaml engine)', () => {
-    const res = checkID('---\ntitle: Note\n---\n\n# Note', 'yaml', () => 'new-yaml-id');
-    assert.strictEqual(res.changed, true);
-    assert.strictEqual(readId(res.content), 'new-yaml-id');
-  });
+  it('injects into an existing YAML frontmatter block (yaml engine)', testCheckId({
+    content: '---\ntitle: Note\n---\n\n# Note',
+    engine: 'yaml',
+    newId: 'new-yaml-id',
+    expected: {
+      changed: true,
+      readBack: 'new-yaml-id',
+    },
+  }));
 
-  it('creates a YAML frontmatter block when none exists (yaml engine)', () => {
-    const res = checkID('# Note', 'yaml', () => 'yid');
-    assert.strictEqual(readId(res.content), 'yid');
-  });
+  it('creates a YAML frontmatter block when none exists (yaml engine)', testCheckId({
+    content: '# Note',
+    engine: 'yaml',
+    newId: 'yid',
+    expected: {
+      readBack: 'yid',
+    },
+  }));
 
-  it('fills a BLANK caml id line IN PLACE (scaffolded block stays one aligned unit)', () => {
-    const content: string = ': title :: Note\n: id    ::\n: ctime ::\n\nbody';
-    const res = checkID(content, 'caml', () => 'fresh1');
-    assert.strictEqual(res.changed, true);
-    assert.strictEqual(res.content, ': title :: Note\n: id    :: fresh1\n: ctime ::\n\nbody');
-    assert.strictEqual(readId(res.content), 'fresh1');
-  });
+  it('fills a BLANK caml id line IN PLACE (scaffolded block stays one aligned unit)', testCheckId({
+    content: ': title :: Note\n: id    ::\n: ctime ::\n\nbody',
+    engine: 'caml',
+    newId: 'fresh1',
+    expected: {
+      changed: true,
+      content: ': title :: Note\n: id    :: fresh1\n: ctime ::\n\nbody',
+      readBack: 'fresh1',
+    },
+  }));
 
   it('fills a blank prefix-less id line ([attr.caml] prefix = false)', () => {
     const content: string = 'title:: Note\nid::\n\nbody';
@@ -47,11 +84,14 @@ describe('checkID', () => {
     assert.ok(res.content.includes('id:: fresh2'));
   });
 
-  it('fills a BLANK yaml id line IN PLACE (scaffolded frontmatter stays intact)', () => {
-    const content: string = '---\ntitle: untitled\nid:\nctime:\n---\n\n';
-    const res = checkID(content, 'yaml', () => 'yfresh');
-    assert.strictEqual(res.content, '---\ntitle: untitled\nid: yfresh\nctime:\n---\n\n');
-  });
+  it('fills a BLANK yaml id line IN PLACE (scaffolded frontmatter stays intact)', testCheckId({
+    content: '---\ntitle: untitled\nid:\nctime:\n---\n\n',
+    engine: 'yaml',
+    newId: 'yfresh',
+    expected: {
+      content: '---\ntitle: untitled\nid: yfresh\nctime:\n---\n\n',
+    },
+  }));
 
   it('format-preserving: a stale caml engine does NOT prepend a caml id above a yaml note', () => {
     const content: string = '---\ntitle: untitled\nid:\n---\n\nbody';
@@ -69,11 +109,25 @@ describe('checkID', () => {
     assert.strictEqual(res.id, 'caml-id');   // caml-first value the node resolves to
   });
 
-  it('accepts MATCHING caml + yaml ids (they agree, so no conflict)', () => {
-    const content: string = '---\nid: same-id\n---\n: id :: same-id\n\nbody';
-    const res = checkID(content, 'caml', () => 'should-not-be-used');
-    assert.strictEqual(res.changed, false);
-    assert.strictEqual(res.id, 'same-id');
-  });
+  it('accepts MATCHING caml + yaml ids (they agree, so no conflict)', testCheckId({
+    content: '---\nid: same-id\n---\n: id :: same-id\n\nbody',
+    engine: 'caml',
+    newId: 'should-not-be-used',
+    expected: {
+      changed: false,
+      id: 'same-id',
+    },
+  }));
+
+  it('an opening fence that never closes is body, so a block is created above it', testCheckId({
+    content: '---\nunclosed',
+    engine: 'caml',
+    newId: 'fresh',
+    expected: {
+      changed: true,
+      id: 'fresh',
+      content: ': id :: fresh\n---\nunclosed',
+    },
+  }));
 
 });

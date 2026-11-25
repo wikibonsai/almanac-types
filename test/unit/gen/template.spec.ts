@@ -7,31 +7,57 @@ import assert from 'node:assert/strict';
 import { isTemplate } from '../../../src/index';
 
 
+interface IsTemplateCase {
+  paths: string[];
+  templateDir: string;
+  templatePrefix: string;
+  expected: boolean;
+}
+
 describe('template', () => {
 
   describe('isTemplate', () => {
 
-    it('matches <templateDir>/<templatePrefix>*.md', () => {
-      assert.strictEqual(isTemplate('/vault/template/t.book.md', '/template/', 't.'), true);
-      assert.strictEqual(isTemplate('/vault/template/t.daily-note.md', '/template/', 't.'), true);
-    });
+    const testIsTemplate = (cse: IsTemplateCase) => (): void => {
+      for (const path of cse.paths) {
+        assert.strictEqual(isTemplate(path, cse.templateDir, cse.templatePrefix), cse.expected);
+      }
+    };
 
-    it('requires the dir AND the prefix: a README inside the dir stays live', () => {
-      assert.strictEqual(isTemplate('/vault/template/README.md', '/template/', 't.'), false);
-    });
+    it('matches <templateDir>/<templatePrefix>*.md', testIsTemplate({
+      paths: ['/vault/template/t.book.md', '/vault/template/t.daily-note.md'],
+      templateDir: '/template/',
+      templatePrefix: 't.',
+      expected: true,
+    }));
 
-    it('a prefixed file OUTSIDE the dir stays live', () => {
-      assert.strictEqual(isTemplate('/vault/notes/t.book.md', '/template/', 't.'), false);
-    });
+    it('requires the dir AND the prefix: a README inside the dir stays live', testIsTemplate({
+      paths: ['/vault/template/README.md'],
+      templateDir: '/template/',
+      templatePrefix: 't.',
+      expected: false,
+    }));
 
-    it('matches only .md files', () => {
-      assert.strictEqual(isTemplate('/vault/template/t.book.txt', '/template/', 't.'), false);
-    });
+    it('a prefixed file OUTSIDE the dir stays live', testIsTemplate({
+      paths: ['/vault/notes/t.book.md'],
+      templateDir: '/template/',
+      templatePrefix: 't.',
+      expected: false,
+    }));
 
-    it('matches the dir as a whole path segment, not a substring', () => {
-      assert.strictEqual(isTemplate('/vault/not-template/t.book.md', '/template/', 't.'), false);
-      assert.strictEqual(isTemplate('/vault/templates/t.book.md', '/template/', 't.'), false);
-    });
+    it('matches only .md files', testIsTemplate({
+      paths: ['/vault/template/t.book.txt'],
+      templateDir: '/template/',
+      templatePrefix: 't.',
+      expected: false,
+    }));
+
+    it('matches the dir as a whole path segment, not a substring', testIsTemplate({
+      paths: ['/vault/not-template/t.book.md', '/vault/templates/t.book.md'],
+      templateDir: '/template/',
+      templatePrefix: 't.',
+      expected: false,
+    }));
 
     it('honors custom dir + prefix config', () => {
       assert.strictEqual(isTemplate('/vault/tmpl/sub/tpl-x.md', '/tmpl/sub/', 'tpl-'), true);
@@ -42,6 +68,20 @@ describe('template', () => {
       assert.strictEqual(isTemplate('/vault/template/anything.md', '/template/', ''), true);
       assert.strictEqual(isTemplate('/vault/notes/anything.md', '/template/', ''), false);
     });
+
+    it('with the root as the dir, the prefix alone decides: match', testIsTemplate({
+      paths: ['/vault/notes/t.book.md'],
+      templateDir: '/',
+      templatePrefix: 't.',
+      expected: true,
+    }));
+
+    it('with the root as the dir, the prefix alone decides: no match', testIsTemplate({
+      paths: ['/vault/notes/book.md'],
+      templateDir: '/',
+      templatePrefix: 't.',
+      expected: false,
+    }));
 
   });
 
