@@ -117,8 +117,8 @@ export function scaffold(
     placeholder,
   );
   const keys: string[] = docOpts.attrs === undefined
-                        ? []
-                        : (Array.isArray(docOpts.attrs) ? docOpts.attrs : [docOpts.attrs]);
+                       ? []
+                       : (Array.isArray(docOpts.attrs) ? docOpts.attrs : [docOpts.attrs]);
   const attrs: Record<string, AttrValue> = {};
   for (const key of keys) {
     if (key === 'title') {

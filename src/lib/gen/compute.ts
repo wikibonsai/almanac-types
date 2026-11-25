@@ -119,8 +119,8 @@ export function resolveOpenTarget(content: string, attrTypes: AttrTypeData): Ope
   if (!key) { return null; }
   const value: string | string[] | undefined = getVal(content, key);
   const url: string | undefined = Array.isArray(value)
-                                 ? value.find((v: string): boolean => isOpenableUri(v))
-                                 : value;
+                                ? value.find((v: string): boolean => isOpenableUri(v))
+                                : value;
   return (typeof url === 'string' && isOpenableUri(url)) ? { key, url } : null;
 }
 
