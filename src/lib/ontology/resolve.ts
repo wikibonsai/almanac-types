@@ -47,8 +47,8 @@ export function resolve(
     // path check (lowest precedence)
     if (uri && opts.path && wsDir) {
       const typeDirPath: string = wsDir.endsWith('/')
-        ? wsDir + opts.path.replace(/^\//, '')
-        : wsDir + '/' + opts.path.replace(/^\//, '');
+                                 ? wsDir + opts.path.replace(/^\//, '')
+                                 : wsDir + '/' + opts.path.replace(/^\//, '');
       if (uri.indexOf(typeDirPath) === 0) {
         paths.push([type, typeDirPath]);
       }

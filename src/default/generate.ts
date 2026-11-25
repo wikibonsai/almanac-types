@@ -11,10 +11,9 @@ import path from 'path';
 
 /** Escape raw file text for embedding in a TS template literal. */
 function templateLiteral(text: string): string {
-  const escaped: string = text
-    .replace(/\\/g, '\\\\')
-    .replace(/`/g, '\\`')
-    .replace(/\$\{/g, '\\${');
+  const escaped: string = text.replace(/\\/g, '\\\\')
+                              .replace(/`/g, '\\`')
+                              .replace(/\$\{/g, '\\${');
   return '`' + escaped + '`';
 }
 

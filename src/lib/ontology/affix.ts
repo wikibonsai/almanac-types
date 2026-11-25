@@ -9,8 +9,8 @@ import { convertPlaceholderToRegex } from '../gen/placeholder';
  */
 export function prefixes(typeOpts: DocOptsIndex): string[] {
   return Object.values(typeOpts)
-    .filter((opts) => opts.prefix)
-    .map((opts) => opts.prefix as string);
+               .filter((opts) => opts.prefix)
+               .map((opts) => opts.prefix as string);
 }
 
 /**
@@ -18,8 +18,8 @@ export function prefixes(typeOpts: DocOptsIndex): string[] {
  */
 export function suffixes(typeOpts: DocOptsIndex): string[] {
   return Object.values(typeOpts)
-    .filter((opts) => opts.suffix)
-    .map((opts) => opts.suffix as string);
+               .filter((opts) => opts.suffix)
+               .map((opts) => opts.suffix as string);
 }
 
 /**

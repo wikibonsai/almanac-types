@@ -42,9 +42,8 @@ export function stripFrontmatter(content: string): string {
 export function frontmatterText(content: string): string | null {
   const split: { frontmatter: string, body: string } | null = splitFrontmatter(content);
   if (split === null) { return null; }
-  return split.frontmatter
-    .replace(/^---\r?\n/, '')
-    .replace(/\r?\n---\r?\n?$/, '');
+  return split.frontmatter.replace(/^---\r?\n/, '')
+                          .replace(/\r?\n---\r?\n?$/, '');
 }
 
 /** a frontmatter `key:` line (single `:`; the `(?!:)` guard excludes caml's `::`),
@@ -86,8 +85,8 @@ export function yamlSetVal(
   // `key:` followed by ONLY whitespace to end-of-line = a blank value; under
   // `ifEmpty` a non-blank value must be preserved → no match → null.
   const re: RegExp = opts?.ifEmpty
-    ? new RegExp(`^([^\\S\\n]*${twine.escapeRegex(key)}[^\\S\\n]*:)(?!:)[^\\S\\n]*$`, 'm')
-    : yamlKeyLineRegex(key);
+                    ? new RegExp(`^([^\\S\\n]*${twine.escapeRegex(key)}[^\\S\\n]*:)(?!:)[^\\S\\n]*$`, 'm')
+                    : yamlKeyLineRegex(key);
   if (!re.test(split.frontmatter)) { return null; }
   const safe: string = yamlScalar(value);
   return split.frontmatter.replace(re, `$1 ${safe}`) + split.body;

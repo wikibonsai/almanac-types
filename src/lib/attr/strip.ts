@@ -29,10 +29,9 @@ export function strip(content: string): string {
 export function blankAttrs(content: string): string {
   const fmBlanked: string = content.replace(FRONTMATTER_RE,
     (m: string) => m.split('\n').map(() => '').join('\n'));
-  return fmBlanked
-    .split('\n')
-    .map((line: string) => CAML_ATTR_LINE.test(line) ? '' : line)
-    .join('\n');
+  return fmBlanked.split('\n')
+                  .map((line: string) => CAML_ATTR_LINE.test(line) ? '' : line)
+                  .join('\n');
 }
 
 /**

@@ -22,17 +22,16 @@ export function convertPlaceholderToRegex(
   idSize: number = DEFAULT_ID_SIZE,
 ): RegExp {
   const idPattern: string = '[' + idAlphabet + ']' + '{' + String(idSize) + '}';
-  let replacements: string = str
-    .replace(/\./g, '\\.')
-    .replace(/(?::id)/, idPattern)
-    .replace(/(?::zettel)/, '\\d{14}(?!\\d)')
-    .replace(/(?::date)/, '\\d{4}-\\d{2}-\\d{2}')
-    .replace(/(?::year)/, '\\d{4}')
-    .replace(/(?::month)/, '\\d{2}')
-    .replace(/(?::day)/, '\\d{2}')
-    .replace(/(?::hour)/, '\\d{2}')
-    .replace(/(?::minute)/, '\\d{2}')
-    .replace(/(?::second)/, '\\d{2}');
+  let replacements: string = str.replace(/\./g, '\\.')
+                                .replace(/(?::id)/, idPattern)
+                                .replace(/(?::zettel)/, '\\d{14}(?!\\d)')
+                                .replace(/(?::date)/, '\\d{4}-\\d{2}-\\d{2}')
+                                .replace(/(?::year)/, '\\d{4}')
+                                .replace(/(?::month)/, '\\d{2}')
+                                .replace(/(?::day)/, '\\d{2}')
+                                .replace(/(?::hour)/, '\\d{2}')
+                                .replace(/(?::minute)/, '\\d{2}')
+                                .replace(/(?::second)/, '\\d{2}');
   replacements = kind === 'prefix' ? '^' + replacements : replacements;
   replacements = kind === 'suffix' ? replacements + '$' : replacements;
   return new RegExp(replacements);
@@ -57,17 +56,16 @@ export function fillPlaceholderData(str: string, data: PlaceholderData = {}): st
   const minute: number = now.getMinutes();
   const second: number = now.getSeconds();
   const zettel: string = year.toString() + padZero(month) + padZero(day)
-    + padZero(hour) + padZero(minute) + padZero(second);
-  return str
-    .replace(/(?::id)/, id)
-    .replace(/(?::zettel)/, zettel)
-    .replace(/(?::date)/, year.toString() + '-' + padZero(month) + '-' + padZero(day))
-    .replace(/(?::year)/, year.toString())
-    .replace(/(?::month)/, padZero(month))
-    .replace(/(?::day)/, padZero(day))
-    .replace(/(?::hour)/, padZero(hour))
-    .replace(/(?::minute)/, padZero(minute))
-    .replace(/(?::second)/, padZero(second));
+                       + padZero(hour) + padZero(minute) + padZero(second);
+  return str.replace(/(?::id)/, id)
+            .replace(/(?::zettel)/, zettel)
+            .replace(/(?::date)/, year.toString() + '-' + padZero(month) + '-' + padZero(day))
+            .replace(/(?::year)/, year.toString())
+            .replace(/(?::month)/, padZero(month))
+            .replace(/(?::day)/, padZero(day))
+            .replace(/(?::hour)/, padZero(hour))
+            .replace(/(?::minute)/, padZero(minute))
+            .replace(/(?::second)/, padZero(second));
 }
 
 /**
@@ -86,14 +84,13 @@ export function fillPlaceholderBody(body: string, title: string, date: Date = ne
   const hh: string = padZero(date.getHours());
   const min: string = padZero(date.getMinutes());
   const ss: string = padZero(date.getSeconds());
-  return body
-    .replace(/:title(?![A-Za-z])/g, (): string => title)
-    .replace(/:zettel(?![A-Za-z])/g, `${yyyy}${mm}${dd}${hh}${min}${ss}`)
-    .replace(/:second(?![A-Za-z])/g, ss)
-    .replace(/:minute(?![A-Za-z])/g, min)
-    .replace(/:month(?![A-Za-z])/g, mm)
-    .replace(/:hour(?![A-Za-z])/g, hh)
-    .replace(/:date(?![A-Za-z])/g, `${yyyy}-${mm}-${dd}`)
-    .replace(/:day(?![A-Za-z])/g, dd)
-    .replace(/:year(?![A-Za-z])/g, yyyy);
+  return body.replace(/:title(?![A-Za-z])/g, (): string => title)
+             .replace(/:zettel(?![A-Za-z])/g, `${yyyy}${mm}${dd}${hh}${min}${ss}`)
+             .replace(/:second(?![A-Za-z])/g, ss)
+             .replace(/:minute(?![A-Za-z])/g, min)
+             .replace(/:month(?![A-Za-z])/g, mm)
+             .replace(/:hour(?![A-Za-z])/g, hh)
+             .replace(/:date(?![A-Za-z])/g, `${yyyy}-${mm}-${dd}`)
+             .replace(/:day(?![A-Za-z])/g, dd)
+             .replace(/:year(?![A-Za-z])/g, yyyy);
 }

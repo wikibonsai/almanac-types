@@ -117,8 +117,8 @@ export function validateInstanceAttrs(
 // A declared `type` may be a union ("string | wiki"); match any member.
 function matchesType(value: unknown, type: string): boolean {
   return type.split('|')
-    .map((t: string): string => t.trim())
-    .some((t: string): boolean => matchesOne(value, t));
+             .map((t: string): string => t.trim())
+             .some((t: string): boolean => matchesOne(value, t));
 }
 
 function matchesOne(value: unknown, type: string): boolean {

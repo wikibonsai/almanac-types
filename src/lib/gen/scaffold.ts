@@ -117,8 +117,8 @@ export function scaffold(
     placeholder,
   );
   const keys: string[] = docOpts.attrs === undefined
-    ? []
-    : (Array.isArray(docOpts.attrs) ? docOpts.attrs : [docOpts.attrs]);
+                        ? []
+                        : (Array.isArray(docOpts.attrs) ? docOpts.attrs : [docOpts.attrs]);
   const attrs: Record<string, AttrValue> = {};
   for (const key of keys) {
     if (key === 'title') {
@@ -178,11 +178,11 @@ export function scaffold(
       .replace(/\n+$/, '');
   } else {
     attrBlock = Object.entries(attrs)
-      .map(([key, value]: [string, AttrValue]): string => {
-        const text: string = Array.isArray(value) ? value.join(', ') : value;
-        return (': ' + key + ' :: ' + text).trimEnd();
-      })
-      .join('\n');
+                      .map(([key, value]: [string, AttrValue]): string => {
+                        const text: string = Array.isArray(value) ? value.join(', ') : value;
+                        return (': ' + key + ' :: ' + text).trimEnd();
+                      })
+                      .join('\n');
   }
   const content: string = attrBlock ? (attrBlock + '\n\n' + body) : body;
   return { filename, attrs, body, content };

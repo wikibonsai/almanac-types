@@ -48,16 +48,15 @@ export function formatDateTime(date: Date, format: string): string {
   const offAbs: number = Math.abs(offMin);
   const offHH: string = padZero(Math.floor(offAbs / 60));
   const offMM: string = padZero(offAbs % 60);
-  return format
-    .replace(/YYYY/g, String(date.getFullYear()))
-    .replace(/SSS/g, String(date.getMilliseconds()).padStart(3, '0'))
-    .replace(/MM/g, padZero(date.getMonth() + 1))
-    .replace(/DD/g, padZero(date.getDate()))
-    .replace(/HH/g, padZero(date.getHours()))
-    .replace(/mm/g, padZero(date.getMinutes()))
-    .replace(/ss/g, padZero(date.getSeconds()))
-    .replace(/ZZ/g, `${offSign}${offHH}${offMM}`)  // before Z, so ZZ isn't eaten as two Z
-    .replace(/Z/g, `${offSign}${offHH}:${offMM}`);
+  return format.replace(/YYYY/g, String(date.getFullYear()))
+               .replace(/SSS/g, String(date.getMilliseconds()).padStart(3, '0'))
+               .replace(/MM/g, padZero(date.getMonth() + 1))
+               .replace(/DD/g, padZero(date.getDate()))
+               .replace(/HH/g, padZero(date.getHours()))
+               .replace(/mm/g, padZero(date.getMinutes()))
+               .replace(/ss/g, padZero(date.getSeconds()))
+               .replace(/ZZ/g, `${offSign}${offHH}${offMM}`)  // before Z, so ZZ isn't eaten as two Z
+               .replace(/Z/g, `${offSign}${offHH}:${offMM}`);
 }
 
 /** The canonical caml timestamp, `YYYY-MM-DD HH:mm:ss ±HH:MM`: what the timestamp
@@ -120,8 +119,8 @@ export function resolveOpenTarget(content: string, attrTypes: AttrTypeData): Ope
   if (!key) { return null; }
   const value: string | string[] | undefined = getVal(content, key);
   const url: string | undefined = Array.isArray(value)
-    ? value.find((v: string): boolean => isOpenableUri(v))
-    : value;
+                                 ? value.find((v: string): boolean => isOpenableUri(v))
+                                 : value;
   return (typeof url === 'string' && isOpenableUri(url)) ? { key, url } : null;
 }
 

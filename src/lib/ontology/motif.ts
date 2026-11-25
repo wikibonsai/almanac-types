@@ -46,8 +46,8 @@ export function resolveMotif(
   // its own class on top (its CSS rule wins when declared).
   const base: string = `wb-type--${NODE_TYPE_DEFAULT}`;
   const classes: string[] = doctype === NODE_TYPE_DEFAULT
-    ? [base]
-    : [base, `wb-type--${doctype}`];
+                           ? [base]
+                           : [base, `wb-type--${doctype}`];
   return {
     classes,
     color: cfg?.color,
