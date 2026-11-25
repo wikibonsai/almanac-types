@@ -118,6 +118,51 @@ describe('splitMkdnContent', () => {
     body: '- [[alpha]]',
   }));
 
+  it('an attr line below the outline start stays in the body', testSplit({
+    raw: ': title :: x\n\n- [[a]]\nfoo :: bar\n- [[b]]\n',
+    body: '- [[a]]\nfoo :: bar\n- [[b]]\n',
+  }));
+
+  it('a typed wikilink line in the outline stays in the body', testSplit({
+    raw: '---\ntitle: x\n---\n- [[a]]\n:kind::[[b]]\n',
+    body: '- [[a]]\n:kind::[[b]]\n',
+  }));
+
+  it('attrs below a heading stay in the body', testSplit({
+    raw: '# x\n: title :: x\n- [[a]]\n',
+    body: '# x\n: title :: x\n- [[a]]\n',
+  }));
+
+  it('a body whose text also appears in the attrs is cut at the body', testSplit({
+    raw: '---\ntitle: x\n---\nx',
+    body: 'x',
+  }));
+
+  it('frontmatter, then caml attrs', testSplit({
+    raw: '---\ntitle: x\n---\n: type :: index\n\n- [[a]]\nfoo :: bar\n',
+    body: '- [[a]]\nfoo :: bar\n',
+  }));
+
+  it('windows line endings', testSplit({
+    raw: ': title :: x\r\n\r\n- [[a]]\r\nfoo :: bar\r\n',
+    body: '- [[a]]\r\nfoo :: bar\r\n',
+  }));
+
+  it('an indented first bullet keeps its indent', testSplit({
+    raw: ': title :: x\n\n  - [[a]]\n',
+    body: '  - [[a]]\n',
+  }));
+
+  it('no attrs: the whole file is body', testSplit({
+    raw: '- [[a]]\n',
+    body: '- [[a]]\n',
+  }));
+
+  it('an empty file', testSplit({
+    raw: '',
+    body: '',
+  }));
+
   it('EMPTY body: the whole file is prefix (attrs-only index must not lose its title)', () => {
     const raw = ': title :: zombie index\n\n';
     const { prefix, body } = splitMkdnContent(raw);

@@ -1,6 +1,6 @@
 /** Attr-block stripping: remove CAML attr lines + YAML frontmatter. */
 
-import { stripFrontmatter } from './yaml';
+import { splitFrontmatter, stripFrontmatter } from './yaml';
 
 // a CAML attr line: `: key :: value` (leading colon optional, pretty padding allowed).
 const CAML_ATTR_LINE: RegExp = /^:?\s*\w+\s*::/;
@@ -41,7 +41,12 @@ export function blankAttrs(content: string): string {
  * so the first child-add can't clobber the title).
  */
 export function splitMkdnContent(raw: string): { prefix: string; body: string } {
-  const body: string = strip(raw);
-  if (body === '') return { prefix: raw, body: '' };
-  return { prefix: raw.substring(0, raw.indexOf(body)), body };
+  let end: number = splitFrontmatter(raw)?.frontmatter.length ?? 0;
+  const lines: string[] = raw.substring(end).split(/(?<=\n)/);
+  for (const line of lines) {
+    // an attr line past the first body line is body
+    if (line.trim() !== '' && !CAML_ATTR_LINE.test(line)) break;
+    end += line.length;
+  }
+  return { prefix: raw.substring(0, end), body: raw.substring(end) };
 }

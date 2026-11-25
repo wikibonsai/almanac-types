@@ -604,7 +604,7 @@ LINE-PRESERVING attr removal: blanks the frontmatter and CAML attr lines in plac
 splitMkdnContent(raw: string): { prefix: string; body: string }
 ```
 
-Splits raw index-file content into the preserved metadata `prefix` (frontmatter, attr lines, and surrounding blank lines) and the outline `body` that tree operations may rewrite. `prefix + body === raw` always holds. A metadata-only file is ALL prefix, so the first child-add cannot clobber the title.
+Splits raw index-file content into the preserved metadata `prefix` (the frontmatter, attr lines, and blank lines that open the file) and the outline `body` that tree operations may rewrite. An attr line further down stays in the body. `prefix + body === raw` always holds. A metadata-only file is ALL prefix, so the first child-add cannot clobber the title.
 
 - `raw`: the raw file content.
 - returns: `{ prefix, body }`.
