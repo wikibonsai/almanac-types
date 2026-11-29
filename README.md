@@ -147,7 +147,7 @@ Value precedence, lowest to highest: scaffold defaults (blank keys, auto `title`
 %% wb:diagram system
 %% wb:unbound consumers
 %% wb:role blue = stateless compute
-flowchart TB
+flowchart BT
     consumers["<b>consumers</b><br/>own the manifests, the notes and the tree"]
 
     subgraph work[" "]
