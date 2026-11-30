@@ -166,6 +166,53 @@ describe('checkID', () => {
     },
   }));
 
+  it('windows line endings: the id line joins the frontmatter on its own CRLF', testCheckId({
+    content: '---\r\n'
+           + 'title: x\r\n'
+           + '---\r\n'
+           + 'body',
+    engine: 'yaml',
+    newId: 'I',
+    expected: {
+      changed: true,
+      content: '---\r\n'
+             + 'id: I\r\n'
+             + 'title: x\r\n'
+             + '---\r\n'
+             + 'body',
+      readBack: 'I',
+    },
+  }));
+
+  it('windows line endings: a note with no attrs gains a CRLF yaml block', testCheckId({
+    content: '# x\r\n'
+           + 'body',
+    engine: 'yaml',
+    newId: 'I',
+    expected: {
+      content: '---\r\n'
+             + 'id: I\r\n'
+             + '---\r\n'
+             + '\r\n'
+             + '# x\r\n'
+             + 'body',
+      readBack: 'I',
+    },
+  }));
+
+  it('windows line endings: a note with no attrs gains a CRLF caml line', testCheckId({
+    content: '# x\r\n'
+           + 'body',
+    engine: 'caml',
+    newId: 'I',
+    expected: {
+      content: ': id :: I\r\n'
+             + '# x\r\n'
+             + 'body',
+      readBack: 'I',
+    },
+  }));
+
   it('an opening fence that never closes is body, so a block is created above it', testCheckId({
     content: '---\n'
            + 'unclosed',

@@ -46,6 +46,15 @@ describe('yaml', () => {
               + 'body',
     }));
 
+    it('windows line endings: no stray line break opens the body', testStripFrontmatter({
+      content: '---\r\n'
+             + 'title: x\r\n'
+             + '---\r\n'
+             + '\r\n'
+             + 'body',
+      expected: 'body',
+    }));
+
   });
 
 });

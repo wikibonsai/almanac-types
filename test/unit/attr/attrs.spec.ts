@@ -315,6 +315,33 @@ describe('attrs', () => {
                 + 'body',
       }));
 
+      it('windows line endings stay', testSetVal({
+        key: 'title',
+        value: 'y',
+        content: '---\r\n'
+               + 'title: x\r\n'
+               + '---\r\n'
+               + 'body',
+        expected: '---\r\n'
+                + 'title: y\r\n'
+                + '---\r\n'
+                + 'body',
+      }));
+
+      it('ifEmpty: windows line endings stay', testSetVal({
+        key: 'ctime',
+        value: '2026-01-01',
+        content: '---\r\n'
+               + 'ctime:\r\n'
+               + '---\r\n'
+               + 'body',
+        opts: { ifEmpty: true },
+        expected: '---\r\n'
+                + 'ctime: 2026-01-01\r\n'
+                + '---\r\n'
+                + 'body',
+      }));
+
     });
 
     describe('never injects', () => {

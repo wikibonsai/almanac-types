@@ -30,11 +30,11 @@ export function splitFrontmatter(content: string): { frontmatter: string, body: 
   return { frontmatter: content.substring(0, fmEnd), body: content.substring(fmEnd) };
 }
 
-/** Strip a leading YAML frontmatter block, returning the body with leading newlines
- *  trimmed; unchanged when there's no closed block. CAML (unfenced) survives. */
+/** Strip a leading YAML frontmatter block, returning the body with leading line breaks
+ *  (LF or CRLF) trimmed; unchanged when there's no closed block. CAML (unfenced) survives. */
 export function stripFrontmatter(content: string): string {
   const split: { frontmatter: string, body: string } | null = splitFrontmatter(content);
-  return split ? split.body.replace(/^\n+/, '') : content;
+  return split ? split.body.replace(/^(?:\r?\n)+/, '') : content;
 }
 
 /** The inner YAML text of a leading frontmatter block (between the fences), or null when
@@ -48,9 +48,9 @@ export function frontmatterText(content: string): string | null {
 }
 
 /** a frontmatter `key:` line (single `:`; the `(?!:)` guard excludes caml's `::`),
- *  capturing the rest of the line as the value. */
+ *  capturing the rest of the line as the value; a CRLF line's `\r` stays outside the match. */
 export function yamlKeyLineRegex(key: string): RegExp {
-  return new RegExp(`^([^\\S\\n]*${twine.escapeRegex(key)}[^\\S\\n]*:)(?!:)([^\\n]*)$`, 'm');
+  return new RegExp(`^([^\\S\\n]*${twine.escapeRegex(key)}[^\\S\\n]*:)(?!:)([^\\r\\n]*)$`, 'm');
 }
 
 /** read a frontmatter key's value; '' for a declared-but-blank `key:`;
@@ -86,7 +86,7 @@ export function yamlSetVal(
   // `key:` followed by ONLY whitespace to end-of-line = a blank value; under
   // `ifEmpty` a non-blank value must be preserved → no match → null.
   const re: RegExp = opts?.ifEmpty
-                   ? new RegExp(`^([^\\S\\n]*${twine.escapeRegex(key)}[^\\S\\n]*:)(?!:)[^\\S\\n]*$`, 'm')
+                   ? new RegExp(`^([^\\S\\n]*${twine.escapeRegex(key)}[^\\S\\n]*:)(?!:)[^\\S\\r\\n]*$`, 'm')
                    : yamlKeyLineRegex(key);
   if (!re.test(split.frontmatter)) { return null; }
   const safe: string = yamlScalar(value);

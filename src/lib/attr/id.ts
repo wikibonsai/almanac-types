@@ -70,6 +70,8 @@ export function injectId(content: string, id: string, engine: trug.AttrEngine): 
   if (camlBlank.test(content)) {
     return content.replace(camlBlank, `$1 ${id}`);
   }
+  // a new line joins the note with the note's own line break (a CRLF note stays CRLF)
+  const eol: string = content.match(/\r?\n/)?.[0] ?? '\n';
   // leading YAML frontmatter -> fill a blank `id:`, else insert one after the opening `---`
   if (content.startsWith('---')) {
     const endIdx: number = content.indexOf('\n---', 3);
@@ -79,10 +81,11 @@ export function injectId(content: string, id: string, engine: trug.AttrEngine): 
       if (yamlBlank.test(fm)) {
         return fm.replace(yamlBlank, `$1 ${id}`) + content.slice(endIdx);
       }
-      return content.slice(0, 4) + `${ID_ATTR}: ${id}\n` + content.slice(4); // after '---\n'
+      const openEnd: number = 3 + eol.length; // after the opening `---` and its line break
+      return content.slice(0, openEnd) + `${ID_ATTR}: ${id}${eol}` + content.slice(openEnd);
     }
   }
   // no attr block -> create one in the configured engine
-  if (engine === 'yaml') return `---\n${ID_ATTR}: ${id}\n---\n\n` + content;
-  return `: ${ID_ATTR} :: ${id}\n` + content;
+  if (engine === 'yaml') return `---${eol}${ID_ATTR}: ${id}${eol}---${eol}${eol}` + content;
+  return `: ${ID_ATTR} :: ${id}${eol}` + content;
 }
