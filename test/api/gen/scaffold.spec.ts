@@ -172,8 +172,14 @@ describe('scaffold', () => {
       docOpts: { attrs: ['title'] },
       name: 'foo',
       placeholder: {},
-      template: '# Heading\n\nbody\n',
-      expected: ': title :: foo\n\n# Heading\n\nbody\n',
+      template: '# Heading\n'
+              + '\n'
+              + 'body\n',
+      expected: ': title :: foo\n'
+              + '\n'
+              + '# Heading\n'
+              + '\n'
+              + 'body\n',
     }));
 
     it('attrs, no body → attrbox + trailing blank line', testContent({
@@ -185,7 +191,9 @@ describe('scaffold', () => {
     it('blank attr values render as a bare `: key ::` (no trailing space)', testContent({
       docOpts: { attrs: ['title', 'author'] },
       name: 'my-note',
-      expected: ': title :: my note\n: author ::\n\n',
+      expected: ': title :: my note\n'
+              + ': author ::\n'
+              + '\n',
     }));
 
     it('places a blank id after title (ensureId) as a caml line', testContent({
@@ -194,7 +202,9 @@ describe('scaffold', () => {
       placeholder: {},
       title: 'Foo',
       opts: { ensureId: true },
-      expected: ': title :: Foo\n: id ::\n\n',
+      expected: ': title :: Foo\n'
+              + ': id ::\n'
+              + '\n',
     }));
 
     it('no attrs → body only', testContent({
@@ -221,10 +231,18 @@ describe('scaffold', () => {
       docOpts: { attrs: ['title'] },
       name: 'foo',
       placeholder: {},
-      template: '# Heading\n\nbody\n',
+      template: '# Heading\n'
+              + '\n'
+              + 'body\n',
       title: 'Foo',
       opts: { engine: 'yaml' },
-      expected: '---\ntitle: Foo\n---\n\n# Heading\n\nbody\n',
+      expected: '---\n'
+              + 'title: Foo\n'
+              + '---\n'
+              + '\n'
+              + '# Heading\n'
+              + '\n'
+              + 'body\n',
     }));
 
     it('blank attr values render as a bare `key:`', testContent({
@@ -232,7 +250,11 @@ describe('scaffold', () => {
       name: 'my-note',
       placeholder: {},
       opts: { engine: 'yaml' },
-      expected: '---\ntitle: my note\nauthor:\n---\n\n',
+      expected: '---\n'
+              + 'title: my note\n'
+              + 'author:\n'
+              + '---\n'
+              + '\n',
     }));
 
     it('places a blank id after title (ensureId) as frontmatter', testContent({
@@ -241,14 +263,27 @@ describe('scaffold', () => {
       placeholder: {},
       title: 'Foo',
       opts: { engine: 'yaml', ensureId: true },
-      expected: '---\ntitle: Foo\nid:\n---\n\n',
+      expected: '---\n'
+              + 'title: Foo\n'
+              + 'id:\n'
+              + '---\n'
+              + '\n',
     }));
 
     it('quotes values that are not plain scalars (colon, wikilink)', () => {
       const colon: ScaffoldResult = scaffold({ attrs: ['title'] }, 'x', {}, undefined, 'Note: Sub', { engine: 'yaml' });
-      assert.strictEqual(colon.content, '---\ntitle: "Note: Sub"\n---\n\n');
-      const wiki: ScaffoldResult = scaffold({ attrs: ['related'] }, 'n', {}, ': related :: [[x]]\n\nbody', undefined, { engine: 'yaml' });
-      assert.strictEqual(wiki.content, '---\nrelated: "[[x]]"\n---\n\nbody');
+      assert.strictEqual(colon.content, '---\n'
+                                      + 'title: "Note: Sub"\n'
+                                      + '---\n'
+                                      + '\n');
+      const wiki: ScaffoldResult = scaffold({ attrs: ['related'] }, 'n', {}, ': related :: [[x]]\n'
+                                                                           + '\n'
+                                                                           + 'body', undefined, { engine: 'yaml' });
+      assert.strictEqual(wiki.content, '---\n'
+                                     + 'related: "[[x]]"\n'
+                                     + '---\n'
+                                     + '\n'
+                                     + 'body');
     });
 
     it('no attrs → body only (no empty frontmatter)', testContent({
@@ -272,16 +307,31 @@ describe('scaffold', () => {
     const opts: DocOpts = { attrs: ['title', 'tldr'] };
 
     it('template-declared attr block is stripped from the body (single attrbox)', () => {
-      const res: ScaffoldResult = scaffold(opts, 'foo', {}, ': title ::\n: tldr ::\n\n# Heading\n\nbody\n');
-      assert.strictEqual(res.body, '# Heading\n\nbody\n');
-      assert.strictEqual(res.content, ': title :: foo\n: tldr ::\n\n# Heading\n\nbody\n');
+      const res: ScaffoldResult = scaffold(opts, 'foo', {}, ': title ::\n'
+                                                          + ': tldr ::\n'
+                                                          + '\n'
+                                                          + '# Heading\n'
+                                                          + '\n'
+                                                          + 'body\n');
+      assert.strictEqual(res.body, '# Heading\n'
+                                 + '\n'
+                                 + 'body\n');
+      assert.strictEqual(res.content, ': title :: foo\n'
+                                    + ': tldr ::\n'
+                                    + '\n'
+                                    + '# Heading\n'
+                                    + '\n'
+                                    + 'body\n');
     });
 
     it('template-only keys append after the schema keys, template order', testAttrKeys({
       docOpts: opts,
       name: 'foo',
       placeholder: {},
-      template: ': synonym ::\n: antonym ::\n\nbody\n',
+      template: ': synonym ::\n'
+              + ': antonym ::\n'
+              + '\n'
+              + 'body\n',
       expected: ['title', 'tldr', 'synonym', 'antonym'],
     }));
 
@@ -289,7 +339,9 @@ describe('scaffold', () => {
       docOpts: opts,
       name: 'foo',
       placeholder: {},
-      template: ': tldr :: TODO fill me\n\nbody\n',
+      template: ': tldr :: TODO fill me\n'
+              + '\n'
+              + 'body\n',
       key: 'tldr',
       expected: 'TODO fill me',
     }));
@@ -298,7 +350,9 @@ describe('scaffold', () => {
       docOpts: opts,
       name: 'foo',
       placeholder: {},
-      template: ': title ::\n\nbody\n',
+      template: ': title ::\n'
+              + '\n'
+              + 'body\n',
       key: 'title',
       expected: 'foo',
     }));
@@ -307,19 +361,25 @@ describe('scaffold', () => {
       docOpts: { attrs: ['id', 'title'] },
       name: 'foo',
       placeholder: { id: 'REAL' },
-      template: ': id :: FAKE\n\nbody\n',
+      template: ': id :: FAKE\n'
+              + '\n'
+              + 'body\n',
       key: 'id',
       expected: 'REAL',
     }));
 
     it('attr lines mid-body are BODY, not schema (only the leading block resolves)', () => {
-      const res: ScaffoldResult = scaffold(opts, 'foo', {}, '# Heading\n\n: key :: value\n');
+      const res: ScaffoldResult = scaffold(opts, 'foo', {}, '# Heading\n'
+                                                          + '\n'
+                                                          + ': key :: value\n');
       assert.strictEqual(res.attrs['key'], undefined);
       assert.ok(res.body.includes(': key :: value'));
     });
 
     it('an escaped \\:: delimiter is BODY, not an attr (caml COL escape guard)', () => {
-      const res: ScaffoldResult = scaffold(opts, 'foo', {}, 'look \\:: at this\n\nbody\n');
+      const res: ScaffoldResult = scaffold(opts, 'foo', {}, 'look \\:: at this\n'
+                                                          + '\n'
+                                                          + 'body\n');
       assert.strictEqual(res.attrs['look'], undefined);
       assert.ok(res.body.includes('look \\:: at this'));
     });
@@ -328,14 +388,20 @@ describe('scaffold', () => {
       docOpts: opts,
       name: 'foo',
       placeholder: {},
-      template: ': my key :: val\n\nbody\n',
+      template: ': my key :: val\n'
+              + '\n'
+              + 'body\n',
       key: 'my key',
       expected: 'val',
     }));
 
     it('body-only templates pass through untouched (the common case)', () => {
-      const res: ScaffoldResult = scaffold(opts, 'foo', {}, '# Heading\n\nbody\n');
-      assert.strictEqual(res.body, '# Heading\n\nbody\n');
+      const res: ScaffoldResult = scaffold(opts, 'foo', {}, '# Heading\n'
+                                                          + '\n'
+                                                          + 'body\n');
+      assert.strictEqual(res.body, '# Heading\n'
+                                 + '\n'
+                                 + 'body\n');
       assert.deepStrictEqual(Object.keys(res.attrs), ['title', 'tldr']);
     });
 
@@ -377,7 +443,10 @@ describe('scaffold', () => {
       placeholder: {},
       template: 'body\n',
       opts: { camlFormat: { format: 'pretty', prefix: true } },
-      expected: ': title :: foo\n: tldr  ::\n\nbody\n',
+      expected: ': title :: foo\n'
+              + ': tldr  ::\n'
+              + '\n'
+              + 'body\n',
     }));
 
     it('camlFormat pad + no prefix', testContent({
@@ -405,7 +474,9 @@ describe('scaffold', () => {
       docOpts: { attrs: ['title'] },
       name: 'foo',
       placeholder: {},
-      template: ': status :: wip\n\nbody\n',
+      template: ': status :: wip\n'
+              + '\n'
+              + 'body\n',
       opts: { attrs: [['status', 'draft']] },
       expected: { title: 'foo', status: 'draft' },
     }));
@@ -440,7 +511,10 @@ describe('scaffold', () => {
       name: 'foo',
       placeholder: {},
       opts: { attrs: [['tags', 'x'], ['tags', 'y']], camlFormat: { format: 'pretty', prefix: true } },
-      expected: ': tags ::\n          - x\n          - y\n\n',
+      expected: ': tags ::\n'
+              + '          - x\n'
+              + '          - y\n'
+              + '\n',
     }));
 
     it('yaml: a list value serializes as a block sequence', testContent({
@@ -449,7 +523,13 @@ describe('scaffold', () => {
       placeholder: {},
       title: 'Foo',
       opts: { attrs: [['tags', 'x'], ['tags', 'a: b']], engine: 'yaml' },
-      expected: '---\ntitle: Foo\ntags:\n  - x\n  - "a: b"\n---\n\n',
+      expected: '---\n'
+              + 'title: Foo\n'
+              + 'tags:\n'
+              + '  - x\n'
+              + '  - "a: b"\n'
+              + '---\n'
+              + '\n',
     }));
 
     it('error; id is stamped at write time, so a given id throws', () => {
@@ -474,10 +554,14 @@ describe('scaffold', () => {
     const d: Date = new Date('2020-01-02T03:04:00');
 
     it('fills :title into headings, every occurrence', testFillBody({
-      body: '# :title\n\n:title again',
+      body: '# :title\n'
+          + '\n'
+          + ':title again',
       title: 'My Note',
       date: d,
-      expected: '# My Note\n\nMy Note again',
+      expected: '# My Note\n'
+              + '\n'
+              + 'My Note again',
     }));
 
     it('fills the date vocab', testFillBody({

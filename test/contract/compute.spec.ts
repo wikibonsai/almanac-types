@@ -109,19 +109,26 @@ describe('contract: a note\'s open target is the uri its open attr holds', () =>
   describe('success', () => {
 
     it('caml', testOpen({
-      content: ': source :: https://a.example/x\n\nbody\n',
+      content: ': source :: https://a.example/x\n'
+             + '\n'
+             + 'body\n',
       attrTypes: { source: { compute: 'open' } },
       expected: { key: 'source', url: 'https://a.example/x' },
     }));
 
     it('yaml', testOpen({
-      content: '---\nsource: file:///scan.pdf\n---\nbody\n',
+      content: '---\n'
+             + 'source: file:///scan.pdf\n'
+             + '---\n'
+             + 'body\n',
       attrTypes: { source: { compute: 'open' } },
       expected: { key: 'source', url: 'file:///scan.pdf' },
     }));
 
     it('the first openable one of a list', testOpen({
-      content: ': source :: page 3, https://a.example/x\n\nbody\n',
+      content: ': source :: page 3, https://a.example/x\n'
+             + '\n'
+             + 'body\n',
       attrTypes: { source: { compute: 'open' } },
       expected: { key: 'source', url: 'https://a.example/x' },
     }));
@@ -131,7 +138,9 @@ describe('contract: a note\'s open target is the uri its open attr holds', () =>
   describe('edge', () => {
 
     it('no attr is bound to open', testOpen({
-      content: ': source :: https://a.example/x\n\nbody\n',
+      content: ': source :: https://a.example/x\n'
+             + '\n'
+             + 'body\n',
       attrTypes: { source: {} },
       expected: null,
     }));
@@ -143,13 +152,17 @@ describe('contract: a note\'s open target is the uri its open attr holds', () =>
     }));
 
     it('the value is not a uri', testOpen({
-      content: ': source :: page 3\n\nbody\n',
+      content: ': source :: page 3\n'
+             + '\n'
+             + 'body\n',
       attrTypes: { source: { compute: 'open' } },
       expected: null,
     }));
 
     it('no value of a list is a uri', testOpen({
-      content: ': source :: page 3, page 4\n\nbody\n',
+      content: ': source :: page 3, page 4\n'
+             + '\n'
+             + 'body\n',
       attrTypes: { source: { compute: 'open' } },
       expected: null,
     }));

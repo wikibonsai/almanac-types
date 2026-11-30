@@ -57,37 +57,50 @@ describe('open', () => {
     };
 
     it('caml: reads the open-attr value → { key, url }', testOpenTarget({
-      content: ': url :: file:///x/scan.pdf\n\nbody',
+      content: ': url :: file:///x/scan.pdf\n'
+             + '\n'
+             + 'body',
       attrTypes: OPEN_TYPES,
       expected: { key: 'url', url: 'file:///x/scan.pdf' },
     }));
 
     it('yaml: reads the open-attr value → { key, url } (engine-transparent)', testOpenTarget({
-      content: '---\nurl: https://ex.com\n---\nbody',
+      content: '---\n'
+             + 'url: https://ex.com\n'
+             + '---\n'
+             + 'body',
       attrTypes: OPEN_TYPES,
       expected: { key: 'url', url: 'https://ex.com' },
     }));
 
     it('null when the value is not an openable URI', testOpenTarget({
-      content: ': url :: just text\n\nb',
+      content: ': url :: just text\n'
+             + '\n'
+             + 'b',
       attrTypes: OPEN_TYPES,
       expected: null,
     }));
 
     it('null when no attr binds the open behavior', testOpenTarget({
-      content: ': url :: file:///x\n\nb',
+      content: ': url :: file:///x\n'
+             + '\n'
+             + 'b',
       attrTypes: NO_OPEN_TYPES,
       expected: null,
     }));
 
     it('null when the open attr is declared but the note does not carry it', testOpenTarget({
-      content: ': other :: x\n\nb',
+      content: ': other :: x\n'
+             + '\n'
+             + 'b',
       attrTypes: OPEN_TYPES,
       expected: null,
     }));
 
     it('picks the first openable value when the attr holds a list', testOpenTarget({
-      content: ': url :: not-a-uri, https://ex.com\n\nb',
+      content: ': url :: not-a-uri, https://ex.com\n'
+             + '\n'
+             + 'b',
       attrTypes: OPEN_TYPES,
       expected: { key: 'url', url: 'https://ex.com' },
     }));

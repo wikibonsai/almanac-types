@@ -34,14 +34,20 @@ describe('contract: scaffold builds a new note from its doctype', () => {
       docOpts: { path: '/books/', prefix: 'bk.', attrs: ['title', 'author'] },
       name: 'deep-work',
       placeholder: { id: 'abc123', date: NOW },
-      template: ': author :: TODO\n\n# :title\n',
+      template: ': author :: TODO\n'
+              + '\n'
+              + '# :title\n',
       title: 'Deep Work',
       opts: { ensureId: true, camlFormat: { format: 'pretty', prefix: true } },
       expected: {
         filename: 'bk.deep-work',
         attrs: { title: 'Deep Work', id: 'abc123', author: 'TODO' },
         body: '# :title\n',
-        content: ': title  :: Deep Work\n: id     :: abc123\n: author :: TODO\n\n# :title\n',
+        content: ': title  :: Deep Work\n'
+               + ': id     :: abc123\n'
+               + ': author :: TODO\n'
+               + '\n'
+               + '# :title\n',
       },
     }));
 
@@ -49,14 +55,22 @@ describe('contract: scaffold builds a new note from its doctype', () => {
       docOpts: { path: '/books/', prefix: 'bk.', attrs: ['title', 'author'] },
       name: 'deep-work',
       placeholder: { id: 'abc123', date: NOW },
-      template: ': author :: TODO\n\n# :title\n',
+      template: ': author :: TODO\n'
+              + '\n'
+              + '# :title\n',
       title: 'Deep Work',
       opts: { ensureId: true, engine: 'yaml' },
       expected: {
         filename: 'bk.deep-work',
         attrs: { title: 'Deep Work', id: 'abc123', author: 'TODO' },
         body: '# :title\n',
-        content: '---\ntitle: Deep Work\nid: abc123\nauthor: TODO\n---\n\n# :title\n',
+        content: '---\n'
+               + 'title: Deep Work\n'
+               + 'id: abc123\n'
+               + 'author: TODO\n'
+               + '---\n'
+               + '\n'
+               + '# :title\n',
       },
     }));
 
@@ -70,26 +84,40 @@ describe('contract: scaffold builds a new note from its doctype', () => {
     it('a given value goes before the template, which goes before the schema', testScaffold({
       docOpts: { attrs: ['title', 'status', 'mood'] },
       name: 'my-note',
-      template: ': status :: draft\n: mood :: calm\n\nbody\n',
+      template: ': status :: draft\n'
+              + ': mood :: calm\n'
+              + '\n'
+              + 'body\n',
       opts: { attrs: [['status', 'done']] },
       expected: {
         filename: 'my-note',
         attrs: { title: 'my note', status: 'done', mood: 'calm' },
         body: 'body\n',
-        content: ': title :: my note\n: status :: done\n: mood :: calm\n\nbody\n',
+        content: ': title :: my note\n'
+               + ': status :: done\n'
+               + ': mood :: calm\n'
+               + '\n'
+               + 'body\n',
       },
     }));
 
     it('new keys follow the schema: the template\'s, then the given ones', testScaffold({
       docOpts: { attrs: ['title'] },
       name: 'my-note',
-      template: ': status :: draft\n\nbody\n',
+      template: ': status :: draft\n'
+              + '\n'
+              + 'body\n',
       opts: { attrs: [['zeta', '1'], ['alpha', '2']] },
       expected: {
         filename: 'my-note',
         attrs: { title: 'my note', status: 'draft', zeta: '1', alpha: '2' },
         body: 'body\n',
-        content: ': title :: my note\n: status :: draft\n: zeta :: 1\n: alpha :: 2\n\nbody\n',
+        content: ': title :: my note\n'
+               + ': status :: draft\n'
+               + ': zeta :: 1\n'
+               + ': alpha :: 2\n'
+               + '\n'
+               + 'body\n',
       },
     }));
 
@@ -101,7 +129,12 @@ describe('contract: scaffold builds a new note from its doctype', () => {
         filename: 'my-note',
         attrs: { tags: ['x', 'y'] },
         body: '',
-        content: '---\ntags:\n  - x\n  - y\n---\n\n',
+        content: '---\n'
+               + 'tags:\n'
+               + '  - x\n'
+               + '  - y\n'
+               + '---\n'
+               + '\n',
       },
     }));
 
@@ -123,12 +156,16 @@ describe('contract: scaffold builds a new note from its doctype', () => {
     it('a blank template value keeps the scaffold\'s own', testScaffold({
       docOpts: { attrs: ['title'] },
       name: 'my-note',
-      template: ': title ::\n\nbody\n',
+      template: ': title ::\n'
+              + '\n'
+              + 'body\n',
       expected: {
         filename: 'my-note',
         attrs: { title: 'my note' },
         body: 'body\n',
-        content: ': title :: my note\n\nbody\n',
+        content: ': title :: my note\n'
+               + '\n'
+               + 'body\n',
       },
     }));
 
@@ -136,25 +173,37 @@ describe('contract: scaffold builds a new note from its doctype', () => {
       docOpts: {},
       name: 'my-note',
       placeholder: { id: 'abc123' },
-      template: ': id :: copied\n\nbody\n',
+      template: ': id :: copied\n'
+              + '\n'
+              + 'body\n',
       opts: { ensureId: true },
       expected: {
         filename: 'my-note',
         attrs: { id: 'abc123' },
         body: 'body\n',
-        content: ': id :: abc123\n\nbody\n',
+        content: ': id :: abc123\n'
+               + '\n'
+               + 'body\n',
       },
     }));
 
     it('attr lines past the first body line stay in the body', testScaffold({
       docOpts: { attrs: ['title'] },
       name: 'my-note',
-      template: '# heading\n\n: status :: draft\n',
+      template: '# heading\n'
+              + '\n'
+              + ': status :: draft\n',
       expected: {
         filename: 'my-note',
         attrs: { title: 'my note' },
-        body: '# heading\n\n: status :: draft\n',
-        content: ': title :: my note\n\n# heading\n\n: status :: draft\n',
+        body: '# heading\n'
+            + '\n'
+            + ': status :: draft\n',
+        content: ': title :: my note\n'
+               + '\n'
+               + '# heading\n'
+               + '\n'
+               + ': status :: draft\n',
       },
     }));
 
@@ -182,7 +231,10 @@ describe('contract: a template splits into its attrs and its body', () => {
   };
 
   it('success: an attr block, then a body', testSplit({
-    template: ': tldr :: TODO\n: author ::\n\n# Heading\n',
+    template: ': tldr :: TODO\n'
+            + ': author ::\n'
+            + '\n'
+            + '# Heading\n',
     expected: { attrs: [['tldr', 'TODO'], ['author', '']], body: '# Heading\n' },
   }));
 

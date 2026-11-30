@@ -17,23 +17,33 @@ describe('yaml', () => {
     };
 
     it('strips a leading --- … --- block and trims leading newlines', testStripFrontmatter({
-      content: '---\ntitle: x\n---\n\nbody text',
+      content: '---\n'
+             + 'title: x\n'
+             + '---\n'
+             + '\n'
+             + 'body text',
       expected: 'body text',
     }));
 
     it('leaves text without frontmatter unchanged', testStripFrontmatter({
-      content: 'no frontmatter\nhere',
-      expected: 'no frontmatter\nhere',
+      content: 'no frontmatter\n'
+             + 'here',
+      expected: 'no frontmatter\n'
+              + 'here',
     }));
 
     it('leaves text unchanged when the closing fence is missing', testStripFrontmatter({
-      content: '---\nunclosed',
-      expected: '---\nunclosed',
+      content: '---\n'
+             + 'unclosed',
+      expected: '---\n'
+              + 'unclosed',
     }));
 
     it('does not touch CAML (unfenced) attrs', testStripFrontmatter({
-      content: ': type :: note\nbody',
-      expected: ': type :: note\nbody',
+      content: ': type :: note\n'
+             + 'body',
+      expected: ': type :: note\n'
+              + 'body',
     }));
 
   });

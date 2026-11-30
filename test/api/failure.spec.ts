@@ -17,11 +17,14 @@ describe('failure', () => {
   describe('loadDocTypesFromString()', () => {
 
     it('malformed toml; parse error propagates (throws; not swallowed)', () => {
-      assert.throws(() => loadDocTypesFromString('[entry\ncolor=', '.toml'));
+      assert.throws(() => loadDocTypesFromString('[entry\n'
+                                               + 'color=', '.toml'));
     });
 
     it('malformed yaml; parse error propagates (throws; not swallowed)', () => {
-      assert.throws(() => loadDocTypesFromString('entry:\n  color: "unclosed\n bad', '.yaml'));
+      assert.throws(() => loadDocTypesFromString('entry:\n'
+                                               + '  color: "unclosed\n'
+                                               + ' bad', '.yaml'));
     });
 
     it('empty content; well-defined empty result', () => {
@@ -39,11 +42,14 @@ describe('failure', () => {
   describe('loadAttrTypesFromString()', () => {
 
     it('malformed toml; parse error propagates (throws; not swallowed)', () => {
-      assert.throws(() => loadAttrTypesFromString('[hypernym\nsync=', '.toml'));
+      assert.throws(() => loadAttrTypesFromString('[hypernym\n'
+                                                + 'sync=', '.toml'));
     });
 
     it('malformed yaml; parse error propagates (throws; not swallowed)', () => {
-      assert.throws(() => loadAttrTypesFromString('hypernym:\n  sync: "unclosed\n bad', '.yaml'));
+      assert.throws(() => loadAttrTypesFromString('hypernym:\n'
+                                                + '  sync: "unclosed\n'
+                                                + ' bad', '.yaml'));
     });
 
     it('unknown extension; well-defined empty result', () => {

@@ -48,9 +48,21 @@ interface BlockCase {
   expected: BlockFacts;
 }
 
-const CAML: string = ': type :: entry\n: ctime ::\n\nbody\n';
-const YAML: string = '---\ntype: entry\nctime:\n---\nbody\n';
-const BOTH: string = '---\ntype: entry\n---\n: type :: entry\n\nbody\n';
+const CAML: string = ': type :: entry\n'
+                   + ': ctime ::\n'
+                   + '\n'
+                   + 'body\n';
+const YAML: string = '---\n'
+                   + 'type: entry\n'
+                   + 'ctime:\n'
+                   + '---\n'
+                   + 'body\n';
+const BOTH: string = '---\n'
+                   + 'type: entry\n'
+                   + '---\n'
+                   + ': type :: entry\n'
+                   + '\n'
+                   + 'body\n';
 const PLAIN: string = 'body\n';
 
 describe('contract: reading gives both engines and what they resolve to', () => {
@@ -62,12 +74,18 @@ describe('contract: reading gives both engines and what they resolve to', () => 
   describe('success', () => {
 
     it('caml', testRead({
-      content: ': type :: entry\n\nbody\n',
+      content: ': type :: entry\n'
+             + '\n'
+             + 'body\n',
       expected: { caml: { type: 'entry' }, yaml: {}, resolved: { type: 'entry' }, errors: [] },
     }));
 
     it('yaml', testRead({
-      content: '---\ntype: entry\ntags: [a, b]\n---\nbody\n',
+      content: '---\n'
+             + 'type: entry\n'
+             + 'tags: [a, b]\n'
+             + '---\n'
+             + 'body\n',
       expected: {
         caml: {},
         yaml: { type: 'entry', tags: ['a', 'b'] },
@@ -77,7 +95,13 @@ describe('contract: reading gives both engines and what they resolve to', () => 
     }));
 
     it('caml wins a key held in both', testRead({
-      content: '---\ntype: fromyaml\ntitle: My Note\n---\n: type :: fromcaml\n\nbody\n',
+      content: '---\n'
+             + 'type: fromyaml\n'
+             + 'title: My Note\n'
+             + '---\n'
+             + ': type :: fromcaml\n'
+             + '\n'
+             + 'body\n',
       expected: {
         caml: { type: 'fromcaml' },
         yaml: { type: 'fromyaml', title: 'My Note' },
@@ -92,7 +116,12 @@ describe('contract: reading gives both engines and what they resolve to', () => 
 
     it('broken yaml empties its own plane, keeps caml and says why', () => {
       const planes: almanac.AttrPlanes =
-        almanac.readAttrs('---\nkey: [unclosed\n---\n: type :: entry\n\nbody\n');
+        almanac.readAttrs('---\n'
+                        + 'key: [unclosed\n'
+                        + '---\n'
+                        + ': type :: entry\n'
+                        + '\n'
+                        + 'body\n');
       const { errors, ...rest } = planes;
       assert.deepStrictEqual(rest, {
         caml: { type: 'entry' },
@@ -118,7 +147,11 @@ describe('contract: reading gives both engines and what they resolve to', () => 
     }));
 
     it('frontmatter that is a list is not attrs', testRead({
-      content: '---\n- a\n- b\n---\nbody\n',
+      content: '---\n'
+             + '- a\n'
+             + '- b\n'
+             + '---\n'
+             + 'body\n',
       expected: { caml: {}, yaml: {}, resolved: {}, errors: [] },
     }));
 
@@ -146,11 +179,20 @@ describe('contract: writes change declared keys only, and keep the rest of the t
       value: 'note',
       content: CAML,
       expected: {
-        setVal: ': type :: note\n: ctime ::\n\nbody\n',
+        setVal: ': type :: note\n'
+              + ': ctime ::\n'
+              + '\n'
+              + 'body\n',
         setIfEmpty: null,
-        updateVal: ': type :: note\n: ctime ::\n\nbody\n',
+        updateVal: ': type :: note\n'
+                 + ': ctime ::\n'
+                 + '\n'
+                 + 'body\n',
         initAttrs: CAML,
-        setAttrs: ': type :: note\n: ctime ::\n\nbody\n',
+        setAttrs: ': type :: note\n'
+                + ': ctime ::\n'
+                + '\n'
+                + 'body\n',
       },
     }));
 
@@ -159,11 +201,23 @@ describe('contract: writes change declared keys only, and keep the rest of the t
       value: 'note',
       content: YAML,
       expected: {
-        setVal: '---\ntype: note\nctime:\n---\nbody\n',
+        setVal: '---\n'
+              + 'type: note\n'
+              + 'ctime:\n'
+              + '---\n'
+              + 'body\n',
         setIfEmpty: null,
-        updateVal: '---\ntype: note\nctime:\n---\nbody\n',
+        updateVal: '---\n'
+                 + 'type: note\n'
+                 + 'ctime:\n'
+                 + '---\n'
+                 + 'body\n',
         initAttrs: YAML,
-        setAttrs: '---\ntype: note\nctime:\n---\nbody\n',
+        setAttrs: '---\n'
+                + 'type: note\n'
+                + 'ctime:\n'
+                + '---\n'
+                + 'body\n',
       },
     }));
 
@@ -172,11 +226,26 @@ describe('contract: writes change declared keys only, and keep the rest of the t
       value: '2026',
       content: CAML,
       expected: {
-        setVal: ': type :: entry\n: ctime :: 2026\n\nbody\n',
-        setIfEmpty: ': type :: entry\n: ctime :: 2026\n\nbody\n',
-        updateVal: ': type :: entry\n: ctime :: 2026\n\nbody\n',
-        initAttrs: ': type :: entry\n: ctime :: 2026\n\nbody\n',
-        setAttrs: ': type :: entry\n: ctime :: 2026\n\nbody\n',
+        setVal: ': type :: entry\n'
+              + ': ctime :: 2026\n'
+              + '\n'
+              + 'body\n',
+        setIfEmpty: ': type :: entry\n'
+                  + ': ctime :: 2026\n'
+                  + '\n'
+                  + 'body\n',
+        updateVal: ': type :: entry\n'
+                 + ': ctime :: 2026\n'
+                 + '\n'
+                 + 'body\n',
+        initAttrs: ': type :: entry\n'
+                 + ': ctime :: 2026\n'
+                 + '\n'
+                 + 'body\n',
+        setAttrs: ': type :: entry\n'
+                + ': ctime :: 2026\n'
+                + '\n'
+                + 'body\n',
       },
     }));
 
@@ -185,11 +254,31 @@ describe('contract: writes change declared keys only, and keep the rest of the t
       value: '2026',
       content: YAML,
       expected: {
-        setVal: '---\ntype: entry\nctime: 2026\n---\nbody\n',
-        setIfEmpty: '---\ntype: entry\nctime: 2026\n---\nbody\n',
-        updateVal: '---\ntype: entry\nctime: 2026\n---\nbody\n',
-        initAttrs: '---\ntype: entry\nctime: 2026\n---\nbody\n',
-        setAttrs: '---\ntype: entry\nctime: 2026\n---\nbody\n',
+        setVal: '---\n'
+              + 'type: entry\n'
+              + 'ctime: 2026\n'
+              + '---\n'
+              + 'body\n',
+        setIfEmpty: '---\n'
+                  + 'type: entry\n'
+                  + 'ctime: 2026\n'
+                  + '---\n'
+                  + 'body\n',
+        updateVal: '---\n'
+                 + 'type: entry\n'
+                 + 'ctime: 2026\n'
+                 + '---\n'
+                 + 'body\n',
+        initAttrs: '---\n'
+                 + 'type: entry\n'
+                 + 'ctime: 2026\n'
+                 + '---\n'
+                 + 'body\n',
+        setAttrs: '---\n'
+                + 'type: entry\n'
+                + 'ctime: 2026\n'
+                + '---\n'
+                + 'body\n',
       },
     }));
 
@@ -198,11 +287,26 @@ describe('contract: writes change declared keys only, and keep the rest of the t
       value: 'note',
       content: BOTH,
       expected: {
-        setVal: '---\ntype: note\n---\n: type :: note\n\nbody\n',
+        setVal: '---\n'
+              + 'type: note\n'
+              + '---\n'
+              + ': type :: note\n'
+              + '\n'
+              + 'body\n',
         setIfEmpty: null,
-        updateVal: '---\ntype: note\n---\n: type :: note\n\nbody\n',
+        updateVal: '---\n'
+                 + 'type: note\n'
+                 + '---\n'
+                 + ': type :: note\n'
+                 + '\n'
+                 + 'body\n',
         initAttrs: BOTH,
-        setAttrs: '---\ntype: note\n---\n: type :: note\n\nbody\n',
+        setAttrs: '---\n'
+                + 'type: note\n'
+                + '---\n'
+                + ': type :: note\n'
+                + '\n'
+                + 'body\n',
       },
     }));
 
@@ -234,13 +338,28 @@ describe('contract: writes change declared keys only, and keep the rest of the t
     it('a key that looks like an attr in the body of a yaml note is left alone', testWrites({
       key: 'type',
       value: 'note',
-      content: '---\ntype: entry\n---\ntype: prose\n',
+      content: '---\n'
+             + 'type: entry\n'
+             + '---\n'
+             + 'type: prose\n',
       expected: {
-        setVal: '---\ntype: note\n---\ntype: prose\n',
+        setVal: '---\n'
+              + 'type: note\n'
+              + '---\n'
+              + 'type: prose\n',
         setIfEmpty: null,
-        updateVal: '---\ntype: note\n---\ntype: prose\n',
-        initAttrs: '---\ntype: entry\n---\ntype: prose\n',
-        setAttrs: '---\ntype: note\n---\ntype: prose\n',
+        updateVal: '---\n'
+                 + 'type: note\n'
+                 + '---\n'
+                 + 'type: prose\n',
+        initAttrs: '---\n'
+                 + 'type: entry\n'
+                 + '---\n'
+                 + 'type: prose\n',
+        setAttrs: '---\n'
+                + 'type: note\n'
+                + '---\n'
+                + 'type: prose\n',
       },
     }));
 
@@ -256,19 +375,34 @@ describe('contract: renaming a key keeps its value', () => {
 
   it('success: in both engines', testRename({
     content: BOTH,
-    expected: '---\nkind: entry\n---\n: kind :: entry\n\nbody\n',
+    expected: '---\n'
+            + 'kind: entry\n'
+            + '---\n'
+            + ': kind :: entry\n'
+            + '\n'
+            + 'body\n',
   }));
 
   it('success: in caml alone', testRename({
     content: BOTH,
     opts: { engine: 'caml' },
-    expected: '---\ntype: entry\n---\n: kind :: entry\n\nbody\n',
+    expected: '---\n'
+            + 'type: entry\n'
+            + '---\n'
+            + ': kind :: entry\n'
+            + '\n'
+            + 'body\n',
   }));
 
   it('success: in yaml alone', testRename({
     content: BOTH,
     opts: { engine: 'yaml' },
-    expected: '---\nkind: entry\n---\n: type :: entry\n\nbody\n',
+    expected: '---\n'
+            + 'kind: entry\n'
+            + '---\n'
+            + ': type :: entry\n'
+            + '\n'
+            + 'body\n',
   }));
 
   it('edge: an absent key leaves the text as it was', testRename({
@@ -287,39 +421,69 @@ describe('contract: a note carries one durable id', () => {
   describe('success', () => {
 
     it('an existing id is echoed and the text kept', testId({
-      content: ': id :: old\n\nbody\n',
+      content: ': id :: old\n'
+             + '\n'
+             + 'body\n',
       engine: 'caml',
-      expected: { content: ': id :: old\n\nbody\n', id: 'old', changed: false },
+      expected: { content: ': id :: old\n'
+                         + '\n'
+                         + 'body\n', id: 'old', changed: false },
     }));
 
     it('a blank caml id is filled in place, whatever the engine', testId({
-      content: ': title :: x\n: id    ::\n\nbody\n',
+      content: ': title :: x\n'
+             + ': id    ::\n'
+             + '\n'
+             + 'body\n',
       engine: 'yaml',
-      expected: { content: ': title :: x\n: id    :: new\n\nbody\n', id: 'new', changed: true },
+      expected: { content: ': title :: x\n'
+                         + ': id    :: new\n'
+                         + '\n'
+                         + 'body\n', id: 'new', changed: true },
     }));
 
     it('a blank yaml id is filled in place, whatever the engine', testId({
-      content: '---\ntitle: x\nid:\n---\nbody\n',
+      content: '---\n'
+             + 'title: x\n'
+             + 'id:\n'
+             + '---\n'
+             + 'body\n',
       engine: 'caml',
-      expected: { content: '---\ntitle: x\nid: new\n---\nbody\n', id: 'new', changed: true },
+      expected: { content: '---\n'
+                         + 'title: x\n'
+                         + 'id: new\n'
+                         + '---\n'
+                         + 'body\n', id: 'new', changed: true },
     }));
 
     it('frontmatter without an id gains one', testId({
-      content: '---\ntitle: x\n---\nbody\n',
+      content: '---\n'
+             + 'title: x\n'
+             + '---\n'
+             + 'body\n',
       engine: 'caml',
-      expected: { content: '---\nid: new\ntitle: x\n---\nbody\n', id: 'new', changed: true },
+      expected: { content: '---\n'
+                         + 'id: new\n'
+                         + 'title: x\n'
+                         + '---\n'
+                         + 'body\n', id: 'new', changed: true },
     }));
 
     it('a note with no attrs gains a caml block', testId({
       content: 'body\n',
       engine: 'caml',
-      expected: { content: ': id :: new\nbody\n', id: 'new', changed: true },
+      expected: { content: ': id :: new\n'
+                         + 'body\n', id: 'new', changed: true },
     }));
 
     it('a note with no attrs gains a yaml block', testId({
       content: 'body\n',
       engine: 'yaml',
-      expected: { content: '---\nid: new\n---\n\nbody\n', id: 'new', changed: true },
+      expected: { content: '---\n'
+                         + 'id: new\n'
+                         + '---\n'
+                         + '\n'
+                         + 'body\n', id: 'new', changed: true },
     }));
 
   });
@@ -327,10 +491,20 @@ describe('contract: a note carries one durable id', () => {
   describe('error', () => {
 
     it('ids that disagree come back as data, with the caml one', testId({
-      content: '---\nid: fromyaml\n---\n: id :: fromcaml\n\nbody\n',
+      content: '---\n'
+             + 'id: fromyaml\n'
+             + '---\n'
+             + ': id :: fromcaml\n'
+             + '\n'
+             + 'body\n',
       engine: 'caml',
       expected: {
-        content: '---\nid: fromyaml\n---\n: id :: fromcaml\n\nbody\n',
+        content: '---\n'
+               + 'id: fromyaml\n'
+               + '---\n'
+               + ': id :: fromcaml\n'
+               + '\n'
+               + 'body\n',
         id: 'fromcaml',
         changed: false,
         error: 'conflicting id fields in one file — caml "fromcaml" vs yaml "fromyaml"',
@@ -342,10 +516,20 @@ describe('contract: a note carries one durable id', () => {
   describe('edge', () => {
 
     it('ids that agree are one id', testId({
-      content: '---\nid: same\n---\n: id :: same\n\nbody\n',
+      content: '---\n'
+             + 'id: same\n'
+             + '---\n'
+             + ': id :: same\n'
+             + '\n'
+             + 'body\n',
       engine: 'caml',
       expected: {
-        content: '---\nid: same\n---\n: id :: same\n\nbody\n',
+        content: '---\n'
+               + 'id: same\n'
+               + '---\n'
+               + ': id :: same\n'
+               + '\n'
+               + 'body\n',
         id: 'same',
         changed: false,
       },
@@ -368,42 +552,70 @@ describe('contract: a frontmatter block can be split off, dropped or blanked', (
   };
 
   it('success: frontmatter and a body', testBlock({
-    content: '---\na: 1\nb: 2\n---\n\nbody\n',
+    content: '---\n'
+           + 'a: 1\n'
+           + 'b: 2\n'
+           + '---\n'
+           + '\n'
+           + 'body\n',
     expected: {
-      split: { frontmatter: '---\na: 1\nb: 2\n---', body: '\n\nbody\n' },
-      text: 'a: 1\nb: 2',
+      split: { frontmatter: '---\n'
+                          + 'a: 1\n'
+                          + 'b: 2\n'
+                          + '---', body: '\n\nbody\n' },
+      text: 'a: 1\n'
+          + 'b: 2',
       stripped: 'body\n',
       blanked: '\n\n\n\n\nbody\n',
     },
   }));
 
   it('success: caml is not frontmatter, yet it is blanked', testBlock({
-    content: ': a :: 1\n\nbody\n',
+    content: ': a :: 1\n'
+           + '\n'
+           + 'body\n',
     expected: {
       split: null,
       text: null,
-      stripped: ': a :: 1\n\nbody\n',
+      stripped: ': a :: 1\n'
+              + '\n'
+              + 'body\n',
       blanked: '\n\nbody\n',
     },
   }));
 
   it('edge: a block that never closes is body', testBlock({
-    content: '---\na: 1\nbody\n',
+    content: '---\n'
+           + 'a: 1\n'
+           + 'body\n',
     expected: {
       split: null,
       text: null,
-      stripped: '---\na: 1\nbody\n',
-      blanked: '---\na: 1\nbody\n',
+      stripped: '---\n'
+              + 'a: 1\n'
+              + 'body\n',
+      blanked: '---\n'
+             + 'a: 1\n'
+             + 'body\n',
     },
   }));
 
   it('edge: a rule further down is body', testBlock({
-    content: 'body\n---\nmore\n---\n',
+    content: 'body\n'
+           + '---\n'
+           + 'more\n'
+           + '---\n',
     expected: {
       split: null,
       text: null,
-      stripped: 'body\n---\nmore\n---\n',
-      blanked: 'body\n---\nmore\n---\n',
+      stripped: 'body\n'
+              + '---\n'
+              + 'more\n'
+              + '---\n',
+      blanked: 'body\n'
+             + '---\n'
+             + 'more\n'
+             + '---\n',
     },
   }));
 

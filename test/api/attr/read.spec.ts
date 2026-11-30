@@ -17,49 +17,79 @@ interface YamlKeyCase {
 describe('readAttrs', () => {
 
   it('reads CAML attrs into the caml plane and resolves them', () => {
-    const r = readAttrs(': type :: entry\n: tags :: a\n\nbody');
+    const r = readAttrs(': type :: entry\n'
+                      + ': tags :: a\n'
+                      + '\n'
+                      + 'body');
     assert.strictEqual(r.caml.type, 'entry');
     assert.deepStrictEqual(r.yaml, {});
     assert.strictEqual(r.resolved.type, 'entry');
   });
 
   it('reads YAML frontmatter into the yaml plane and resolves them', () => {
-    const r = readAttrs('---\ntype: note\n---\n\nbody');
+    const r = readAttrs('---\n'
+                      + 'type: note\n'
+                      + '---\n'
+                      + '\n'
+                      + 'body');
     assert.strictEqual(r.yaml.type, 'note');
     assert.deepStrictEqual(r.caml, {});
     assert.strictEqual(r.resolved.type, 'note');
   });
 
   it('resolves caml-first when a key is in both engines (D7)', () => {
-    const r = readAttrs('---\ntype: fromyaml\n---\n: type :: fromcaml\n\nbody');
+    const r = readAttrs('---\n'
+                      + 'type: fromyaml\n'
+                      + '---\n'
+                      + ': type :: fromcaml\n'
+                      + '\n'
+                      + 'body');
     assert.strictEqual(r.resolved.type, 'fromcaml');
   });
 
   it('unions disjoint keys across engines', () => {
-    const r = readAttrs('---\nykey: y\n---\n: ckey :: c\n\nbody');
+    const r = readAttrs('---\n'
+                      + 'ykey: y\n'
+                      + '---\n'
+                      + ': ckey :: c\n'
+                      + '\n'
+                      + 'body');
     assert.strictEqual(r.resolved.ykey, 'y');
     assert.strictEqual(r.resolved.ckey, 'c');
   });
 
   it('returns empty planes for a doc with no attrs', () => {
-    const r = readAttrs('# Just a heading\n\nbody');
+    const r = readAttrs('# Just a heading\n'
+                      + '\n'
+                      + 'body');
     assert.deepStrictEqual(r.caml, {});
     assert.deepStrictEqual(r.yaml, {});
     assert.deepStrictEqual(r.resolved, {});
   });
 
   it('degrades a malformed YAML block to an empty yaml plane without throwing', () => {
-    const r = readAttrs('---\nkey: [unclosed\n---\nbody');
+    const r = readAttrs('---\n'
+                      + 'key: [unclosed\n'
+                      + '---\n'
+                      + 'body');
     assert.deepStrictEqual(r.yaml, {});
   });
 
   it('reports no errors for a well-formed doc', () => {
-    const r = readAttrs(': type :: entry\n\n---\ntitle: My Note\n---\nbody');
+    const r = readAttrs(': type :: entry\n'
+                      + '\n'
+                      + '---\n'
+                      + 'title: My Note\n'
+                      + '---\n'
+                      + 'body');
     assert.deepStrictEqual(r.errors, []);
   });
 
   it('failure: a malformed YAML block surfaces the parse failure as data on errors', () => {
-    const r = readAttrs('---\nkey: [unclosed\n---\nbody');
+    const r = readAttrs('---\n'
+                      + 'key: [unclosed\n'
+                      + '---\n'
+                      + 'body');
     assert.strictEqual(r.errors.length, 1);
     assert.strictEqual(r.errors[0].engine, 'yaml');
     assert.ok(r.errors[0].message.length > 0, 'original parse message is preserved');
@@ -90,7 +120,11 @@ describe('readAttrs', () => {
   });
 
   it('ignores a bare-list YAML frontmatter (not a top-level map)', () => {
-    const r = readAttrs('---\n- a\n- b\n---\nbody');
+    const r = readAttrs('---\n'
+                      + '- a\n'
+                      + '- b\n'
+                      + '---\n'
+                      + 'body');
     assert.deepStrictEqual(r.yaml, {});
   });
 
@@ -115,26 +149,37 @@ describe('readAttrs: yaml frontmatter fidelity (migrated from thresh-scan)', () 
   }));
 
   it('block lists parse to real arrays, items not dropped', testYamlKey({
-    yaml: 'tags:\n  - a\n  - b',
+    yaml: 'tags:\n'
+        + '  - a\n'
+        + '  - b',
     key: 'tags',
     expected: ['a', 'b'],
   }));
 
   it('nested maps stay nested — inner keys are NOT hoisted to top level', () => {
-    const y = readAttrs(fm('author:\n  name: someone\n  email: x@y.z')).yaml;
+    const y = readAttrs(fm('author:\n'
+                         + '  name: someone\n'
+                         + '  email: x@y.z')).yaml;
     assert.deepStrictEqual(y.author, { name: 'someone', email: 'x@y.z' });
     assert.strictEqual(y.name, undefined);
     assert.strictEqual(y.email, undefined);
   });
 
   it('block scalars parse whole — colon-bearing prose does not spawn phantom keys', () => {
-    const y = readAttrs(fm('desc: |\n  first line\n  note: see below')).yaml;
-    assert.strictEqual(y.desc, 'first line\nnote: see below\n');
+    const y = readAttrs(fm('desc: |\n'
+                         + '  first line\n'
+                         + '  note: see below')).yaml;
+    assert.strictEqual(y.desc, 'first line\n'
+                             + 'note: see below\n');
     assert.strictEqual(y.note, undefined);
   });
 
   it('scalar types still infer: strings, quotes, numbers, bools, null', () => {
-    const y = readAttrs(fm('s: plain\nq: "quoted"\nn: 3\nb: true\nz: null')).yaml;
+    const y = readAttrs(fm('s: plain\n'
+                         + 'q: "quoted"\n'
+                         + 'n: 3\n'
+                         + 'b: true\n'
+                         + 'z: null')).yaml;
     const expected: Record<string, unknown> = { s: 'plain', q: 'quoted', n: 3, b: true, z: null };
     for (const k of Object.keys(expected)) {
       assert.deepStrictEqual((y as any)[k], (expected as any)[k]);
@@ -142,12 +187,14 @@ describe('readAttrs: yaml frontmatter fidelity (migrated from thresh-scan)', () 
   });
 
   it('malformed yaml degrades to empty attrs, never throws', testYamlPlane({
-    yaml: 'key: [unclosed\n  bad ::: {',
+    yaml: 'key: [unclosed\n'
+        + '  bad ::: {',
     expected: {},
   }));
 
   it('non-map yaml docs (bare list/scalar) degrade to empty attrs', testYamlPlane({
-    yaml: '- just\n- a list',
+    yaml: '- just\n'
+        + '- a list',
     expected: {},
   }));
 
@@ -158,7 +205,9 @@ describe('readAttrs: yaml frontmatter fidelity (migrated from thresh-scan)', () 
   }));
 
   it('mixed lists keep raw items in the yaml plane', testYamlKey({
-    yaml: 'related:\n  - "[[a]]"\n  - plain text',
+    yaml: 'related:\n'
+        + '  - "[[a]]"\n'
+        + '  - plain text',
     key: 'related',
     expected: ['[[a]]', 'plain text'],
   }));

@@ -94,7 +94,11 @@ describe('contract: a doctype manifest loads the same from toml and yaml', () =>
     }));
 
     it('one doctype that sets attr turns on resolving by attr', testDocTypes({
-      content: '[entry]\nprefix = "e."\n\n[tagged]\nattr = true\n',
+      content: '[entry]\n'
+             + 'prefix = "e."\n'
+             + '\n'
+             + '[tagged]\n'
+             + 'attr = true\n',
       ext: '.toml',
       expected: {
         resAttr: true,

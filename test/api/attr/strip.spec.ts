@@ -20,27 +20,43 @@ describe('strip', () => {
   };
 
   it('strips prefixed CAML attributes', testStrip({
-    content: ': title :: My Note\n: tags :: a, b\n\n- [[item1]]\n- [[item2]]',
-    expected: '- [[item1]]\n- [[item2]]',
+    content: ': title :: My Note\n'
+           + ': tags :: a, b\n'
+           + '\n'
+           + '- [[item1]]\n'
+           + '- [[item2]]',
+    expected: '- [[item1]]\n'
+            + '- [[item2]]',
   }));
 
   it('strips unprefixed CAML attributes', testStrip({
-    content: 'title :: My Note\ntags :: a, b\n\n- [[item1]]',
+    content: 'title :: My Note\n'
+           + 'tags :: a, b\n'
+           + '\n'
+           + '- [[item1]]',
     expected: '- [[item1]]',
   }));
 
   it('preserves non-attribute content', testStrip({
-    content: '- [[alpha]]\n  - [[beta]]\n- [[gamma]]',
-    expected: '- [[alpha]]\n  - [[beta]]\n- [[gamma]]',
+    content: '- [[alpha]]\n'
+           + '  - [[beta]]\n'
+           + '- [[gamma]]',
+    expected: '- [[alpha]]\n'
+            + '  - [[beta]]\n'
+            + '- [[gamma]]',
   }));
 
   it('handles content with only attributes', testStrip({
-    content: ': title :: Note\n: id :: abc123',
+    content: ': title :: Note\n'
+           + ': id :: abc123',
     expected: '',
   }));
 
   it('strips leading newlines after attribute removal', testStrip({
-    content: ': title :: Note\n\n\n- [[item]]',
+    content: ': title :: Note\n'
+           + '\n'
+           + '\n'
+           + '- [[item]]',
     expected: '- [[item]]',
   }));
 
@@ -50,23 +66,42 @@ describe('strip', () => {
   }));
 
   it('strips YAML frontmatter', testStrip({
-    content: '---\ntitle: reading index\ntags: [a, b]\n---\n\n- [[alpha]]',
+    content: '---\n'
+           + 'title: reading index\n'
+           + 'tags: [a, b]\n'
+           + '---\n'
+           + '\n'
+           + '- [[alpha]]',
     expected: '- [[alpha]]',
   }));
 
   it('strips frontmatter AND caml attrs together', testStrip({
-    content: '---\ntitle: x\n---\n: type :: index\n\n- [[alpha]]',
+    content: '---\n'
+           + 'title: x\n'
+           + '---\n'
+           + ': type :: index\n'
+           + '\n'
+           + '- [[alpha]]',
     expected: '- [[alpha]]',
   }));
 
   it('keeps wikilinks inside frontmatter OUT of the body', testStrip({
-    content: '---\nrelated: "[[alpha]]"\n---\n- [[alpha]]\n- [[beta]]',
-    expected: '- [[alpha]]\n- [[beta]]',
+    content: '---\n'
+           + 'related: "[[alpha]]"\n'
+           + '---\n'
+           + '- [[alpha]]\n'
+           + '- [[beta]]',
+    expected: '- [[alpha]]\n'
+            + '- [[beta]]',
   }));
 
   it('does not treat a mid-document --- (horizontal rule) as frontmatter', testStrip({
-    content: '- [[alpha]]\n---\n- [[beta]]',
-    expected: '- [[alpha]]\n---\n- [[beta]]',
+    content: '- [[alpha]]\n'
+           + '---\n'
+           + '- [[beta]]',
+    expected: '- [[alpha]]\n'
+            + '---\n'
+            + '- [[beta]]',
   }));
 
 });
@@ -77,7 +112,11 @@ describe('blankAttrs', () => {
   // line numbers; deleting lines would shift every reported number, so blank them in place.
 
   it('blanks caml attr lines in place — line count unchanged', () => {
-    const content = ': title :: My Note\n: tldr :: quick\n\n- [[a]]\n  - [[b]]';
+    const content = ': title :: My Note\n'
+                  + ': tldr :: quick\n'
+                  + '\n'
+                  + '- [[a]]\n'
+                  + '  - [[b]]';
     const out = blankAttrs(content);
     assert.strictEqual(out.split('\n').length, content.split('\n').length);
     assert.strictEqual(out.split('\n')[0], '');
@@ -86,7 +125,11 @@ describe('blankAttrs', () => {
   });
 
   it('blanks frontmatter lines in place — line count unchanged', () => {
-    const content = '---\ntitle: My Note\n---\n\n- [[a]]';
+    const content = '---\n'
+                  + 'title: My Note\n'
+                  + '---\n'
+                  + '\n'
+                  + '- [[a]]';
     const out = blankAttrs(content);
     assert.strictEqual(out.split('\n').length, content.split('\n').length);
     assert.strictEqual(out.split('\n')[4], '- [[a]]');
@@ -94,7 +137,9 @@ describe('blankAttrs', () => {
   });
 
   it('attr wikirefs vanish (the index-closure must not follow them)', () => {
-    const content = ': related :: [[i.other]]\n\n- [[a]]';
+    const content = ': related :: [[i.other]]\n'
+                  + '\n'
+                  + '- [[a]]';
     assert.ok(!blankAttrs(content).includes('i.other'));
   });
 
@@ -109,47 +154,84 @@ describe('splitMkdnContent', () => {
   };
 
   it('splits into preserved prefix + outline body (prefix + body === raw)', testSplit({
-    raw: ': title :: x index\n\n- [[alpha]]',
+    raw: ': title :: x index\n'
+       + '\n'
+       + '- [[alpha]]',
     body: '- [[alpha]]',
   }));
 
   it('frontmatter rides in the prefix', testSplit({
-    raw: '---\ntitle: x\n---\n\n- [[alpha]]',
+    raw: '---\n'
+       + 'title: x\n'
+       + '---\n'
+       + '\n'
+       + '- [[alpha]]',
     body: '- [[alpha]]',
   }));
 
   it('an attr line below the outline start stays in the body', testSplit({
-    raw: ': title :: x\n\n- [[a]]\nfoo :: bar\n- [[b]]\n',
-    body: '- [[a]]\nfoo :: bar\n- [[b]]\n',
+    raw: ': title :: x\n'
+       + '\n'
+       + '- [[a]]\n'
+       + 'foo :: bar\n'
+       + '- [[b]]\n',
+    body: '- [[a]]\n'
+        + 'foo :: bar\n'
+        + '- [[b]]\n',
   }));
 
   it('a typed wikilink line in the outline stays in the body', testSplit({
-    raw: '---\ntitle: x\n---\n- [[a]]\n:kind::[[b]]\n',
-    body: '- [[a]]\n:kind::[[b]]\n',
+    raw: '---\n'
+       + 'title: x\n'
+       + '---\n'
+       + '- [[a]]\n'
+       + ':kind::[[b]]\n',
+    body: '- [[a]]\n'
+        + ':kind::[[b]]\n',
   }));
 
   it('attrs below a heading stay in the body', testSplit({
-    raw: '# x\n: title :: x\n- [[a]]\n',
-    body: '# x\n: title :: x\n- [[a]]\n',
+    raw: '# x\n'
+       + ': title :: x\n'
+       + '- [[a]]\n',
+    body: '# x\n'
+        + ': title :: x\n'
+        + '- [[a]]\n',
   }));
 
   it('a body whose text also appears in the attrs is cut at the body', testSplit({
-    raw: '---\ntitle: x\n---\nx',
+    raw: '---\n'
+       + 'title: x\n'
+       + '---\n'
+       + 'x',
     body: 'x',
   }));
 
   it('frontmatter, then caml attrs', testSplit({
-    raw: '---\ntitle: x\n---\n: type :: index\n\n- [[a]]\nfoo :: bar\n',
-    body: '- [[a]]\nfoo :: bar\n',
+    raw: '---\n'
+       + 'title: x\n'
+       + '---\n'
+       + ': type :: index\n'
+       + '\n'
+       + '- [[a]]\n'
+       + 'foo :: bar\n',
+    body: '- [[a]]\n'
+        + 'foo :: bar\n',
   }));
 
   it('windows line endings', testSplit({
-    raw: ': title :: x\r\n\r\n- [[a]]\r\nfoo :: bar\r\n',
-    body: '- [[a]]\r\nfoo :: bar\r\n',
+    raw: ': title :: x\r\n'
+       + '\r\n'
+       + '- [[a]]\r\n'
+       + 'foo :: bar\r\n',
+    body: '- [[a]]\r\n'
+        + 'foo :: bar\r\n',
   }));
 
   it('an indented first bullet keeps its indent', testSplit({
-    raw: ': title :: x\n\n  - [[a]]\n',
+    raw: ': title :: x\n'
+       + '\n'
+       + '  - [[a]]\n',
     body: '  - [[a]]\n',
   }));
 

@@ -368,15 +368,29 @@ describe('attrs', () => {
       it('caml: writes the first `: key ::` line, leaves later duplicates', testSetVal({
         key: 'mtime',
         value: 'c',
-        content: ': mtime :: a\n: mtime :: b\n\nbody',
-        expected: ': mtime :: c\n: mtime :: b\n\nbody',
+        content: ': mtime :: a\n'
+               + ': mtime :: b\n'
+               + '\n'
+               + 'body',
+        expected: ': mtime :: c\n'
+                + ': mtime :: b\n'
+                + '\n'
+                + 'body',
       }));
 
       it('yaml: writes the first `key:` line, leaves later duplicates', testSetVal({
         key: 'mtime',
         value: 'c',
-        content: '---\nmtime: a\nmtime: b\n---\nbody',
-        expected: '---\nmtime: c\nmtime: b\n---\nbody',
+        content: '---\n'
+               + 'mtime: a\n'
+               + 'mtime: b\n'
+               + '---\n'
+               + 'body',
+        expected: '---\n'
+                + 'mtime: c\n'
+                + 'mtime: b\n'
+                + '---\n'
+                + 'body',
       }));
 
     });
@@ -709,26 +723,52 @@ describe('setAttrs (change-only overwrite of declared attrs)', () => {
 
   it('overwrites every declared caml key, filled or blank', testSetAttrs({
     values: { mtime: '2026-01-02', vtime: '2026-01-03' },
-    content: ': mtime :: 2026-01-01\n: vtime ::\n\nbody',
-    expected: ': mtime :: 2026-01-02\n: vtime :: 2026-01-03\n\nbody',
+    content: ': mtime :: 2026-01-01\n'
+           + ': vtime ::\n'
+           + '\n'
+           + 'body',
+    expected: ': mtime :: 2026-01-02\n'
+            + ': vtime :: 2026-01-03\n'
+            + '\n'
+            + 'body',
   }));
 
   it('overwrites declared yaml keys', testSetAttrs({
     values: { mtime: '2026-01-02' },
-    content: '---\nmtime: 2026-01-01\n---\nbody',
-    expected: '---\nmtime: 2026-01-02\n---\nbody',
+    content: '---\n'
+           + 'mtime: 2026-01-01\n'
+           + '---\n'
+           + 'body',
+    expected: '---\n'
+            + 'mtime: 2026-01-02\n'
+            + '---\n'
+            + 'body',
   }));
 
   it('auto-detects the engine per key', testSetAttrs({
     values: { mtime: '2026-01-02', vtime: '2026-01-03' },
-    content: '---\nmtime: 2026-01-01\n---\n: vtime :: 2026-01-01\n\nbody',
-    expected: '---\nmtime: 2026-01-02\n---\n: vtime :: 2026-01-03\n\nbody',
+    content: '---\n'
+           + 'mtime: 2026-01-01\n'
+           + '---\n'
+           + ': vtime :: 2026-01-01\n'
+           + '\n'
+           + 'body',
+    expected: '---\n'
+            + 'mtime: 2026-01-02\n'
+            + '---\n'
+            + ': vtime :: 2026-01-03\n'
+            + '\n'
+            + 'body',
   }));
 
   it('skips undeclared keys (never injects) while writing the declared ones', testSetAttrs({
     values: { mtime: '2026-01-02', ctime: '2026-01-02' },
-    content: ': mtime :: 2026-01-01\n\nbody',
-    expected: ': mtime :: 2026-01-02\n\nbody',
+    content: ': mtime :: 2026-01-01\n'
+           + '\n'
+           + 'body',
+    expected: ': mtime :: 2026-01-02\n'
+            + '\n'
+            + 'body',
   }));
 
   it('null when no key is declared', testSetAttrs({
@@ -739,19 +779,30 @@ describe('setAttrs (change-only overwrite of declared attrs)', () => {
 
   it('null when every declared value is already equal (save-loop-safe)', testSetAttrs({
     values: { mtime: '2026-01-01', vtime: '2026-01-01' },
-    content: ': mtime :: 2026-01-01\n: vtime :: 2026-01-01\n\nbody',
+    content: ': mtime :: 2026-01-01\n'
+           + ': vtime :: 2026-01-01\n'
+           + '\n'
+           + 'body',
     expected: null,
   }));
 
   it('a mix of equal and changed values writes only the changed one', testSetAttrs({
     values: { mtime: '2026-01-01', vtime: '2026-01-03' },
-    content: ': mtime :: 2026-01-01\n: vtime :: 2026-01-01\n\nbody',
-    expected: ': mtime :: 2026-01-01\n: vtime :: 2026-01-03\n\nbody',
+    content: ': mtime :: 2026-01-01\n'
+           + ': vtime :: 2026-01-01\n'
+           + '\n'
+           + 'body',
+    expected: ': mtime :: 2026-01-01\n'
+            + ': vtime :: 2026-01-03\n'
+            + '\n'
+            + 'body',
   }));
 
   it('null for an empty value map', testSetAttrs({
     values: {},
-    content: ': mtime :: 2026-01-01\n\nbody',
+    content: ': mtime :: 2026-01-01\n'
+           + '\n'
+           + 'body',
     expected: null,
   }));
 

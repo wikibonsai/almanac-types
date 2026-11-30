@@ -27,7 +27,9 @@ describe('load', () => {
     }));
 
     it('top-level scalars and lists are not doctypes', testDocTypes({
-      content: 'version: 1\nnames: [a, b]\nentry: { prefix: e. }\n',
+      content: 'version: 1\n'
+             + 'names: [a, b]\n'
+             + 'entry: { prefix: e. }\n',
       expected: { resAttr: false, types: { entry: { prefix: 'e.' } } },
     }));
 
