@@ -1,5 +1,5 @@
 import type { DocOptsIndex } from '../types';
-import { NODE_TYPE_DEFAULT } from '../const';
+import { CONST } from '../const';
 import { convertPlaceholderToRegex } from '../gen/placeholder';
 
 
@@ -23,7 +23,7 @@ export function resolve(
   attrKey: string = 'type',
 ): string {
   if (!typeOpts || Object.keys(typeOpts).length === 0) {
-    return NODE_TYPE_DEFAULT;
+    return CONST.DEFAULT.NODETYPE;
   }
   const paths: [string, string][] = [];
   for (const [type, opts] of Object.entries(typeOpts)) {
@@ -58,5 +58,5 @@ export function resolve(
   if (paths.length > 0) {
     return paths.reduce((a, b) => a[1].length > b[1].length ? a : b)[0];
   }
-  return NODE_TYPE_DEFAULT;
+  return CONST.DEFAULT.NODETYPE;
 }

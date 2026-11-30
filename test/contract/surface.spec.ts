@@ -11,15 +11,7 @@ const LOAD: Record<string, string> = {
   loadAttrTypesFromString: 'function',
 };
 const DEFAULTS: Record<string, string> = {
-  DOCTYPE_FILE: 'string',
-  ATTRTYPE_FILE: 'string',
-  DOCTYPE_FILES: 'object',
-  ATTRTYPE_FILES: 'object',
-  DEFAULT_DOCTYPE_PATH: 'string',
-  DEFAULT_ATTRTYPE_PATH: 'string',
-  DEFAULT_ID_ALPHABET: 'string',
-  DEFAULT_ID_SIZE: 'number',
-  NODE_TYPE_DEFAULT: 'string',
+  CONST: 'object',
 };
 const MANIFESTS: Record<string, string> = {
   DEFAULT_DOC_TOML: 'string',

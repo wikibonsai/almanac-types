@@ -255,7 +255,7 @@ describe('contract: the default manifests come raw and parsed', () => {
   });
 
   it('a vault may name its doctype manifest in any of these ways, in this order', () => {
-    assert.deepStrictEqual(almanac.DOCTYPE_FILES, [
+    assert.deepStrictEqual(almanac.CONST.FILES.DOCTYPE, [
       { name: 't.doc.toml', format: 'toml', ext: '.toml' },
       { name: 't.doc.yaml', format: 'yaml', ext: '.yaml' },
       { name: 't.doc.yml', format: 'yaml', ext: '.yml' },
@@ -263,7 +263,7 @@ describe('contract: the default manifests come raw and parsed', () => {
   });
 
   it('a vault may name its attrtype manifest in any of these ways, in this order', () => {
-    assert.deepStrictEqual(almanac.ATTRTYPE_FILES, [
+    assert.deepStrictEqual(almanac.CONST.FILES.ATTRTYPE, [
       { name: 't.attr.toml', format: 'toml', ext: '.toml' },
       { name: 't.attr.yaml', format: 'yaml', ext: '.yaml' },
       { name: 't.attr.yml', format: 'yaml', ext: '.yml' },

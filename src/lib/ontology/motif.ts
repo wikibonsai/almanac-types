@@ -3,7 +3,7 @@
 import * as kernel from '@wikibonsai/kernel-contract';
 
 import type { DocOpts, DocOptsIndex, AttrType, AttrTypeData } from '../types';
-import { NODE_TYPE_DEFAULT } from '../const';
+import { CONST } from '../const';
 
 /** The doctype's display symbol. */
 export type Icon = { emoji: string } | { url: string };
@@ -38,14 +38,14 @@ export function resolveMotif(
   if (node.kind === kernel.NODE.KIND.MEDIA) {
     return { classes: ['wb-kind--media'], muted: false };
   }
-  const doctype: string = node.type || NODE_TYPE_DEFAULT;
+  const doctype: string = node.type || CONST.DEFAULT.NODETYPE;
   const cfg: DocOpts | undefined = docTypeOpts?.[doctype];
   // the base default class (`wb-type--doc`) is a guaranteed fallback (the type-tier twin
   // of the always-present `wb-state--zombie` / `wb-kind--media` classes), so an unstyled or
   // unconfigured doctype still gets the default doc appearance. A specific doctype layers
   // its own class on top (its CSS rule wins when declared).
-  const base: string = `wb-type--${NODE_TYPE_DEFAULT}`;
-  const classes: string[] = doctype === NODE_TYPE_DEFAULT
+  const base: string = `wb-type--${CONST.DEFAULT.NODETYPE}`;
+  const classes: string[] = doctype === CONST.DEFAULT.NODETYPE
                           ? [base]
                           : [base, `wb-type--${doctype}`];
   return {

@@ -70,11 +70,11 @@ describe('motif', () => {
     },
   }));
 
-  it('undeclared doctype → NODE_TYPE_DEFAULT class, no color/icon', testMotif({
+  it('undeclared doctype → CONST.DEFAULT.NODETYPE class, no color/icon', testMotif({
     node: { state: 'live' },   // no type
     docTypeOpts: opts,
     expected: {
-      classes: ['wb-type--doc'],   // NODE_TYPE_DEFAULT = 'doc'
+      classes: ['wb-type--doc'],   // CONST.DEFAULT.NODETYPE = 'doc'
       color: '#31AF31',             // (opts['doc'] exists here)
     },
   }));

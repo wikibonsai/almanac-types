@@ -229,15 +229,11 @@ const attrData: AttrTypeData = loadAttrTypesFromString(tomlText, '.toml');
 
 Constants for consumers that want almanac's defaults instead of wiring their own:
 
-- `DOCTYPE_FILE`: doctype manifest filename (`'t.doc.toml'`).
-- `ATTRTYPE_FILE`: attrtype manifest filename (`'t.attr.toml'`).
-- `DOCTYPE_FILES`: the doctype manifests a vault may hold, in resolution order: `t.doc.toml`, `t.doc.yaml`, `t.doc.yml`, each with its `format` and `ext`.
-- `ATTRTYPE_FILES`: the same for attrtypes: `t.attr.toml`, `t.attr.yaml`, `t.attr.yml`.
-- `DEFAULT_DOCTYPE_PATH`: default doctype manifest path (`'./t.doc.toml'`).
-- `DEFAULT_ATTRTYPE_PATH`: default attrtype manifest path (`'./t.attr.toml'`).
-- `DEFAULT_ID_ALPHABET`: default alphabet for generated ids (lowercase alphanumerics).
-- `DEFAULT_ID_SIZE`: default generated-id length for placeholder matching (`6`).
-- `NODE_TYPE_DEFAULT`: the root/default doctype name (`'doc'`): the semtree root and the `resolve()` fallback.
+- `CONST.FILE`: the manifest filename a new vault writes, per type: `ATTRTYPE` (`'t.attr.toml'`) and `DOCTYPE` (`'t.doc.toml'`).
+- `CONST.FILES`: the manifests a vault may hold, in resolution order, each with its `format` and `ext`: `ATTRTYPE` (`t.attr.toml`, `t.attr.yaml`, `t.attr.yml`) and `DOCTYPE` (`t.doc.toml`, `t.doc.yaml`, `t.doc.yml`).
+- `CONST.DEFAULT.PATH`: the manifest paths: `ATTRTYPE` (`'./t.attr.toml'`) and `DOCTYPE` (`'./t.doc.toml'`).
+- `CONST.DEFAULT.ID`: the generated id's `ALPHABET` (lowercase alphanumerics) and `SIZE` (`6`), used for placeholder matching.
+- `CONST.DEFAULT.NODETYPE`: the root doctype name (`'doc'`): the semtree root and the `resolve()` fallback.
 - `CASES`: the canonical display-list of `Case` values (re-exported from [`@wikibonsai/twine-utils`](https://github.com/wikibonsai/twine-utils)).
 
 ### Default manifests
@@ -835,7 +831,7 @@ Converts a placeholder pattern into a matching regex (`:id`, `:zettel`, and the 
 
 - `str`: the affix pattern, e.g. `':date.'`.
 - `kind`: anchor at the start (`prefix`) or end (`suffix`).
-- `idAlphabet` / `idSize`: the `:id` pattern's alphabet and length (defaults: `DEFAULT_ID_ALPHABET` / `DEFAULT_ID_SIZE`).
+- `idAlphabet` / `idSize`: the `:id` pattern's alphabet and length (defaults: `CONST.DEFAULT.ID.ALPHABET` / `CONST.DEFAULT.ID.SIZE`).
 - returns: the compiled regex, e.g. `/^\d{4}-\d{2}-\d{2}\./`.
 
 #### `fillPlaceholderData()`

@@ -7,7 +7,7 @@
  */
 
 import type { DocOpts, DocOptsIndex } from '../types';
-import { NODE_TYPE_DEFAULT } from '../const';
+import { CONST } from '../const';
 
 /** Candidate semtree node filenames for a doctype, most-specific first: an explicit
  *  `pin` override, else `indexPrefix + name` (the index node, e.g. `i.book`), else the
@@ -74,7 +74,7 @@ export function project(
  *
  * @param typeOpts  - the type options index
  * @param name      - the doctype to resolve
- * @param opts.root  - the root type name (default: NODE_TYPE_DEFAULT)
+ * @param opts.root  - the root type name (default: CONST.DEFAULT.NODETYPE)
  * @param opts.chain - the projected doctype ancestry (root-most first, incl. name)
  */
 export function actualAttrs(
@@ -82,7 +82,7 @@ export function actualAttrs(
   name: string,
   opts?: { root?: string; chain?: string[] },
 ): string[] {
-  const root: string = opts?.root ?? NODE_TYPE_DEFAULT;
+  const root: string = opts?.root ?? CONST.DEFAULT.NODETYPE;
   function norm(attrs: string[] | string | undefined): string[] {
     return attrs === undefined ? [] : (Array.isArray(attrs) ? attrs : [attrs]);
   }

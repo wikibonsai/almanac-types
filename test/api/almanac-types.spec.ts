@@ -3,9 +3,7 @@ import assert from 'node:assert/strict';
 import {
   loadDocTypesFromString,
   loadAttrTypesFromString,
-  DEFAULT_DOCTYPE_PATH,
-  DEFAULT_ATTRTYPE_PATH,
-  NODE_TYPE_DEFAULT,
+  CONST,
   resolve,
   prefixes,
   suffixes,
@@ -68,8 +66,8 @@ describe('almanac-types', () => {
 
   describe('defaults', () => {
 
-    it('DEFAULT_DOCTYPE_PATH', () => {
-      assert.strictEqual(DEFAULT_DOCTYPE_PATH, './t.doc.toml');
+    it('CONST.DEFAULT.PATH.DOCTYPE', () => {
+      assert.strictEqual(CONST.DEFAULT.PATH.DOCTYPE, './t.doc.toml');
     });
 
     // Doc kind/status defaults (default/template/media/zombie, orphan/isolate)
@@ -91,8 +89,8 @@ describe('almanac-types', () => {
       assert.strictEqual(DEFAULT_DOCTYPES.resAttr, false);
     });
 
-    it('DEFAULT_ATTRTYPE_PATH', () => {
-      assert.strictEqual(DEFAULT_ATTRTYPE_PATH, './t.attr.toml');
+    it('CONST.DEFAULT.PATH.ATTRTYPE', () => {
+      assert.strictEqual(CONST.DEFAULT.PATH.ATTRTYPE, './t.attr.toml');
     });
 
     it('DEFAULT_ATTRTYPES', () => {
@@ -305,13 +303,13 @@ describe('almanac-types', () => {
     it('returns default when no match', testResolve({
       typeOpts,
       filename: 'random-file',
-      expected: NODE_TYPE_DEFAULT,
+      expected: CONST.DEFAULT.NODETYPE,
     }));
 
     it('returns default for empty typeOpts', testResolve({
       typeOpts: {},
       filename: 'anything',
-      expected: NODE_TYPE_DEFAULT,
+      expected: CONST.DEFAULT.NODETYPE,
     }));
 
     it('prefix takes precedence over attr', testResolve({
@@ -325,7 +323,7 @@ describe('almanac-types', () => {
       typeOpts,
       filename: 'some-file',
       attrs: { type: 'entry' },
-      expected: NODE_TYPE_DEFAULT,
+      expected: CONST.DEFAULT.NODETYPE,
     }));
 
     it('resolves placeholder prefix', testResolve({
