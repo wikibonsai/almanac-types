@@ -1132,11 +1132,11 @@ __metadata:
     "@rollup/plugin-commonjs": "npm:^28.0.0"
     "@rollup/plugin-typescript": "npm:^12.1.0"
     "@types/js-yaml": "npm:^4.0.5"
-    "@wikibonsai/caml": "npm:^0.0.12"
-    "@wikibonsai/kernel-contract": "npm:^0.0.1"
+    "@wikibonsai/caml": "npm:^0.1.0"
+    "@wikibonsai/kernel-contract": "npm:^0.1.0"
     "@wikibonsai/soil-kit": "portal:../soil-kit/ts"
-    "@wikibonsai/trug-config": "npm:^0.0.7"
-    "@wikibonsai/twine-utils": "npm:^0.0.0"
+    "@wikibonsai/trug-config": "npm:^0.1.0"
+    "@wikibonsai/twine-utils": "npm:^0.1.0"
     js-yaml: "npm:^4.1.0"
     nanoid: "npm:^3.3.4"
     tslib: "npm:^2.6.0"
@@ -1148,7 +1148,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@wikibonsai/caml@portal:../caml::locator=%40wikibonsai%2Falmanac-types%40workspace%3A."
   dependencies:
-    "@wikibonsai/twine-utils": "npm:^0.0.0"
+    "@wikibonsai/twine-utils": "npm:^0.1.0"
   languageName: node
   linkType: soft
 
@@ -1205,7 +1205,7 @@ __metadata:
   resolution: "@wikibonsai/trug-config@portal:../trug-config::locator=%40wikibonsai%2Falmanac-types%40workspace%3A."
   dependencies:
     "@iarna/toml": "npm:^2.2.5"
-    "@wikibonsai/twine-utils": "npm:^0.0.0"
+    "@wikibonsai/twine-utils": "npm:^0.1.0"
     js-yaml: "npm:^4.1.0"
   languageName: node
   linkType: soft
