@@ -3,6 +3,7 @@
 /** Package defaults: manifest filenames, default paths, generated-id format, and the root
  *  doctype name. */
 
+import * as kernel from '@wikibonsai/kernel-contract';
 import type * as trug from '@wikibonsai/trug-config';
 
 export namespace CONST {
@@ -46,7 +47,7 @@ export namespace CONST {
       SIZE    : 6,
     },
     /** the root doctype name: the semtree root and the resolve() fallback. */
-    NODETYPE: 'doc',
+    NODETYPE: kernel.NODE.TYPE.DEFAULT,
   };
 
 }
