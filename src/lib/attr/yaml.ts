@@ -14,6 +14,7 @@ export function yamlScalar(value: string): string {
     value === ''
     || /^[\s>|@`"'!%&*?:,\-[\]{}#]/.test(value)   // leading indicator / whitespace
     || /\s$/.test(value)                           // trailing whitespace
+    || /[\r\n]/.test(value)                        // line break
     || /: /.test(value) || /:$/.test(value)        // colon-space or trailing colon
     || / #/.test(value)                            // space-hash (inline comment)
     || /^(?:true|false|null|yes|no|on|off|~)$/i.test(value); // yaml keywords

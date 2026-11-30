@@ -301,6 +301,20 @@ describe('attrs', () => {
                 + 'body',
       }));
 
+      it('a value with a line break is quoted', testSetVal({
+        key: 'title',
+        value: 'a\n'
+             + 'b',
+        content: '---\n'
+               + 'title: x\n'
+               + '---\n'
+               + 'body',
+        expected: '---\n'
+                + 'title: "a\\nb"\n'
+                + '---\n'
+                + 'body',
+      }));
+
     });
 
     describe('never injects', () => {
