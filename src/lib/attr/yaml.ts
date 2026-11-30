@@ -89,7 +89,9 @@ export function yamlSetVal(
                    : yamlKeyLineRegex(key);
   if (!re.test(split.frontmatter)) { return null; }
   const safe: string = yamlScalar(value);
-  return split.frontmatter.replace(re, `$1 ${safe}`) + split.body;
+  // a function replacer writes the value literally (`$&` and friends are not expanded)
+  const writeVal = (_line: string, keyToken: string): string => `${keyToken} ${safe}`;
+  return split.frontmatter.replace(re, writeVal) + split.body;
 }
 
 /** rename a frontmatter key token, value preserved; content unchanged when
@@ -98,7 +100,9 @@ export function yamlRenameKey(oldKey: string, newKey: string, content: string): 
   const split: { frontmatter: string, body: string } | null = splitFrontmatter(content);
   if (split === null) { return content; }
   const re: RegExp = new RegExp(`^([^\\S\\n]*)${twine.escapeRegex(oldKey)}([^\\S\\n]*:)(?!:)`, 'gm');
-  const updated: string = split.frontmatter.replace(re, `$1${newKey}$2`);
+  // a function replacer writes the key literally (`$&` and friends are not expanded)
+  const writeKey = (_m: string, indent: string, colon: string): string => indent + newKey + colon;
+  const updated: string = split.frontmatter.replace(re, writeKey);
   if (updated === split.frontmatter) { return content; }
   return updated + split.body;
 }

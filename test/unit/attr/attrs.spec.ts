@@ -288,6 +288,19 @@ describe('attrs', () => {
                 + 'body',
       }));
 
+      it('a replacement pattern in the value is written literally', testSetVal({
+        key: 'title',
+        value: 'a $& b',
+        content: '---\n'
+               + 'title: x\n'
+               + '---\n'
+               + 'body',
+        expected: '---\n'
+                + 'title: a $& b\n'
+                + '---\n'
+                + 'body',
+      }));
+
     });
 
     describe('never injects', () => {
@@ -592,6 +605,17 @@ describe('attrs', () => {
         content: YAML_DOC,
         expected: '---\n'
                 + 'kind: entry\n'
+                + 'ctime:\n'
+                + '---\n'
+                + 'body text',
+      }));
+
+      it('a replacement pattern in the new key is written literally', testRenameKey({
+        oldKey: 'type',
+        newKey: 'kind$&',
+        content: YAML_DOC,
+        expected: '---\n'
+                + 'kind$&: entry\n'
                 + 'ctime:\n'
                 + '---\n'
                 + 'body text',
