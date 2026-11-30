@@ -1,6 +1,6 @@
 /** Attr-block stripping: remove CAML attr lines + YAML frontmatter. */
 
-import { splitFrontmatter, stripFrontmatter } from './yaml';
+import { splitFrontmatter } from './yaml';
 
 // a CAML attr line: `: key :: value` (leading colon optional, pretty padding allowed).
 const CAML_ATTR_LINE: RegExp = /^:?\s*\w+\s*::/;
@@ -9,18 +9,11 @@ const CAML_ATTR_LINE: RegExp = /^:?\s*\w+\s*::/;
 // (stripFrontmatter deletes the block; blankAttrs must keep the line count).
 const FRONTMATTER_RE: RegExp = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/;
 
-/** strip CAML attr lines. */
-function stripCamlAttrs(content: string): string {
-  return content.split('\n').filter((line: string) => !CAML_ATTR_LINE.test(line)).join('\n');
-}
-
-/** Strip the whole attr block, exposing the tree/body portion: compose the two per-engine
- *  strippers (YAML frontmatter, then CAML attr lines), then trim leading blank lines. */
+/** Strip the leading attr block (YAML frontmatter, CAML attr lines, and the blank lines that
+ *  open the file), exposing the tree/body portion. An attr line further down is body, so it
+ *  stays; the cut is splitMkdnContent's. */
 export function strip(content: string): string {
-  const stripCaml: string = stripCamlAttrs(content);
-  const stripYaml: string = stripFrontmatter(stripCaml);
-  const result: string = stripYaml.replace(/^\n+/, '');
-  return result;
+  return splitMkdnContent(content).body;
 }
 
 /** LINE-PRESERVING attr removal: blank frontmatter/attr lines instead of deleting them, so a

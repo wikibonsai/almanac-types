@@ -104,6 +104,33 @@ describe('strip', () => {
             + '- [[beta]]',
   }));
 
+  it('an attr line below the outline start stays in the body', testStrip({
+    content: ': title :: x\n'
+           + '\n'
+           + '- a\n'
+           + '\n'
+           + 'foo :: bar\n',
+    expected: '- a\n'
+            + '\n'
+            + 'foo :: bar\n',
+  }));
+
+  it('windows line endings: caml attrs', testStrip({
+    content: ': title :: x\r\n'
+           + '\r\n'
+           + '- [[a]]\r\n',
+    expected: '- [[a]]\r\n',
+  }));
+
+  it('windows line endings: frontmatter', testStrip({
+    content: '---\r\n'
+           + 'title: x\r\n'
+           + '---\r\n'
+           + '\r\n'
+           + '- [[a]]\r\n',
+    expected: '- [[a]]\r\n',
+  }));
+
 });
 
 describe('blankAttrs', () => {
