@@ -7,7 +7,10 @@ import type { DocOpts } from '../types';
  * "click to create" rather than open/preview: zombie and void are creatable, live is not.
  * `doctype` is accepted but ignored.
  */
-export function isCreatable(state: kernel.Of<typeof kernel.NODE.STATE>, doctype?: DocOpts): boolean {
+export function isCreatable(
+  state: kernel.Of<typeof kernel.NODE.STATE>,
+  doctype?: DocOpts,
+): boolean {
   void doctype;
   return state === kernel.NODE.STATE.ZOMBIE || state === kernel.NODE.STATE.VOID;
 }
