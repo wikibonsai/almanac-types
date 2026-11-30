@@ -286,6 +286,30 @@ describe('scaffold', () => {
                                      + 'body');
     });
 
+    it('quotes a title that opens with a sequence indicator', testContent({
+      docOpts: { attrs: ['title'] },
+      name: 'n',
+      placeholder: {},
+      title: '- foo',
+      opts: { engine: 'yaml' },
+      expected: '---\n'
+              + 'title: "- foo"\n'
+              + '---\n'
+              + '\n',
+    }));
+
+    it('quotes a title that opens with a mapping-key indicator', testContent({
+      docOpts: { attrs: ['title'] },
+      name: 'n',
+      placeholder: {},
+      title: '? foo',
+      opts: { engine: 'yaml' },
+      expected: '---\n'
+              + 'title: "? foo"\n'
+              + '---\n'
+              + '\n',
+    }));
+
     it('no attrs → body only (no empty frontmatter)', testContent({
       docOpts: {},
       name: 'foo',

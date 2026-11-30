@@ -6,6 +6,7 @@
 import * as caml from '@wikibonsai/caml';
 import type * as trug from '@wikibonsai/trug-config';
 
+import { yamlScalar } from '../attr/yaml';
 import { addAffixes } from '../ontology/affix';
 import { fillPlaceholderData } from './placeholder';
 import type { DocOpts, PlaceholderData } from '../types';
@@ -44,18 +45,16 @@ export interface ScaffoldOpts {
 }
 
 /** Serialize an ordered attr map as a `---` YAML frontmatter block. Blank values emit a bare
- *  `key:`; values that aren't plain scalars (contain `: # [ ] { }` etc., a `[[wikilink]]`, edge
- *  whitespace, or a yaml keyword) are double-quoted so the frontmatter round-trips. */
+ *  `key:`; a value that is ambiguous as a bare scalar is double-quoted by yamlScalar (the same
+ *  rule setVal writes with) so the frontmatter round-trips. */
 function dumpYamlFrontmatter(attrs: Record<string, AttrValue>): string {
-  const NEEDS_QUOTE: RegExp = /[:#[\]{}&*!|>'"%@`,]|^\s|\s$|^(?:true|false|null|yes|no|~)$/i;
-  const scalar = (value: string): string => (NEEDS_QUOTE.test(value) ? JSON.stringify(value) : value);
   const lines: string[] = Object.entries(attrs).map(([key, value]: [string, AttrValue]): string => {
     if (Array.isArray(value)) {
-      const items: string[] = value.map((v: string): string => `  - ${scalar(v)}`);
+      const items: string[] = value.map((v: string): string => `  - ${yamlScalar(v)}`);
       return [`${key}:`, ...items].join('\n');
     }
     if (value === '') return `${key}:`;
-    return `${key}: ${scalar(value)}`;
+    return `${key}: ${yamlScalar(value)}`;
   });
   return '---\n' + lines.join('\n') + '\n' + '---';
 }

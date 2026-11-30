@@ -8,7 +8,8 @@ export function hasYamlFrontmatter(content: string): boolean {
   return content.startsWith('---') && content.indexOf('\n---', 3) !== -1;
 }
 
-/** Quote a value that would be ambiguous as a bare YAML scalar. */
+/** Quote a value that would be ambiguous as a bare YAML scalar (the one quoting rule for
+ *  every frontmatter write: setVal and the scaffold's yaml block). */
 export function yamlScalar(value: string): string {
   const ambiguous: boolean =
     value === ''
