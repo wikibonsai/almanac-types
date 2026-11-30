@@ -29,7 +29,7 @@ export interface Motif {
  * `docTypeOpts` is the t.doc.toml map so color/icon read from config.
  */
 export function resolveMotif(
-  node: { state: kernel.NODE.STATE; kind?: kernel.NODE.KIND; type?: string },
+  node: { state: kernel.Of<typeof kernel.NODE.STATE>; kind?: kernel.Of<typeof kernel.NODE.KIND>; type?: string },
   docTypeOpts?: DocOptsIndex,
 ): Motif {
   if (node.state === kernel.NODE.STATE.ZOMBIE) {

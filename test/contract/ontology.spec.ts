@@ -20,7 +20,7 @@ interface EffectiveAttrsCase {
 }
 
 interface MotifCase {
-  node: { state: kernel.NODE.STATE; kind?: kernel.NODE.KIND; type?: string };
+  node: { state: kernel.Of<typeof kernel.NODE.STATE>; kind?: kernel.Of<typeof kernel.NODE.KIND>; type?: string };
   expected: MotifFacts;
 }
 
