@@ -30,16 +30,16 @@ export interface Motif {
  */
 export function resolveMotif(
   node: {
-    state: kernel.Of<typeof kernel.NODE.STATE>;
-    kind?: kernel.Of<typeof kernel.NODE.KIND>;
+    state: kernel.Of<typeof kernel.TERM.ABSTRACT.NODE.STATE>;
+    kind?: kernel.Of<typeof kernel.TERM.ABSTRACT.NODE.KIND>;
     type?: string;
   },
   docTypeOpts?: DocOptsIndex,
 ): Motif {
-  if (node.state === kernel.NODE.STATE.ZOMBIE) {
+  if (node.state === kernel.TERM.ABSTRACT.NODE.STATE.ZOMBIE) {
     return { classes: ['wb-state--zombie'], muted: true };
   }
-  if (node.kind === kernel.NODE.KIND.MEDIA) {
+  if (node.kind === kernel.TERM.ABSTRACT.NODE.KIND.MEDIA) {
     return { classes: ['wb-kind--media'], muted: false };
   }
   const doctype: string = node.type || CONST.DEFAULT.NODETYPE;

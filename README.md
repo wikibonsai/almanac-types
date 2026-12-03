@@ -302,12 +302,12 @@ Computes a doctype's EFFECTIVE attr schema: inherited attrs (root-most first) th
 #### `isCreatable()`
 
 ```ts
-isCreatable(state: Of<typeof NODE.STATE>, doctype?: DocOpts): boolean
+isCreatable(state: Of<typeof TERM.ABSTRACT.NODE.STATE>, doctype?: DocOpts): boolean
 ```
 
 Whether a wikiref target can be CREATED (hover/click should offer "click to create" rather than open/preview): the one predicate every ref surface branches on for zombie/void behavior.
 
-- `state`: the node's `NODE.STATE` (from `@wikibonsai/kernel-contract`).
+- `state`: the node's `TERM.ABSTRACT.NODE.STATE` (from `@wikibonsai/kernel-contract`).
 - `doctype`: accepted but ignored for now; the seam for later doctype-aware policy.
 - returns: `true` for `zombie` and `void` states, `false` for `live`.
 
@@ -316,7 +316,14 @@ Whether a wikiref target can be CREATED (hover/click should offer "click to crea
 #### `resolveMotif()`
 
 ```ts
-resolveMotif(node: { state: Of<typeof NODE.STATE>; kind?: Of<typeof NODE.KIND>; type?: string }, docTypeOpts?: DocOptsIndex): Motif
+resolveMotif(
+  node: {
+    state: Of<typeof TERM.ABSTRACT.NODE.STATE>;
+    kind?: Of<typeof TERM.ABSTRACT.NODE.KIND>;
+    type?: string;
+  },
+  docTypeOpts?: DocOptsIndex,
+): Motif
 ```
 
 Resolves a node's presentation (`Motif`: cascade classes + config-declared color/icon + zombie dim flag) via the priority cascade state ⊃ kind ⊃ type, so every surface (tree dot, editor token, hover, graph) answers "what color/icon is this node?" the same way.
