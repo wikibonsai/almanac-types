@@ -147,28 +147,28 @@ Value precedence, lowest to highest: scaffold defaults (blank keys, auto `title`
 %% wb:diagram system
 %% wb:unbound consumers
 %% wb:role blue = stateless compute
-flowchart BT
-    consumers["<b>consumers</b><br/>own the manifests, the notes and the tree"]
+flowchart TB
+    vocab["<b>vocab</b><br/>what a doctype and an attrtype hold<br/>owns: the types, the default manifests<hr/><i>src/lib/types.ts, src/lib/const.ts, src/default/defaults.ts</i>"]
 
     subgraph work[" "]
         schema["<b>schema</b><br/>parses and validates manifests<br/>owns: the rule names<hr/><i>src/lib/schema/load.ts, src/lib/schema/validate.ts</i>"]
         ontology["<b>ontology</b><br/>a note's type, its inherited attrs, its look<br/>owns: type precedence<hr/><i>src/lib/ontology/resolve.ts, src/lib/ontology/ontology.ts, src/lib/ontology/affix.ts, src/lib/ontology/motif.ts, src/lib/ontology/creatable.ts</i>"]
-        gen["<b>gen</b><br/>new note text, computed values<br/>owns: the placeholders, the computes<hr/><i>src/lib/gen/scaffold.ts, src/lib/gen/template.ts, src/lib/gen/compute.ts, src/lib/gen/placeholder.ts</i>"]
         attr["<b>attr</b><br/>reads and rewrites a note's attrs<br/>owns: caml over yaml precedence<hr/><i>src/lib/attr/attrs.ts, src/lib/attr/yaml.ts, src/lib/attr/id.ts, src/lib/attr/strip.ts</i>"]
-        gen -.-> ontology
-        gen -.-> attr
+        gen["<b>gen</b><br/>new note text, computed values<br/>owns: the placeholders, the computes<hr/><i>src/lib/gen/scaffold.ts, src/lib/gen/template.ts, src/lib/gen/compute.ts, src/lib/gen/placeholder.ts</i>"]
+        ontology -.-> gen
+        attr -.-> gen
     end
 
-    vocab["<b>vocab</b><br/>what a doctype and an attrtype hold<br/>owns: the types, the default manifests<hr/><i>src/lib/types.ts, src/lib/const.ts, src/default/defaults.ts</i>"]
+    consumers["<b>consumers</b><br/>own the manifests, the notes and the tree"]
 
-    consumers -->|"manifest text"| schema
-    consumers -->|"filename, parent map"| ontology
-    consumers -->|"doctype, name"| gen
-    consumers -->|"key, value, markdown"| attr
+    vocab -.-> schema
+    vocab -.-> ontology
+    vocab -.-> gen
 
-    schema -.-> vocab
-    ontology -.-> vocab
-    gen -.-> vocab
+    schema -.->|"manifest text in"| consumers
+    ontology -.->|"filename, parent map in"| consumers
+    gen -.->|"doctype, name in"| consumers
+    attr -.->|"key, value, markdown in"| consumers
 
     style work stroke:#5a8fd6,stroke-width:2px,fill:none
     style consumers stroke-dasharray:6 4,fill:none
