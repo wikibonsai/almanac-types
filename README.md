@@ -165,10 +165,10 @@ flowchart TB
     vocab -.-> ontology
     vocab -.-> gen
 
-    schema -.->|"manifest text in"| consumers
-    ontology -.->|"filename, parent map in"| consumers
-    gen -.->|"doctype, name in"| consumers
-    attr -.->|"key, value, markdown in"| consumers
+    schema -.->|"manifest text in, doctypes, attrtypes, check results out"| consumers
+    ontology -.->|"filename, parent map in, type, attrs, look out"| consumers
+    gen -.->|"doctype, name in, filename, attrs, note text out"| consumers
+    attr -.->|"key, value, markdown in, a value or new markdown out"| consumers
 
     style work stroke:#5a8fd6,stroke-width:2px,fill:none
     style consumers stroke-dasharray:6 4,fill:none
