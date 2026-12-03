@@ -165,9 +165,9 @@ flowchart TB
     vocab -.->|"the types, the constants"| ontology
     vocab -.->|"the types, the constants, the default attrtypes"| gen
 
-    schema -.->|"manifest text in, doctypes and attrtypes and check results out"| consumers
-    ontology -.->|"filename and parent map in, type and attrs and look out"| consumers
-    gen -.->|"doctype and name in, filename and attrs and note text out"| consumers
+    schema -.->|"manifest text in, doctypes, attrtypes and check results out"| consumers
+    ontology -.->|"filename and parent map in, type, attrs and look out"| consumers
+    gen -.->|"doctype and name in, filename, attrs and note text out"| consumers
     attr -.->|"markdown and an attr in, a value or new markdown out"| consumers
 
     style work stroke:#5a8fd6,stroke-width:2px,fill:none
