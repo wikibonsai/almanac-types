@@ -302,12 +302,12 @@ Computes a doctype's EFFECTIVE attr schema: inherited attrs (root-most first) th
 #### `isCreatable()`
 
 ```ts
-isCreatable(state: Of<typeof TERM.ABSTRACT.NODE.STATE>, doctype?: DocOpts): boolean
+isCreatable(state: Of<typeof TERM.CONCEPT.NODE.STATE>, doctype?: DocOpts): boolean
 ```
 
 Whether a wikiref target can be CREATED (hover/click should offer "click to create" rather than open/preview): the one predicate every ref surface branches on for zombie/void behavior.
 
-- `state`: the node's `TERM.ABSTRACT.NODE.STATE` (from `@wikibonsai/kernel-contract`).
+- `state`: the node's `TERM.CONCEPT.NODE.STATE` (from `@wikibonsai/kernel-contract`).
 - `doctype`: accepted but ignored for now; the seam for later doctype-aware policy.
 - returns: `true` for `zombie` and `void` states, `false` for `live`.
 
@@ -318,8 +318,8 @@ Whether a wikiref target can be CREATED (hover/click should offer "click to crea
 ```ts
 resolveMotif(
   node: {
-    state: Of<typeof TERM.ABSTRACT.NODE.STATE>;
-    kind?: Of<typeof TERM.ABSTRACT.NODE.KIND>;
+    state: Of<typeof TERM.CONCEPT.NODE.STATE>;
+    kind?: Of<typeof TERM.CONCEPT.NODE.KIND>;
     type?: string;
   },
   docTypeOpts?: DocOptsIndex,

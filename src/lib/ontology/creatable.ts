@@ -8,10 +8,10 @@ import type { DocOpts } from '../types';
  * `doctype` is accepted but ignored.
  */
 export function isCreatable(
-  state: kernel.Of<typeof kernel.TERM.ABSTRACT.NODE.STATE>,
+  state: kernel.Of<typeof kernel.TERM.CONCEPT.NODE.STATE>,
   doctype?: DocOpts,
 ): boolean {
   void doctype;
-  return state === kernel.TERM.ABSTRACT.NODE.STATE.ZOMBIE
-      || state === kernel.TERM.ABSTRACT.NODE.STATE.VOID;
+  return state === kernel.TERM.CONCEPT.NODE.STATE.ZOMBIE
+      || state === kernel.TERM.CONCEPT.NODE.STATE.VOID;
 }

@@ -7,7 +7,7 @@ import type { DocOpts } from '../../../src/index';
 
 
 interface IsCreatableCase {
-  state: kernel.Of<typeof kernel.TERM.ABSTRACT.NODE.STATE>;
+  state: kernel.Of<typeof kernel.TERM.CONCEPT.NODE.STATE>;
   expected: boolean;
 }
 

@@ -47,7 +47,7 @@ export namespace CONST {
       SIZE    : 6,
     },
     /** the root doctype name: the semtree root and the resolve() fallback. */
-    NODETYPE: kernel.TERM.BRIDGE.DOC.$,
+    NODETYPE: kernel.TERM.MODEL.DOC.$,
   };
 
 }
