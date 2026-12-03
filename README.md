@@ -155,20 +155,20 @@ flowchart TB
         ontology["<b>ontology</b><br/>a note's type, its inherited attrs, its look<br/>owns: type precedence<hr/><i>src/lib/ontology/resolve.ts, src/lib/ontology/ontology.ts, src/lib/ontology/affix.ts, src/lib/ontology/motif.ts, src/lib/ontology/creatable.ts</i>"]
         attr["<b>attr</b><br/>reads and rewrites a note's attrs<br/>owns: caml over yaml precedence<hr/><i>src/lib/attr/attrs.ts, src/lib/attr/yaml.ts, src/lib/attr/id.ts, src/lib/attr/strip.ts</i>"]
         gen["<b>gen</b><br/>new note text, computed values<br/>owns: the placeholders, the computes<hr/><i>src/lib/gen/scaffold.ts, src/lib/gen/template.ts, src/lib/gen/compute.ts, src/lib/gen/placeholder.ts</i>"]
-        ontology -.-> gen
-        attr -.-> gen
+        ontology -.->|"name and affixes in, filename out"| gen
+        attr -.->|"markdown and an attr in, a value or quoted yaml out"| gen
     end
 
     consumers["<b>consumers</b><br/>own the manifests, the notes and the tree"]
 
-    vocab -.-> schema
-    vocab -.-> ontology
-    vocab -.-> gen
+    vocab -.->|"the types"| schema
+    vocab -.->|"the types, the constants"| ontology
+    vocab -.->|"the types, the constants, the default attrtypes"| gen
 
-    schema -.->|"manifest text in, doctypes, attrtypes, check results out"| consumers
-    ontology -.->|"filename, parent map in, type, attrs, look out"| consumers
-    gen -.->|"doctype, name in, filename, attrs, note text out"| consumers
-    attr -.->|"key, value, markdown in, a value or new markdown out"| consumers
+    schema -.->|"manifest text in, doctypes and attrtypes and check results out"| consumers
+    ontology -.->|"filename and parent map in, type and attrs and look out"| consumers
+    gen -.->|"doctype and name in, filename and attrs and note text out"| consumers
+    attr -.->|"markdown and an attr in, a value or new markdown out"| consumers
 
     style work stroke:#5a8fd6,stroke-width:2px,fill:none
     style consumers stroke-dasharray:6 4,fill:none
