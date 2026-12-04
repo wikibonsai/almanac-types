@@ -397,6 +397,28 @@ const res = scaffold(
 // res.content  = ': title  :: Deep Work\n: id     :: abc123\n: author :: TODO\n\n# :title\n'
 ```
 
+#### `dumpAttrs()`
+
+```ts
+dumpAttrs(attrs: Record<string, AttrValue>, opts?: DumpAttrsOpts): string
+```
+
+Serializes an ordered attr map as the attr block a new note opens with; `scaffold` builds `content` from it. A writer that puts the block above a body joins them the same way: block, blank line, body.
+
+- `attrs`: the ordered attrs; a list value serializes as a list.
+- `opts`: `engine: 'yaml'` gives a `---` frontmatter block (`camlFormat` is then ignored); otherwise a caml attrbox, through [caml](https://github.com/wikibonsai/caml)'s `dump` in the `camlFormat` style, or the simple unaligned hand-format when it is absent.
+- returns: the block without its final newline, line ends trimmed; the empty string for no attrs.
+
+```ts
+const attrs = { title: 'Deep Work', author: '', tags: ['book', 'focus'] };
+dumpAttrs(attrs, { camlFormat: { format: 'pretty', prefix: true } });
+// ': title  :: Deep Work\n: author ::\n: tags   ::\n            - book\n            - focus'
+dumpAttrs(attrs, { engine: 'yaml' });
+// '---\ntitle: Deep Work\nauthor:\ntags:\n  - book\n  - focus\n---'
+dumpAttrs(attrs);
+// ': title :: Deep Work\n: author ::\n: tags :: book, focus'
+```
+
 #### `splitTemplateAttrs()`
 
 ```ts

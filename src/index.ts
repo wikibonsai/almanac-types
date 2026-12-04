@@ -38,11 +38,13 @@ export {
 export {
   scaffold,
   splitTemplateAttrs,
+  dumpAttrs,
 } from './lib/gen/scaffold';
 
 export type {
   ScaffoldResult,
   ScaffoldOpts,
+  DumpAttrsOpts,
   CamlFormat,
   AttrValue,
 } from './lib/gen/scaffold';

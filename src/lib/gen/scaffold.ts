@@ -44,6 +44,16 @@ export interface ScaffoldOpts {
   attrs?: [string, string][];
 }
 
+export interface DumpAttrsOpts {
+  /** attr-block syntax: `caml` (default) → a `: key :: value` attrbox; `yaml` →
+   *  a leading `---` frontmatter block. */
+  engine?: trug.AttrEngine;
+  /** serialize the CAML attr block through @wikibonsai/caml's dump (the canonical
+   *  CAML serializer) in the vault's style; absent = the simple unaligned
+   *  hand-format. Ignored under `engine: 'yaml'`. */
+  camlFormat?: CamlFormat;
+}
+
 /** Serialize an ordered attr map as a `---` YAML frontmatter block. Blank values emit a bare
  *  `key:`; a value that is ambiguous as a bare scalar is double-quoted by yamlScalar (the same
  *  rule setVal writes with) so the frontmatter round-trips. */
@@ -57,6 +67,33 @@ function dumpYamlFrontmatter(attrs: Record<string, AttrValue>): string {
     return `${key}: ${yamlScalar(value)}`;
   });
   return '---\n' + lines.join('\n') + '\n' + '---';
+}
+
+/** Serialize an ordered attr map as the attr block a new note opens with, without its final
+ *  newline. YAML → a `---` frontmatter block; CAML → an attrbox (via @wikibonsai/caml's dump
+ *  in the vault's style, or the simple hand-format). Blank values dump with a trailing space
+ *  → trim line ends. No attrs → the empty string. */
+export function dumpAttrs(attrs: Record<string, AttrValue>, opts?: DumpAttrsOpts): string {
+  if (Object.keys(attrs).length === 0) { return ''; }
+  if (opts?.engine === 'yaml') {
+    return dumpYamlFrontmatter(attrs);
+  }
+  if (opts?.camlFormat) {
+    return caml.dump(attrs, {
+      format: opts.camlFormat.format,
+      prefix: opts.camlFormat.prefix,
+    })
+      .split('\n')
+      .map((line: string): string => line.trimEnd())
+      .join('\n')
+      .replace(/\n+$/, '');
+  }
+  return Object.entries(attrs)
+               .map(([key, value]: [string, AttrValue]): string => {
+                 const text: string = Array.isArray(value) ? value.join(', ') : value;
+                 return (': ' + key + ' :: ' + text).trimEnd();
+               })
+               .join('\n');
 }
 
 /** a leading single-line caml attr line (`: key :: value`), composed from
@@ -160,29 +197,11 @@ export function scaffold(
     }
   }
   const body: string = split.body;
-  // content: the attr block, a blank line, then the body. YAML → a `---` frontmatter
-  // block; CAML → an attrbox (via @wikibonsai/caml's dump in the vault's style, or the simple
-  // hand-format). Blank values dump with a trailing space → trim line ends.
-  let attrBlock: string;
-  if (scaffoldOpts?.engine === 'yaml' && Object.keys(attrs).length > 0) {
-    attrBlock = dumpYamlFrontmatter(attrs);
-  } else if (scaffoldOpts?.camlFormat && Object.keys(attrs).length > 0) {
-    attrBlock = caml.dump(attrs, {
-      format: scaffoldOpts.camlFormat.format,
-      prefix: scaffoldOpts.camlFormat.prefix,
-    })
-      .split('\n')
-      .map((line: string): string => line.trimEnd())
-      .join('\n')
-      .replace(/\n+$/, '');
-  } else {
-    attrBlock = Object.entries(attrs)
-                      .map(([key, value]: [string, AttrValue]): string => {
-                        const text: string = Array.isArray(value) ? value.join(', ') : value;
-                        return (': ' + key + ' :: ' + text).trimEnd();
-                      })
-                      .join('\n');
-  }
+  // content: the attr block, a blank line, then the body
+  const attrBlock: string = dumpAttrs(attrs, {
+    engine: scaffoldOpts?.engine,
+    camlFormat: scaffoldOpts?.camlFormat,
+  });
   const content: string = attrBlock ? (attrBlock + '\n\n' + body) : body;
   return { filename, attrs, body, content };
 }

@@ -32,6 +32,7 @@ const MOTIF: Record<string, string> = {
 const SCAFFOLD: Record<string, string> = {
   isTemplate: 'function',
   scaffold: 'function',
+  dumpAttrs: 'function',
   splitTemplateAttrs: 'function',
 };
 const MUTATE: Record<string, string> = {
