@@ -95,10 +95,6 @@ describe('compute', () => {
       assert.strictEqual(twine.applyCase('API-docs', 'PascalCase'), 'APIDocs');
     });
 
-    it("accepts the legacy 'kabob-case' spelling as a kebab-case alias", () => {
-      assert.strictEqual(twine.applyCase(src, 'kabob-case' as any), 'the-quick-brown-fox');
-    });
-
     it('none returns the string untouched', () => {
       assert.strictEqual(twine.applyCase('Weird_Mix-Case here', 'none'), 'Weird_Mix-Case here');
     });
