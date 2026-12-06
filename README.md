@@ -568,38 +568,16 @@ setAttrs({ mtime: '2026-01-01' }, ': mtime :: 2026-01-01\n');   // null (no chan
 setAttrs({ mtime: '2026-01-01' }, 'body');                       // null (never injects)
 ```
 
-#### `stripFrontmatter()`
-
-```ts
-stripFrontmatter(content: string): string
-```
-
-Strips a leading YAML frontmatter block, returning the body with leading newlines trimmed. CAML (unfenced) survives.
-
-- `content`: the document text.
-- returns: the body, or the content unchanged when there is no closed block.
-
 #### `splitFrontmatter()`
 
 ```ts
 splitFrontmatter(content: string): { frontmatter: string, body: string } | null
 ```
 
-Splits content into its leading YAML frontmatter block and the body that follows. Where `stripFrontmatter` discards the block, this keeps both halves.
+Splits content into its leading YAML frontmatter block and the body that follows.
 
 - `content`: the document text.
 - returns: `{ frontmatter, body }`, or `null` when there is no closed `---` block.
-
-#### `frontmatterText()`
-
-```ts
-frontmatterText(content: string): string | null
-```
-
-Returns the INNER YAML text of a leading frontmatter block (the text between the `---` fences), feeding a full-block parse. The fences are dropped so they do not read as YAML document markers.
-
-- `content`: the document text.
-- returns: the inner frontmatter text, or `null` when there is no closed block.
 
 #### `splitAttrs()`
 
@@ -689,7 +667,7 @@ compute({ id: { type: 'string', compute: 'id', size: 8 } }, {});
 
 #### `DEFAULT_COMPUTES`
 
-The built-in compute registry, compute name to `ComputeFn` (`(ctx, opts?) => string | undefined`): `created` / `modified` / `viewed` / `published`, which share one timestamp fn, plus `id` (nanoid). `open` is not registered: it resolves an existing value (see `resolveOpenTarget()`). Register your own computes by passing an extended map to `compute()`:
+The built-in compute registry, compute name to `ComputeFn` (`(ctx, opts?) => string | undefined`): `created` / `modified` / `viewed` / `published`, which share one timestamp fn, plus `id` (nanoid). `open` is not registered: its attr holds a value the note already carries, and `openAttrKey()` names that attr. Register your own computes by passing an extended map to `compute()`:
 
 ```ts
 const computes: Record<string, ComputeFn> = { ...DEFAULT_COMPUTES, shout: () => 'HI' };
@@ -731,17 +709,6 @@ Generates a nanoid.
 - `opts`: `alphabet` (custom alphabet; absent means nanoid's url-safe default) and `size` (length; absent means 21).
 - returns: the generated id string.
 
-#### `isOpenableUri()`
-
-```ts
-isOpenableUri(value: string): boolean
-```
-
-Whether a value is an OS-openable URI (explicit scheme: file / http(s) / mailto).
-
-- `value`: the attr value to test.
-- returns: `true` when the trimmed value carries an openable scheme.
-
 #### `openAttrKey()`
 
 ```ts
@@ -752,18 +719,6 @@ The attr NAME bound to the `open` behavior (`compute = "open"`) in the manifest.
 
 - `attrTypes`: the attrtype map.
 - returns: the bound attr name, or `''` when none binds it.
-
-#### `resolveOpenTarget()`
-
-```ts
-resolveOpenTarget(content: string, attrTypes: AttrTypeData): OpenTarget | null
-```
-
-Resolves a note's OPEN target from its RAW content: find the attr bound to `open`, read its value via `getVal`, and return the first OS-openable URI. Pure data (no DOM); the consumer hands `url` to the platform opener.
-
-- `content`: the note's raw text.
-- `attrTypes`: the attrtype map.
-- returns: an `OpenTarget` (`{ key, url }`), or `null` when no attr binds open, the note doesn't carry it, or the value isn't openable.
 
 Attr-line WRITING is not almanac's job: [caml](https://github.com/wikibonsai/caml)'s `update()` (with `ifEmpty` for write-once seeding) rewrites the document text; almanac supplies the values.
 
@@ -917,39 +872,3 @@ const result: CheckResult = check(docData, relData);
 // }
 const skipped: CheckResult = check(docData, relData, { skip: ['sync-pairs'] });
 ```
-
-#### `validateSyncPairs()`
-
-```ts
-validateSyncPairs(attrData: AttrTypeData): CheckResult
-```
-
-For each type with `sync`, checks the sync partner exists and syncs back. Self-sync (synonym to synonym) is valid.
-
-- `attrData`: the attrtype data.
-- returns: a `CheckResult` with `sync-pair-missing` / `sync-pair-broken` errors.
-
-#### `validateDoctypeAttrs()`
-
-```ts
-validateDoctypeAttrs(docData: DocTypeData, attrData: AttrTypeData): CheckResult
-```
-
-Checks that attrs listed in doctype definitions exist as attrtype types.
-
-- `docData`: the doctype data.
-- `attrData`: the attrtype data.
-- returns: a `CheckResult` with `attr-unknown` warnings.
-
-#### `validateInstanceAttrs()`
-
-```ts
-validateInstanceAttrs(schema: string[], attrData: AttrTypeData, noteAttrs: Record<string, unknown>): CheckResult
-```
-
-Validates a note INSTANCE's attrs against its doctype's effective schema (from `actualAttrs`) plus the attrtype definitions. Shape/format only; wiki-reference resolution needs the index and stays consumer-side.
-
-- `schema`: the effective attr-name list.
-- `attrData`: the attrtype data.
-- `noteAttrs`: the note's parsed attrs.
-- returns: a `CheckResult`; a missing expected attr is a warning, a value that doesn't match its declared `type` is an error.

@@ -9,7 +9,6 @@ import {
   setAttrs,
 } from '../../../src/index';
 import type { MutateOpts } from '../../../src/index';
-import { hasYamlFrontmatter } from '../../../src/lib/attr/yaml';
 
 
 // fixtures
@@ -66,30 +65,6 @@ interface SetAttrsCase {
 }
 
 describe('mutations', () => {
-
-  describe('hasYamlFrontmatter', () => {
-
-    it('true for a closed frontmatter block', () => {
-      assert.strictEqual(hasYamlFrontmatter(YAML_DOC), true);
-    });
-
-    it('false without frontmatter', () => {
-      assert.strictEqual(hasYamlFrontmatter(CAML_DOC), false);
-      assert.strictEqual(hasYamlFrontmatter(PLAIN_DOC), false);
-    });
-
-    it('false for an unclosed opener', () => {
-      assert.strictEqual(
-        hasYamlFrontmatter(
-          '---\n'
-          + 'type: entry\n'
-          + 'body',
-        ),
-        false,
-      );
-    });
-
-  });
 
   describe('getVal', () => {
 

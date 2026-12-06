@@ -1,10 +1,7 @@
 import assert from 'node:assert/strict';
 
-import {
-  check,
-  validateSyncPairs,
-  validateDoctypeAttrs,
-} from '../../../src/index';
+import { check } from '../../../src/index';
+import { validateSyncPairs, validateDocTypeAttrs } from '../../../src/lib/schema/validate';
 
 import type { CheckResult, DocTypeData, AttrTypeData } from '../../../src/index';
 
@@ -68,12 +65,12 @@ describe('validate', () => {
 
   });
 
-  // projection / chain-walk / instance validation → dynamic-ontology.spec.ts
+  // projection / chain-walk / instance validation → ontology/inherit.spec.ts
 
-  describe('validateDoctypeAttrs', () => {
+  describe('validateDocTypeAttrs', () => {
 
     const testClean = (cse: CleanCase) => (): void => {
-      const result: CheckResult = validateDoctypeAttrs(cse.docData, cse.attrData);
+      const result: CheckResult = validateDocTypeAttrs(cse.docData, cse.attrData);
       assert.strictEqual(result.warnings.length, 0);
     };
 
@@ -93,7 +90,7 @@ describe('validate', () => {
         },
       };
       const attrData: AttrTypeData = { author: {} };
-      const result: CheckResult = validateDoctypeAttrs(docData, attrData);
+      const result: CheckResult = validateDocTypeAttrs(docData, attrData);
       assert.strictEqual(result.warnings.length, 1);
       assert.strictEqual(result.warnings[0].rule, 'attr-unknown');
       assert.ok(result.warnings[0].message.includes('genre'));
@@ -106,7 +103,7 @@ describe('validate', () => {
         },
       };
       const attrData: AttrTypeData = {};
-      const result: CheckResult = validateDoctypeAttrs(docData, attrData);
+      const result: CheckResult = validateDocTypeAttrs(docData, attrData);
       assert.strictEqual(result.warnings.length, 1);
       assert.ok(result.warnings[0].message.includes('bogus'));
     });

@@ -44,9 +44,7 @@ const MUTATE: Record<string, string> = {
   renameKey: 'function',
   initAttrs: 'function',
   setAttrs: 'function',
-  stripFrontmatter: 'function',
   splitFrontmatter: 'function',
-  frontmatterText: 'function',
   splitAttrs: 'function',
   blankAttrs: 'function',
 };
@@ -63,9 +61,7 @@ const COMPUTE: Record<string, string> = {
   formatDateTime: 'function',
   formatTimestamp: 'function',
   generateId: 'function',
-  isOpenableUri: 'function',
   openAttrKey: 'function',
-  resolveOpenTarget: 'function',
 };
 const AFFIXES: Record<string, string> = {
   prefixes: 'function',
@@ -82,9 +78,6 @@ const PLACEHOLDERS: Record<string, string> = {
 };
 const CHECK: Record<string, string> = {
   check: 'function',
-  validateSyncPairs: 'function',
-  validateDoctypeAttrs: 'function',
-  validateInstanceAttrs: 'function',
 };
 
 describe('contract: the package exports these names', () => {
@@ -120,5 +113,13 @@ describe('contract: the package exports these names', () => {
   it('placeholders', testGroup(PLACEHOLDERS));
 
   it('check', testGroup(CHECK));
+
+  it('nothing else', () => {
+    const listed: string[] = Object.keys({
+      ...LOAD, ...DEFAULTS, ...MANIFESTS, ...ONTOLOGY, ...MOTIF, ...SCAFFOLD, ...ATTR_LOAD_DUMP,
+      ...MUTATE, ...ID, ...COMPUTE, ...AFFIXES, ...PLACEHOLDERS, ...CHECK,
+    });
+    assert.deepStrictEqual(Object.keys(actual).sort(), listed.sort());
+  });
 
 });

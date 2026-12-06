@@ -3,11 +3,6 @@
 import * as twine from '@wikibonsai/twine-utils';
 
 
-/** whether content opens with a CLOSED `---` yaml frontmatter block. */
-export function hasYamlFrontmatter(content: string): boolean {
-  return content.startsWith('---') && content.indexOf('\n---', 3) !== -1;
-}
-
 /** Quote a value that would be ambiguous as a bare YAML scalar (the one quoting rule for
  *  every frontmatter write: setVal and the scaffold's yaml block). */
 export function yamlScalar(value: string): string {
@@ -50,7 +45,7 @@ export function frontmatterText(content: string): string | null {
 
 /** a frontmatter `key:` line (single `:`; the `(?!:)` guard excludes caml's `::`),
  *  capturing the rest of the line as the value; a CRLF line's `\r` stays outside the match. */
-export function yamlKeyLineRegex(key: string): RegExp {
+function yamlKeyLineRegex(key: string): RegExp {
   return new RegExp(`^([^\\S\\n]*${twine.escapeRegex(key)}[^\\S\\n]*:)(?!:)([^\\r\\n]*)$`, 'm');
 }
 

@@ -89,8 +89,6 @@ export type { CheckIdResult } from './lib/attr/id';
 
 export {
   splitFrontmatter,
-  stripFrontmatter,
-  frontmatterText,
 } from './lib/attr/yaml';
 
 export {
@@ -114,12 +112,7 @@ export type {
 } from './lib/gen/compute';
 
 export {
-  isOpenableUri,
   openAttrKey,
-  resolveOpenTarget,
-} from './lib/gen/open';
-export type {
-  OpenTarget,
 } from './lib/gen/open';
 
 export {
@@ -148,9 +141,6 @@ export type {
 
 export {
   check,
-  validateSyncPairs,
-  validateDoctypeAttrs,
-  validateInstanceAttrs,
 } from './lib/schema/validate';
 
 export type {

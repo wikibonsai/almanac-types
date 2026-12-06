@@ -38,8 +38,6 @@ interface IdCase {
 // a document seen as frontmatter, body and attr-blanked text
 interface BlockFacts {
   split: { frontmatter: string, body: string } | null;
-  text: string | null;
-  stripped: string;
   blanked: string;
 }
 
@@ -549,13 +547,11 @@ describe('contract: a note carries one durable id', () => {
 
 });
 
-describe('contract: a frontmatter block can be split off, dropped or blanked', () => {
+describe('contract: a frontmatter block can be split off or blanked', () => {
 
   const testBlock = (cse: BlockCase) => (): void => {
     const actual: BlockFacts = {
       split: almanac.splitFrontmatter(cse.content),
-      text: almanac.frontmatterText(cse.content),
-      stripped: almanac.stripFrontmatter(cse.content),
       blanked: almanac.blankAttrs(cse.content),
     };
     assert.deepStrictEqual(actual, cse.expected);
@@ -573,9 +569,6 @@ describe('contract: a frontmatter block can be split off, dropped or blanked', (
                           + 'a: 1\n'
                           + 'b: 2\n'
                           + '---', body: '\n\nbody\n' },
-      text: 'a: 1\n'
-          + 'b: 2',
-      stripped: 'body\n',
       blanked: '\n\n\n\n\nbody\n',
     },
   }));
@@ -586,10 +579,6 @@ describe('contract: a frontmatter block can be split off, dropped or blanked', (
            + 'body\n',
     expected: {
       split: null,
-      text: null,
-      stripped: ': a :: 1\n'
-              + '\n'
-              + 'body\n',
       blanked: '\n\nbody\n',
     },
   }));
@@ -600,10 +589,6 @@ describe('contract: a frontmatter block can be split off, dropped or blanked', (
            + 'body\n',
     expected: {
       split: null,
-      text: null,
-      stripped: '---\n'
-              + 'a: 1\n'
-              + 'body\n',
       blanked: '---\n'
              + 'a: 1\n'
              + 'body\n',
@@ -617,11 +602,6 @@ describe('contract: a frontmatter block can be split off, dropped or blanked', (
            + '---\n',
     expected: {
       split: null,
-      text: null,
-      stripped: 'body\n'
-              + '---\n'
-              + 'more\n'
-              + '---\n',
       blanked: 'body\n'
              + '---\n'
              + 'more\n'
@@ -631,7 +611,7 @@ describe('contract: a frontmatter block can be split off, dropped or blanked', (
 
   it('edge: an empty note', testBlock({
     content: '',
-    expected: { split: null, text: null, stripped: '', blanked: '' },
+    expected: { split: null, blanked: '' },
   }));
 
 });

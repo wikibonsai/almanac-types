@@ -9,12 +9,6 @@ interface ComputeCase {
   expected: Record<string, string>;
 }
 
-interface OpenCase {
-  content: string;
-  attrTypes: almanac.AttrTypeData;
-  expected: almanac.OpenTarget | null;
-}
-
 interface AffixFacts {
   added: string;
   stripped: string;
@@ -94,77 +88,6 @@ describe('contract: compute gives a value to each attr the registry covers', () 
       attrTypes: { a: { compute: 'nope' }, b: { compute: 'open' } },
       ctx: { date: NOW },
       expected: {},
-    }));
-
-  });
-
-});
-
-describe('contract: a note\'s open target is the uri its open attr holds', () => {
-
-  const testOpen = (cse: OpenCase) => (): void => {
-    assert.deepStrictEqual(almanac.resolveOpenTarget(cse.content, cse.attrTypes), cse.expected);
-  };
-
-  describe('success', () => {
-
-    it('caml', testOpen({
-      content: ': source :: https://a.example/x\n'
-             + '\n'
-             + 'body\n',
-      attrTypes: { source: { compute: 'open' } },
-      expected: { key: 'source', url: 'https://a.example/x' },
-    }));
-
-    it('yaml', testOpen({
-      content: '---\n'
-             + 'source: file:///scan.pdf\n'
-             + '---\n'
-             + 'body\n',
-      attrTypes: { source: { compute: 'open' } },
-      expected: { key: 'source', url: 'file:///scan.pdf' },
-    }));
-
-    it('the first openable one of a list', testOpen({
-      content: ': source :: page 3, https://a.example/x\n'
-             + '\n'
-             + 'body\n',
-      attrTypes: { source: { compute: 'open' } },
-      expected: { key: 'source', url: 'https://a.example/x' },
-    }));
-
-  });
-
-  describe('edge', () => {
-
-    it('no attr is bound to open', testOpen({
-      content: ': source :: https://a.example/x\n'
-             + '\n'
-             + 'body\n',
-      attrTypes: { source: {} },
-      expected: null,
-    }));
-
-    it('the note does not carry the attr', testOpen({
-      content: 'body\n',
-      attrTypes: { source: { compute: 'open' } },
-      expected: null,
-    }));
-
-    it('the value is not a uri', testOpen({
-      content: ': source :: page 3\n'
-             + '\n'
-             + 'body\n',
-      attrTypes: { source: { compute: 'open' } },
-      expected: null,
-    }));
-
-    it('no value of a list is a uri', testOpen({
-      content: ': source :: page 3, page 4\n'
-             + '\n'
-             + 'body\n',
-      attrTypes: { source: { compute: 'open' } },
-      expected: null,
     }));
 
   });

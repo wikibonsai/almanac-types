@@ -56,7 +56,7 @@ export function validateSyncPairs(attrData: AttrTypeData): CheckResult {
 /**
  * Attrs listed in doctype definitions should exist as types in relData.
  */
-export function validateDoctypeAttrs(docData: DocTypeData, attrData: AttrTypeData): CheckResult {
+export function validateDocTypeAttrs(docData: DocTypeData, attrData: AttrTypeData): CheckResult {
   const result: CheckResult = empty();
   const attrNames: Set<string> = new Set(Object.keys(attrData));
 
@@ -148,7 +148,7 @@ export function check(
   }
 
   if (docData && relData) {
-    if (!skip.has('doctype-attrs'))  results.push(validateDoctypeAttrs(docData, relData));
+    if (!skip.has('doctype-attrs'))  results.push(validateDocTypeAttrs(docData, relData));
   }
 
   return results.length ? merge(...results) : empty();
