@@ -3,11 +3,15 @@
  * (+ optional template).
  */
 
+import * as yaml from 'js-yaml';
+
 import * as caml from '@wikibonsai/caml';
 import type * as trug from '@wikibonsai/trug-config';
 
 import { dumpAttrs } from '../attr/dump';
 import type { AttrValue, CamlFormat } from '../attr/dump';
+import { splitAttrs } from '../attr/split';
+import { frontmatterText, splitFrontmatter } from '../attr/yaml';
 import { addAffixes } from '../ontology/affix';
 import { fillPlaceholderData } from './placeholder';
 import type { DocOpts, PlaceholderData } from '../types';
@@ -36,37 +40,66 @@ export interface ScaffoldOpts {
   attrs?: [string, string][];
 }
 
-/** a leading single-line caml attr line (`: key :: value`), composed from
- *  @wikibonsai/caml's canonical pieces (KEY_PRFX / KEY charset / COL, incl. the
- *  escaped-`\::` guard). The VALUE stays permissive (`.*`) rather than
- *  caml's VAL_LINE: wiki-valued attr lines (`: related :: [[x]]`) are still
- *  metadata here; caml's own LINE.KEY excludes bracketed values because
- *  those belong to wikirefs. */
-const RGX_ATTR_LINE: RegExp = new RegExp(
-  '^' + caml.RGX.MARKER.KEY_PRFX.source + '?'
-      + caml.RGX.CAP_GRP.KEY.source
-      + caml.RGX.MARKER.COL.source
-      + '(.*)$',
-);
+/** a template's opening attr block, read in order, and the body below it */
+interface TemplateSplit {
+  attrs: [string, AttrValue][];
+  body: string;
+}
 
-/** Split a template's LEADING attr block (caml single-line attrs + surrounding
- *  blank lines) from its body. Attr lines past the first body line are body. */
-export function splitTemplateAttrs(templateBody: string): {
-  attrs: [string, string][],
-  body: string,
-} {
-  const lines: string[] = templateBody.split('\n');
-  const attrs: [string, string][] = [];
-  let i: number = 0;
-  for (; i < lines.length; i++) {
-    const line: string = lines[i];
-    if (line.trim() === '') { continue; }             // blanks inside/after the block
-    const m: RegExpMatchArray | null = line.match(RGX_ATTR_LINE);
-    if (!m) { break; }                                // first body line; stop
-    attrs.push([m[1].trim(), (m[2] ?? '').trimEnd()]);   // caml KEY captures trailing spaces
+/** one frontmatter value as an attr value; FAILSAFE_SCHEMA leaves every scalar as its text */
+function frontmatterAttrValue(key: string, value: unknown): AttrValue {
+  if (value === null) { return ''; }                                // a bare `key:`
+  if (typeof value === 'string') { return value; }
+  if (Array.isArray(value)
+   && value.every((item: unknown): item is string => typeof item === 'string')) {
+    return value;
   }
-  // body starts at the first non-attr line; leading blanks between block and body drop
-  return { attrs, body: lines.slice(i).join('\n') };
+  throw new Error(`scaffold: the template attr "${key}" is not a value or a list of values`);
+}
+
+/** the ordered attrs of a template's yaml frontmatter block, each value as written */
+function frontmatterAttrs(frontmatter: string): [string, AttrValue][] {
+  const text: string | null = frontmatterText(frontmatter);
+  if (text === null) { return []; }
+  let data: unknown;
+  try {
+    data = yaml.load(text, { schema: yaml.FAILSAFE_SCHEMA });
+  } catch (e: unknown) {
+    throw new Error(`scaffold: the template frontmatter is not valid YAML: ${String(e)}`);
+  }
+  if (data === null || data === undefined) { return []; }           // an empty block
+  if (typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('scaffold: the template frontmatter is not a key map');
+  }
+  const attrs: [string, AttrValue][] = [];
+  for (const [key, value] of Object.entries(data)) {
+    attrs.push([key, frontmatterAttrValue(key, value)]);
+  }
+  return attrs;
+}
+
+/** the ordered attrs of a caml attr block, each value as written: several values make a list */
+function camlAttrs(block: string): [string, AttrValue][] {
+  const res: caml.CamlScanResult[] = caml.scan(block);
+  // caml.scan returns block scalars first; the key offsets give document order
+  res.sort((a: caml.CamlScanResult, b: caml.CamlScanResult): number => a.key.start - b.key.start);
+  const attrs: [string, AttrValue][] = [];
+  for (const attr of res) {
+    const texts: string[] = attr.vals.map((val: caml.CamlScanResVal): string => val.val.text);
+    attrs.push([attr.key.text, (texts.length > 1) ? texts : texts[0]]);
+  }
+  return attrs;
+}
+
+/** Split a template's opening attr block (splitAttrs' prefix: yaml frontmatter, then caml attrs)
+ *  from its body, reading the block's attrs in order. */
+function splitTemplateAttrs(template: string): TemplateSplit {
+  const { prefix, body }: { prefix: string; body: string } = splitAttrs(template);
+  const frontmatter: string = splitFrontmatter(prefix)?.frontmatter ?? '';
+  return {
+    attrs: [...frontmatterAttrs(frontmatter), ...camlAttrs(prefix.substring(frontmatter.length))],
+    body,
+  };
 }
 
 /**
@@ -77,7 +110,7 @@ export function splitTemplateAttrs(templateBody: string): {
  * @param docOpts     - the resolved doctype's config
  * @param name        - the new note's base name (caller-normalized)
  * @param placeholder - `{ id, date }` used to fill filename placeholders + the `id` attr
- * @param templateBody - optional template string; a leading attr block resolves as above
+ * @param templateBody - optional template string; its opening yaml or caml attr block merges in
  * @param title       - optional `title` attr value (verbatim); omitted, `name` un-slugified
  */
 export function scaffold(
@@ -115,7 +148,7 @@ export function scaffold(
     for (const [key, value] of entries) { attrs[key] = value; }
   }
   // template-attr resolution: leading attr block → merge, strip from body
-  const split: { attrs: [string, string][], body: string } = splitTemplateAttrs(templateBody ?? '');
+  const split: TemplateSplit = splitTemplateAttrs(templateBody ?? '');
   for (const [key, value] of split.attrs) {
     if (key === 'id') { continue; }                   // scaffold-owned
     if (!(key in attrs)) {

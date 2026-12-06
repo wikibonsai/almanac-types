@@ -37,7 +37,6 @@ export {
 
 export {
   scaffold,
-  splitTemplateAttrs,
 } from './lib/gen/scaffold';
 
 export type {

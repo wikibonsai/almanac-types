@@ -39,8 +39,8 @@ export function stripFrontmatter(content: string): string {
 }
 
 /** The inner YAML text of a leading frontmatter block (between the fences), or null when
- *  none. Feeds the full-block parse in loadAttrs (the open/close fences would otherwise read
- *  as YAML document markers). */
+ *  none. Feeds the full-block parses in loadAttrs and scaffold's template read (the open/close
+ *  fences would otherwise read as YAML document markers). */
 export function frontmatterText(content: string): string | null {
   const split: { frontmatter: string, body: string } | null = splitFrontmatter(content);
   if (split === null) { return null; }

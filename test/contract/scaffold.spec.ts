@@ -12,21 +12,21 @@ interface ScaffoldCase {
   expected: almanac.ScaffoldResult;
 }
 
-interface SplitCase {
+interface TemplateErrorCase {
   template: string;
-  expected: { attrs: [string, string][], body: string };
+  message: string | RegExp;
 }
 
 const NOW: Date = new Date(2026, 8, 3, 9, 30, 15);
 
-describe('contract: scaffold builds a new note from its doctype', () => {
+const testScaffold = (cse: ScaffoldCase) => (): void => {
+  assert.deepStrictEqual(
+    almanac.scaffold(cse.docOpts, cse.name, cse.placeholder, cse.template, cse.title, cse.opts),
+    cse.expected,
+  );
+};
 
-  const testScaffold = (cse: ScaffoldCase) => (): void => {
-    assert.deepStrictEqual(
-      almanac.scaffold(cse.docOpts, cse.name, cse.placeholder, cse.template, cse.title, cse.opts),
-      cse.expected,
-    );
-  };
+describe('contract: scaffold builds a new note from its doctype', () => {
 
   describe('success', () => {
 
@@ -224,29 +224,289 @@ describe('contract: scaffold builds a new note from its doctype', () => {
 
 });
 
-describe('contract: a template splits into its attrs and its body', () => {
+describe('contract: a template opens with caml or yaml attrs that merge into the note', () => {
 
-  const testSplit = (cse: SplitCase) => (): void => {
-    assert.deepStrictEqual(almanac.splitTemplateAttrs(cse.template), cse.expected);
+  const testTemplateError = (cse: TemplateErrorCase) => (): void => {
+    assert.throws(
+      () => almanac.scaffold({}, 'my-note', {}, cse.template),
+      { message: cse.message },
+    );
   };
 
-  it('success: an attr block, then a body', testSplit({
-    template: ': tldr :: TODO\n'
-            + ': author ::\n'
-            + '\n'
-            + '# Heading\n',
-    expected: { attrs: [['tldr', 'TODO'], ['author', '']], body: '# Heading\n' },
-  }));
+  describe('success', () => {
 
-  it('edge: a body alone', testSplit({
-    template: '# Heading\n',
-    expected: { attrs: [], body: '# Heading\n' },
-  }));
+    it('a caml attr block, then a body', testScaffold({
+      docOpts: {},
+      name: 'my-note',
+      template: ': tldr :: TODO\n'
+              + ': author ::\n'
+              + '\n'
+              + '# Heading\n',
+      expected: {
+        filename: 'my-note',
+        attrs: { tldr: 'TODO', author: '' },
+        body: '# Heading\n',
+        content: ': tldr :: TODO\n'
+               + ': author ::\n'
+               + '\n'
+               + '# Heading\n',
+      },
+    }));
 
-  it('edge: an empty template', testSplit({
-    template: '',
-    expected: { attrs: [], body: '' },
-  }));
+    it('a caml list attr keeps its items as attrs', testScaffold({
+      docOpts: {},
+      name: 'my-note',
+      template: ': tags ::\n'
+              + '- a\n'
+              + '- b\n'
+              + '\n'
+              + '# Heading\n',
+      expected: {
+        filename: 'my-note',
+        attrs: { tags: ['a', 'b'] },
+        body: '# Heading\n',
+        content: ': tags :: a, b\n'
+               + '\n'
+               + '# Heading\n',
+      },
+    }));
+
+    it('a yaml frontmatter template, written as caml', testScaffold({
+      docOpts: { attrs: ['title', 'tldr'] },
+      name: 'my-note',
+      template: '---\n'
+              + 'tldr: TODO\n'
+              + 'author:\n'
+              + '---\n'
+              + '\n'
+              + '# Heading\n',
+      expected: {
+        filename: 'my-note',
+        attrs: { title: 'my note', tldr: 'TODO', author: '' },
+        body: '# Heading\n',
+        content: ': title :: my note\n'
+               + ': tldr :: TODO\n'
+               + ': author ::\n'
+               + '\n'
+               + '# Heading\n',
+      },
+    }));
+
+    it('a yaml frontmatter template, written as yaml', testScaffold({
+      docOpts: { attrs: ['title', 'tldr'] },
+      name: 'my-note',
+      template: '---\n'
+              + 'tldr: TODO\n'
+              + 'author:\n'
+              + '---\n'
+              + '\n'
+              + '# Heading\n',
+      opts: { engine: 'yaml' },
+      expected: {
+        filename: 'my-note',
+        attrs: { title: 'my note', tldr: 'TODO', author: '' },
+        body: '# Heading\n',
+        content: '---\n'
+               + 'title: my note\n'
+               + 'tldr: TODO\n'
+               + 'author:\n'
+               + '---\n'
+               + '\n'
+               + '# Heading\n',
+      },
+    }));
+
+    it('a yaml list attr, written as caml', testScaffold({
+      docOpts: {},
+      name: 'my-note',
+      template: '---\n'
+              + 'tags:\n'
+              + '  - a\n'
+              + '  - b\n'
+              + '---\n'
+              + '\n'
+              + '# Heading\n',
+      expected: {
+        filename: 'my-note',
+        attrs: { tags: ['a', 'b'] },
+        body: '# Heading\n',
+        content: ': tags :: a, b\n'
+               + '\n'
+               + '# Heading\n',
+      },
+    }));
+
+    it('a yaml list attr, written as yaml', testScaffold({
+      docOpts: {},
+      name: 'my-note',
+      template: '---\n'
+              + 'tags:\n'
+              + '  - a\n'
+              + '  - b\n'
+              + '---\n'
+              + '\n'
+              + '# Heading\n',
+      opts: { engine: 'yaml' },
+      expected: {
+        filename: 'my-note',
+        attrs: { tags: ['a', 'b'] },
+        body: '# Heading\n',
+        content: '---\n'
+               + 'tags:\n'
+               + '  - a\n'
+               + '  - b\n'
+               + '---\n'
+               + '\n'
+               + '# Heading\n',
+      },
+    }));
+
+    it('yaml frontmatter and a caml block, written as caml', testScaffold({
+      docOpts: { attrs: ['title'] },
+      name: 'my-note',
+      template: '---\n'
+              + 'tldr: TODO\n'
+              + '---\n'
+              + ': status :: draft\n'
+              + '\n'
+              + '# Heading\n',
+      expected: {
+        filename: 'my-note',
+        attrs: { title: 'my note', tldr: 'TODO', status: 'draft' },
+        body: '# Heading\n',
+        content: ': title :: my note\n'
+               + ': tldr :: TODO\n'
+               + ': status :: draft\n'
+               + '\n'
+               + '# Heading\n',
+      },
+    }));
+
+    it('yaml frontmatter and a caml block, written as yaml', testScaffold({
+      docOpts: { attrs: ['title'] },
+      name: 'my-note',
+      template: '---\n'
+              + 'tldr: TODO\n'
+              + '---\n'
+              + ': status :: draft\n'
+              + '\n'
+              + '# Heading\n',
+      opts: { engine: 'yaml' },
+      expected: {
+        filename: 'my-note',
+        attrs: { title: 'my note', tldr: 'TODO', status: 'draft' },
+        body: '# Heading\n',
+        content: '---\n'
+               + 'title: my note\n'
+               + 'tldr: TODO\n'
+               + 'status: draft\n'
+               + '---\n'
+               + '\n'
+               + '# Heading\n',
+      },
+    }));
+
+  });
+
+  describe('error', () => {
+
+    it('malformed yaml frontmatter throws with the parser\'s message', testTemplateError({
+      template: '---\n'
+              + 'tags: [a, b\n'
+              + '---\n'
+              + '\n'
+              + 'body\n',
+      message: /^scaffold: the template frontmatter is not valid YAML: YAMLException: unexpected end of the stream within a flow collection/,
+    }));
+
+    it('frontmatter that is not a key map throws', testTemplateError({
+      template: '---\n'
+              + '- a\n'
+              + '- b\n'
+              + '---\n'
+              + '\n'
+              + 'body\n',
+      message: 'scaffold: the template frontmatter is not a key map',
+    }));
+
+    it('a yaml attr that holds a map throws', testTemplateError({
+      template: '---\n'
+              + 'meta:\n'
+              + '  x: 1\n'
+              + '---\n'
+              + '\n'
+              + 'body\n',
+      message: 'scaffold: the template attr "meta" is not a value or a list of values',
+    }));
+
+  });
+
+  describe('edge', () => {
+
+    it('a body alone', testScaffold({
+      docOpts: {},
+      name: 'my-note',
+      template: '# Heading\n',
+      expected: { filename: 'my-note', attrs: {}, body: '# Heading\n', content: '# Heading\n' },
+    }));
+
+    it('an empty template', testScaffold({
+      docOpts: {},
+      name: 'my-note',
+      template: '',
+      expected: { filename: 'my-note', attrs: {}, body: '', content: '' },
+    }));
+
+    it('an empty frontmatter adds no attrs', testScaffold({
+      docOpts: {},
+      name: 'my-note',
+      template: '---\n'
+              + '---\n'
+              + '\n'
+              + 'body\n',
+      expected: { filename: 'my-note', attrs: {}, body: 'body\n', content: 'body\n' },
+    }));
+
+    it('a key in both syntaxes takes the caml value', testScaffold({
+      docOpts: {},
+      name: 'my-note',
+      template: '---\n'
+              + 'status: idea\n'
+              + '---\n'
+              + ': status :: draft\n'
+              + '\n'
+              + 'body\n',
+      expected: {
+        filename: 'my-note',
+        attrs: { status: 'draft' },
+        body: 'body\n',
+        content: ': status :: draft\n'
+               + '\n'
+               + 'body\n',
+      },
+    }));
+
+    it('a yaml value keeps its text', testScaffold({
+      docOpts: {},
+      name: 'my-note',
+      template: '---\n'
+              + 'date: 2026-12-05\n'
+              + 'count: 007\n'
+              + '---\n'
+              + '\n'
+              + 'body\n',
+      expected: {
+        filename: 'my-note',
+        attrs: { date: '2026-12-05', count: '007' },
+        body: 'body\n',
+        content: ': date :: 2026-12-05\n'
+               + ': count :: 007\n'
+               + '\n'
+               + 'body\n',
+      },
+    }));
+
+  });
 
 });
 

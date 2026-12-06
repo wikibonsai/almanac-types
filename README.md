@@ -136,7 +136,7 @@ A generated note's attrs resolve across four layers and the result always carrie
 
 1. **Inherited schema**: the doctype's ancestors in the type projection (`actualAttrs` with a `project()` chain): root-most first, first occurrence wins position, no duplicates, `!attr` anywhere in the chain excludes that attr globally.
 2. **Own schema**: the doctype's `attrs` list appends after the inherited set (`actualAttrs` output = layers 1+2, passed as `docOpts.attrs`).
-3. **Template attr block**: a template may OPEN with caml attr lines (`splitTemplateAttrs`); they resolve against the schema: template-only keys append (template order), a **non-blank** template value overrides the scaffold default, a blank one is a no-op (the auto-filled `title` survives). `id` is scaffold-owned (a template id value is ignored) and the block is stripped from the body.
+3. **Template attr block**: a template may OPEN with an attr block (YAML frontmatter, CAML attrs, or both) as `splitAttrs` cuts it, so a CAML list attr keeps its items. Its attrs read in order, the frontmatter's first, and each value keeps its text (a YAML `2026-12-05` stays that string). A YAML sequence, or a CAML attr with several values, reads as a list. They resolve against the schema: template-only keys append (template order), a **non-blank** template value overrides the scaffold default, a blank one is a no-op (the auto-filled `title` survives), and a key held in both syntaxes takes its CAML value. `id` is scaffold-owned (a template id value is ignored) and the block is stripped from the body. A frontmatter that is not valid YAML or not a key map, or a YAML attr that holds a map, throws.
 4. **Given attrs**: `scaffoldOpts.attrs` (ordered `[key, value]` pairs) merge last: a given value wins, new keys append in input order, and a repeated key becomes a list. A given `id` throws, since the write layer stamps it.
 
 Value precedence, lowest to highest: scaffold defaults (blank keys, auto `title`, `placeholder.id`), then non-blank template values, then given attrs. Attr lines past the first body line are body, not schema.
@@ -377,10 +377,11 @@ Generates a new note's skeleton from a doctype's `DocOpts`: content-*generation*
 - `docOpts`: the doctype's opts; pass the EFFECTIVE attrs (see `actualAttrs`).
 - `name`: the base name (affixes + placeholders applied to it).
 - `placeholder`: placeholder data (`id`, `date`) for filename + attr fills.
-- `templateBody`: optional template content; a leading attr block resolves against the schema (see [Attr Resolution](#attr-resolution)).
+- `templateBody`: optional template content; its opening attr block (YAML frontmatter, CAML attrs, or both) resolves against the schema and leaves the body (see [Attr Resolution](#attr-resolution)).
 - `title`: optional explicit title (otherwise derived from the name).
 - `scaffoldOpts`: `ensureId` forces an `id` line into the block (blank unless `placeholder.id`; the write layer stamps the durable id in place); `camlFormat` serializes the attr block through [caml](https://github.com/wikibonsai/caml)'s `dump` in the vault's style (absent means a simple unaligned hand-format); `attrs` merges caller attrs last (see [Attr Resolution](#attr-resolution)).
 - returns: a `ScaffoldResult` (`filename`, resolved `attrs`, template `body` with the attr block stripped, and assembled `content`).
+- throws: when the template's frontmatter is not valid YAML (the parser's message included) or not a key map, when a template attr holds a YAML map, or when `scaffoldOpts.attrs` gives an `id`.
 
 ```ts
 const res = scaffold(
@@ -395,23 +396,6 @@ const res = scaffold(
 // res.attrs    = { title: 'Deep Work', id: 'abc123', author: 'TODO' }
 // res.body     = '# :title\n'
 // res.content  = ': title  :: Deep Work\n: id     :: abc123\n: author :: TODO\n\n# :title\n'
-```
-
-#### `splitTemplateAttrs()`
-
-```ts
-splitTemplateAttrs(templateBody: string): { attrs: [string, string][], body: string }
-```
-
-The template splitter, exported for reuse (e.g. a lint pass flagging attr-bearing templates).
-
-- `templateBody`: the template content.
-- returns: the leading attr block as `[key, value]` pairs plus the remaining body.
-
-```ts
-const { attrs, body } = splitTemplateAttrs(': tldr :: TODO\n\n# Heading\n');
-// attrs = [['tldr', 'TODO']]
-// body  = '# Heading\n'
 ```
 
 ### Attr load and dump

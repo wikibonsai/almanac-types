@@ -32,7 +32,6 @@ const MOTIF: Record<string, string> = {
 const SCAFFOLD: Record<string, string> = {
   isTemplate: 'function',
   scaffold: 'function',
-  splitTemplateAttrs: 'function',
 };
 const ATTR_LOAD_DUMP: Record<string, string> = {
   loadAttrs: 'function',
