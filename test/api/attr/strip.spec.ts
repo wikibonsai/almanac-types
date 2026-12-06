@@ -1,16 +1,11 @@
 import assert from 'node:assert/strict';
 
-import { strip, blankAttrs, splitMkdnContent } from '../../../src/index';
+import { strip } from '../../../src/index';
 
 
 interface StripCase {
   content: string;
   expected: string;
-}
-
-interface SplitCase {
-  raw: string;
-  body: string;
 }
 
 describe('strip', () => {
@@ -130,153 +125,5 @@ describe('strip', () => {
            + '- [[a]]\r\n',
     expected: '- [[a]]\r\n',
   }));
-
-});
-
-describe('blankAttrs', () => {
-
-  // LINE-PRESERVING removal: the index-closure feeds semtree.update(), whose lint reports
-  // line numbers; deleting lines would shift every reported number, so blank them in place.
-
-  it('blanks caml attr lines in place — line count unchanged', () => {
-    const content = ': title :: My Note\n'
-                  + ': tldr :: quick\n'
-                  + '\n'
-                  + '- [[a]]\n'
-                  + '  - [[b]]';
-    const out = blankAttrs(content);
-    assert.strictEqual(out.split('\n').length, content.split('\n').length);
-    assert.strictEqual(out.split('\n')[0], '');
-    assert.strictEqual(out.split('\n')[3], '- [[a]]');
-    assert.ok(!out.includes('title'));
-  });
-
-  it('blanks frontmatter lines in place — line count unchanged', () => {
-    const content = '---\n'
-                  + 'title: My Note\n'
-                  + '---\n'
-                  + '\n'
-                  + '- [[a]]';
-    const out = blankAttrs(content);
-    assert.strictEqual(out.split('\n').length, content.split('\n').length);
-    assert.strictEqual(out.split('\n')[4], '- [[a]]');
-    assert.ok(!out.includes('title'));
-  });
-
-  it('attr wikirefs vanish (the index-closure must not follow them)', () => {
-    const content = ': related :: [[i.other]]\n'
-                  + '\n'
-                  + '- [[a]]';
-    assert.ok(!blankAttrs(content).includes('i.other'));
-  });
-
-});
-
-describe('splitMkdnContent', () => {
-
-  const testSplit = (cse: SplitCase) => (): void => {
-    const { prefix, body } = splitMkdnContent(cse.raw);
-    assert.strictEqual(body, cse.body);
-    assert.strictEqual(prefix + body, cse.raw);
-  };
-
-  it('splits into preserved prefix + outline body (prefix + body === raw)', testSplit({
-    raw: ': title :: x index\n'
-       + '\n'
-       + '- [[alpha]]',
-    body: '- [[alpha]]',
-  }));
-
-  it('frontmatter rides in the prefix', testSplit({
-    raw: '---\n'
-       + 'title: x\n'
-       + '---\n'
-       + '\n'
-       + '- [[alpha]]',
-    body: '- [[alpha]]',
-  }));
-
-  it('an attr line below the outline start stays in the body', testSplit({
-    raw: ': title :: x\n'
-       + '\n'
-       + '- [[a]]\n'
-       + 'foo :: bar\n'
-       + '- [[b]]\n',
-    body: '- [[a]]\n'
-        + 'foo :: bar\n'
-        + '- [[b]]\n',
-  }));
-
-  it('a typed wikilink line in the outline stays in the body', testSplit({
-    raw: '---\n'
-       + 'title: x\n'
-       + '---\n'
-       + '- [[a]]\n'
-       + ':kind::[[b]]\n',
-    body: '- [[a]]\n'
-        + ':kind::[[b]]\n',
-  }));
-
-  it('attrs below a heading stay in the body', testSplit({
-    raw: '# x\n'
-       + ': title :: x\n'
-       + '- [[a]]\n',
-    body: '# x\n'
-        + ': title :: x\n'
-        + '- [[a]]\n',
-  }));
-
-  it('a body whose text also appears in the attrs is cut at the body', testSplit({
-    raw: '---\n'
-       + 'title: x\n'
-       + '---\n'
-       + 'x',
-    body: 'x',
-  }));
-
-  it('frontmatter, then caml attrs', testSplit({
-    raw: '---\n'
-       + 'title: x\n'
-       + '---\n'
-       + ': type :: index\n'
-       + '\n'
-       + '- [[a]]\n'
-       + 'foo :: bar\n',
-    body: '- [[a]]\n'
-        + 'foo :: bar\n',
-  }));
-
-  it('windows line endings', testSplit({
-    raw: ': title :: x\r\n'
-       + '\r\n'
-       + '- [[a]]\r\n'
-       + 'foo :: bar\r\n',
-    body: '- [[a]]\r\n'
-        + 'foo :: bar\r\n',
-  }));
-
-  it('an indented first bullet keeps its indent', testSplit({
-    raw: ': title :: x\n'
-       + '\n'
-       + '  - [[a]]\n',
-    body: '  - [[a]]\n',
-  }));
-
-  it('no attrs: the whole file is body', testSplit({
-    raw: '- [[a]]\n',
-    body: '- [[a]]\n',
-  }));
-
-  it('an empty file', testSplit({
-    raw: '',
-    body: '',
-  }));
-
-  it('EMPTY body: the whole file is prefix (attrs-only index must not lose its title)', () => {
-    const raw = ': title :: zombie index\n\n';
-    const { prefix, body } = splitMkdnContent(raw);
-    assert.strictEqual(body, '');
-    assert.strictEqual(prefix, raw);
-  });
 
 });

@@ -80,9 +80,12 @@ export {
 
 export {
   strip,
-  blankAttrs,
-  splitMkdnContent,
 } from './lib/attr/strip';
+
+export {
+  blankAttrs,
+  splitAttrs,
+} from './lib/attr/split';
 
 export {
   ID_ATTR,

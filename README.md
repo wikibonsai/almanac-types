@@ -153,7 +153,7 @@ flowchart TB
     subgraph work[" "]
         schema["<b>schema</b><br/>parses and validates manifests<br/>owns: the rule names<hr/><i>src/lib/schema/load.ts, src/lib/schema/validate.ts</i>"]
         ontology["<b>ontology</b><br/>a note's type, its inherited attrs, its look<br/>owns: type precedence<hr/><i>src/lib/ontology/resolve.ts, src/lib/ontology/ontology.ts, src/lib/ontology/affix.ts, src/lib/ontology/motif.ts, src/lib/ontology/creatable.ts</i>"]
-        attr["<b>attr</b><br/>reads and rewrites a note's attrs<br/>owns: caml over yaml precedence<hr/><i>src/lib/attr/attrs.ts, src/lib/attr/yaml.ts, src/lib/attr/id.ts, src/lib/attr/strip.ts</i>"]
+        attr["<b>attr</b><br/>reads and rewrites a note's attrs<br/>owns: caml over yaml precedence<hr/><i>src/lib/attr/attrs.ts, src/lib/attr/yaml.ts, src/lib/attr/id.ts, src/lib/attr/split.ts, src/lib/attr/strip.ts</i>"]
         gen["<b>gen</b><br/>new note text, computed values<br/>owns: the placeholders, the computes<hr/><i>src/lib/gen/scaffold.ts, src/lib/gen/template.ts, src/lib/gen/compute.ts, src/lib/gen/placeholder.ts</i>"]
         ontology -.->|"name and affixes in, filename out"| gen
         attr -.->|"markdown and an attr in, a value or quoted yaml out"| gen
@@ -612,27 +612,32 @@ Returns the INNER YAML text of a leading frontmatter block (the text between the
 - `content`: the document text.
 - returns: the inner frontmatter text, or `null` when there is no closed block.
 
+#### `splitAttrs()`
+
+```ts
+splitAttrs(raw: string): { prefix: string; body: string }
+```
+
+Splits raw content into the attr `prefix` that opens it and the `body` below, such as the outline that tree operations may rewrite. The prefix holds the YAML frontmatter, then the leading CAML attr block, and the blank lines among and after them. Each CAML attr is matched whole with [caml](https://github.com/wikibonsai/caml)'s own patterns (`RGX.MLINE.SINGLE`, then `RGX.CAML`), so a list attr's items and a block scalar's lines stay with their key. The first line that opens no attr starts the body, and an attr further down stays in the body. `prefix + body === raw` always holds. An attrs-only file is ALL prefix, so the first child-add cannot clobber the title.
+
+```ts
+splitAttrs(': tags ::\n  - a\n  - b\n\n- [[x]]\n');
+// { prefix: ': tags ::\n  - a\n  - b\n\n', body: '- [[x]]\n' }
+```
+
+- `raw`: the raw file content.
+- returns: `{ prefix, body }`.
+
 #### `blankAttrs()`
 
 ```ts
 blankAttrs(content: string): string
 ```
 
-LINE-PRESERVING attr removal: blanks the frontmatter and CAML attr lines in place instead of deleting them, so a line-numbered pass (such as a semtree update) stays accurate. It also hides attr wikirefs from index-closure link following.
+LINE-PRESERVING attr removal: blanks the lines `splitAttrs` puts in the prefix instead of deleting them, so a line-numbered pass (such as a semtree update) stays accurate. Each blanked line keeps its line break. It also hides attr wikirefs from index-closure link following. An attr further down is body, so it stays.
 
 - `content`: the document text.
-- returns: the content with every attr line blanked, the line count preserved.
-
-#### `splitMkdnContent()`
-
-```ts
-splitMkdnContent(raw: string): { prefix: string; body: string }
-```
-
-Splits raw index-file content into the preserved metadata `prefix` (the frontmatter, attr lines, and blank lines that open the file) and the outline `body` that tree operations may rewrite. An attr line further down stays in the body. `prefix + body === raw` always holds. A metadata-only file is ALL prefix, so the first child-add cannot clobber the title.
-
-- `raw`: the raw file content.
-- returns: `{ prefix, body }`.
+- returns: the content with its attr block blanked, the line count preserved.
 
 ### Durable id
 

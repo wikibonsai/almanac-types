@@ -47,8 +47,8 @@ const MUTATE: Record<string, string> = {
   stripFrontmatter: 'function',
   splitFrontmatter: 'function',
   frontmatterText: 'function',
+  splitAttrs: 'function',
   blankAttrs: 'function',
-  splitMkdnContent: 'function',
 };
 const ID: Record<string, string> = {
   ID_ATTR: 'string',
