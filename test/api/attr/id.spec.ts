@@ -1,11 +1,11 @@
 /** checkID / injectId: the durable-id write side (format-preserving). */
 import assert from 'node:assert/strict';
 
-import { checkID, readAttrs, ID_ATTR } from '../../../src/index';
+import { checkID, loadAttrs, ID_ATTR } from '../../../src/index';
 import type { CheckIdResult } from '../../../src/index';
 
-// read the id back the way the read-side does (readAttrs), so these stay thresh-free.
-const readId = (content: string): unknown => readAttrs(content).resolved[ID_ATTR];
+// read the id back the way the read-side does (loadAttrs), so these stay thresh-free.
+const readId = (content: string): unknown => loadAttrs(content).data[ID_ATTR];
 
 // the result plus the id its content reads back as
 interface CheckIdFacts extends CheckIdResult {

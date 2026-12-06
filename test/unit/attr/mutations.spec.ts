@@ -65,7 +65,7 @@ interface SetAttrsCase {
   expected: string | null;
 }
 
-describe('attrs', () => {
+describe('mutations', () => {
 
   describe('hasYamlFrontmatter', () => {
 

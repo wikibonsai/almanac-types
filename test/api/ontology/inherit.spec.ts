@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 
-import type { CheckResult } from '../../src/index';
-import type { DocOptsIndex, AttrTypeData } from '../../src/lib/types';
-import { project, actualAttrs } from '../../src/lib/ontology/ontology';
-import { validateInstanceAttrs } from '../../src/lib/schema/validate';
+import type { CheckResult } from '../../../src/index';
+import type { DocOptsIndex, AttrTypeData } from '../../../src/lib/types';
+import { project, actualAttrs } from '../../../src/lib/ontology/inherit';
+import { validateInstanceAttrs } from '../../../src/lib/schema/validate';
 
 
 // Minimal dynamic ontology: the doctype hierarchy is PROJECTED from a supplied semtree
@@ -26,7 +26,7 @@ interface ActualAttrsCase {
   expected: string[];
 }
 
-describe('ontology', () => {
+describe('inherit', () => {
 
   describe('project (semtree -> doctype ancestry)', () => {
 

@@ -152,11 +152,11 @@ flowchart TB
 
     subgraph work[" "]
         schema["<b>schema</b><br/>parses and validates manifests<br/>owns: the rule names<hr/><i>src/lib/schema/load.ts, src/lib/schema/validate.ts</i>"]
-        ontology["<b>ontology</b><br/>a note's type, its inherited attrs, its look<br/>owns: type precedence<hr/><i>src/lib/ontology/resolve.ts, src/lib/ontology/ontology.ts, src/lib/ontology/affix.ts, src/lib/ontology/motif.ts, src/lib/ontology/creatable.ts</i>"]
-        attr["<b>attr</b><br/>reads and rewrites a note's attrs<br/>owns: caml over yaml precedence<hr/><i>src/lib/attr/attrs.ts, src/lib/attr/yaml.ts, src/lib/attr/id.ts, src/lib/attr/split.ts, src/lib/attr/strip.ts</i>"]
-        gen["<b>gen</b><br/>new note text, computed values<br/>owns: the placeholders, the computes<hr/><i>src/lib/gen/scaffold.ts, src/lib/gen/template.ts, src/lib/gen/compute.ts, src/lib/gen/placeholder.ts</i>"]
+        ontology["<b>ontology</b><br/>a note's type, its inherited attrs, its look<br/>owns: type precedence<hr/><i>src/lib/ontology/resolve.ts, src/lib/ontology/inherit.ts, src/lib/ontology/affix.ts, src/lib/ontology/motif.ts, src/lib/ontology/creatable.ts</i>"]
+        attr["<b>attr</b><br/>loads, dumps and rewrites a note's attrs<br/>owns: caml over yaml precedence, the durable id<hr/><i>src/lib/attr/load.ts, src/lib/attr/dump.ts, src/lib/attr/split.ts, src/lib/attr/mutations.ts, src/lib/attr/yaml.ts, src/lib/attr/id.ts</i>"]
+        gen["<b>gen</b><br/>new note text, computed values<br/>owns: the placeholders, the computes<hr/><i>src/lib/gen/scaffold.ts, src/lib/gen/template.ts, src/lib/gen/compute.ts, src/lib/gen/timestamp.ts, src/lib/gen/open.ts, src/lib/gen/placeholder.ts</i>"]
         ontology -.->|"name and affixes in, filename out"| gen
-        attr -.->|"markdown and an attr in, a value or quoted yaml out"| gen
+        attr -.->|"markdown and an attr in, a value out; attrs in, an attr block out; a new id"| gen
     end
 
     consumers["<b>consumers</b><br/>own the manifests, the notes and the tree"]
@@ -168,7 +168,7 @@ flowchart TB
     schema -.->|"manifest text in, doctypes, attrtypes and check results out"| consumers
     ontology -.->|"filename and parent map in, type, attrs and look out"| consumers
     gen -.->|"doctype and name in, filename, attrs and note text out"| consumers
-    attr -.->|"markdown and an attr in, a value or new markdown out"| consumers
+    attr -.->|"markdown and an attr in, attrs, a value or new markdown out"| consumers
 
     style work stroke:#5a8fd6,stroke-width:2px,fill:none
     style consumers stroke-dasharray:6 4,fill:none
@@ -397,6 +397,49 @@ const res = scaffold(
 // res.content  = ': title  :: Deep Work\n: id     :: abc123\n: author :: TODO\n\n# :title\n'
 ```
 
+#### `splitTemplateAttrs()`
+
+```ts
+splitTemplateAttrs(templateBody: string): { attrs: [string, string][], body: string }
+```
+
+The template splitter, exported for reuse (e.g. a lint pass flagging attr-bearing templates).
+
+- `templateBody`: the template content.
+- returns: the leading attr block as `[key, value]` pairs plus the remaining body.
+
+```ts
+const { attrs, body } = splitTemplateAttrs(': tldr :: TODO\n\n# Heading\n');
+// attrs = [['tldr', 'TODO']]
+// body  = '# Heading\n'
+```
+
+### Attr load and dump
+
+The attr block as a whole, over BOTH attr engines: `loadAttrs` reads it into data, and `dumpAttrs` writes data as one, the pair [caml](https://github.com/wikibonsai/caml)'s `load` and `dump` form for CAML alone.
+
+#### `loadAttrs()`
+
+```ts
+loadAttrs(content: string): AttrLoadPayload
+```
+
+Loads a doc's attrs from BOTH engines, the way caml's `load` does for CAML alone: `data` holds the attrs and `content` the rest of the text. `data` merges the two engines, and CAML wins a key held in both. `content` is the text with its CAML attrs removed wherever caml's `load` removes them, and a closed YAML frontmatter block removed with the line breaks below it. The raw `caml` and `yaml` planes serve a caller that needs one syntax, such as a writer that sets a key in the syntax that holds it. A load never throws: a malformed CAML or YAML block degrades THAT plane to empty, so vaults with broken blocks stay readable, and the failure is kept as data in `errors` (one `{ engine, message }` per failed engine, the parser's original message preserved) so the caller can report it. `errors` is empty when both planes load clean. A closed frontmatter block comes off `content` even when its YAML fails to parse. Only a top-level YAML map yields attrs (bare lists and scalars are not attr data). An edit that must keep the attrs byte for byte cuts the text with `splitAttrs` instead.
+
+- `content`: the document text.
+- returns: an `AttrLoadPayload` (`{ data, content, caml, yaml, errors }`); `data` and the planes are key-to-value records, `errors` an `AttrLoadError[]`.
+
+```ts
+loadAttrs('---\ntitle: My Note\ntype: note\n---\n: type :: entry\n\nbody\n');
+// {
+//   data:    { title: 'My Note', type: 'entry' },  // caml wins a shared key
+//   content: 'body\n',
+//   caml:    { type: 'entry' },
+//   yaml:    { title: 'My Note', type: 'note' },
+//   errors:  [],
+// }
+```
+
 #### `dumpAttrs()`
 
 ```ts
@@ -419,23 +462,6 @@ dumpAttrs(attrs);
 // ': title :: Deep Work\n: author ::\n: tags :: book, focus'
 ```
 
-#### `splitTemplateAttrs()`
-
-```ts
-splitTemplateAttrs(templateBody: string): { attrs: [string, string][], body: string }
-```
-
-The template splitter, exported for reuse (e.g. a lint pass flagging attr-bearing templates).
-
-- `templateBody`: the template content.
-- returns: the leading attr block as `[key, value]` pairs plus the remaining body.
-
-```ts
-const { attrs, body } = splitTemplateAttrs(': tldr :: TODO\n\n# Heading\n');
-// attrs = [['tldr', 'TODO']]
-// body  = '# Heading\n'
-```
-
 ### Mutate
 
 Engine-transparent attr mutation: one verb set over BOTH attr engines, CAML `: key :: value` attr lines and YAML `---` frontmatter. Write verbs are content-LAST (`(key, ..., content)`: the operation's own args lead, the document string trails; reads stay content-first). All verbs are format-preserving and NEVER inject a key: a doc's declared attrs are the write surface (adding keys is the scaffold/schema layer's job).
@@ -447,27 +473,6 @@ interface MutateOpts {
   engine?: AttrEngine;   // 'caml' | 'yaml'; absent = auto-detect
   ifEmpty?: boolean;     // write-once: only fill a BLANK value
 }
-```
-
-#### `readAttrs()`
-
-```ts
-readAttrs(content: string): AttrPlanes
-```
-
-Reads a doc's attrs from BOTH engines into an `AttrPlanes` record: the raw `caml` plane, the raw `yaml` plane, the `resolved` merge, and `errors`. A read never throws: a malformed CAML or YAML block degrades THAT plane to empty, so vaults with broken blocks stay readable, and the failure is kept as data in `errors` (one `{ engine, message }` per failed engine, the parser's original message preserved) so the caller can report it. `errors` is empty when both planes read clean. Only a top-level YAML map yields attrs (bare lists and scalars are not attr data). Resolution is caml-first: a key held in both engines resolves to its CAML value.
-
-- `content`: the document text.
-- returns: an `AttrPlanes` (`{ caml, yaml, resolved, errors }`); the planes are key-to-value records, `errors` an `AttrReadError[]`.
-
-```ts
-readAttrs(': type :: entry\n\n---\ntitle: My Note\n---\nbody');
-// {
-//   caml:     { type: 'entry' },
-//   yaml:     { title: 'My Note' },
-//   resolved: { title: 'My Note', type: 'entry' },  // caml wins a shared key
-//   errors:   [],
-// }
 ```
 
 #### `getVal()`
@@ -641,7 +646,7 @@ LINE-PRESERVING attr removal: blanks the lines `splitAttrs` puts in the prefix i
 
 ### Durable id
 
-The write side of the durable caudex node id: ensure a file carries ONE id in its attr block, so the node keeps the same id across rescans and sessions. (`readAttrs` is the matching read side.)
+The write side of the durable caudex node id: ensure a file carries ONE id in its attr block, so the node keeps the same id across rescans and sessions. (`loadAttrs` is the matching read side.)
 
 - `ID_ATTR`: the attr key the durable id persists under (`'id'`).
 - `ID_ALPHABET`: the default nanoid alphabet for generated content/node ids (upper + lower alphanumerics).

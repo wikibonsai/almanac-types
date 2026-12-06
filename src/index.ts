@@ -16,7 +16,7 @@ export {
 export {
   actualAttrs,
   project,
-} from './lib/ontology/ontology';
+} from './lib/ontology/inherit';
 
 export {
   isCreatable,
@@ -38,16 +38,31 @@ export {
 export {
   scaffold,
   splitTemplateAttrs,
-  dumpAttrs,
 } from './lib/gen/scaffold';
 
 export type {
   ScaffoldResult,
   ScaffoldOpts,
+} from './lib/gen/scaffold';
+
+export {
+  loadAttrs,
+} from './lib/attr/load';
+
+export type {
+  AttrLoadPayload,
+  AttrLoadError,
+} from './lib/attr/load';
+
+export {
+  dumpAttrs,
+} from './lib/attr/dump';
+
+export type {
   DumpAttrsOpts,
   CamlFormat,
   AttrValue,
-} from './lib/gen/scaffold';
+} from './lib/attr/dump';
 
 export {
   getVal,
@@ -56,16 +71,17 @@ export {
   renameKey,
   initAttrs,
   setAttrs,
-  readAttrs,
-} from './lib/attr/attrs';
+} from './lib/attr/mutations';
 
 export type {
   MutateOpts,
-  AttrPlanes,
-  AttrReadError,
-} from './lib/attr/attrs';
+} from './lib/attr/mutations';
 
 export {
+  ID_ATTR,
+  ID_ALPHABET,
+  ID_SIZE,
+  generateId,
   checkID,
   injectId,
 } from './lib/attr/id';
@@ -79,33 +95,33 @@ export {
 } from './lib/attr/yaml';
 
 export {
-  strip,
-} from './lib/attr/strip';
-
-export {
   blankAttrs,
   splitAttrs,
 } from './lib/attr/split';
 
 export {
-  ID_ATTR,
-  ID_ALPHABET,
-  ID_SIZE,
   formatDateTime,
   formatTimestamp,
-  generateId,
+} from './lib/gen/timestamp';
+
+export {
   compute,
   DEFAULT_COMPUTES,
-  isOpenableUri,
-  openAttrKey,
-  resolveOpenTarget,
 } from './lib/gen/compute';
 export type {
   ComputeContext,
   ComputeFn,
   ComputeOpts,
-  OpenTarget,
 } from './lib/gen/compute';
+
+export {
+  isOpenableUri,
+  openAttrKey,
+  resolveOpenTarget,
+} from './lib/gen/open';
+export type {
+  OpenTarget,
+} from './lib/gen/open';
 
 export {
   prefixes,

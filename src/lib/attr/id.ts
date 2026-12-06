@@ -1,13 +1,30 @@
 /**
- * Durable id (write side): ensure a file's content carries its node id in an attr,
- * so the node keeps the same id across rescans and sessions. The read side is readAttrs.
+ * Durable id: the attr key and default format it persists under, minting one, and the write
+ * side that ensures a file's content carries its node id in an attr, so the node keeps the
+ * same id across rescans and sessions. The read side is loadAttrs.
  */
+
+import { customAlphabet, nanoid } from 'nanoid';
 
 import type * as trug from '@wikibonsai/trug-config';
 
-import { ID_ATTR } from '../gen/compute';
-import type { AttrPlanes } from './attrs';
-import { readAttrs } from './attrs';
+import { loadAttrs } from './load';
+import type { AttrLoadPayload } from './load';
+
+
+/** the attr key the durable node id persists under. */
+export const ID_ATTR: string = 'id';
+/** default nanoid alphabet for consumers' id settings. */
+export const ID_ALPHABET: string = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+/** default nanoid size. */
+export const ID_SIZE: number = 21;
+
+/** custom `alphabet` (empty → nanoid default) at `size` length. */
+export function generateId(opts: { alphabet?: string; size?: number } = {}): string {
+  const size: number = opts.size ?? ID_SIZE;
+  const alphabet: string = opts.alphabet ?? '';
+  return (alphabet.length > 0) ? customAlphabet(alphabet, size)() : nanoid(size);
+}
 
 /** a non-empty string id, else undefined (a valueless `: id ::` or blank `id:` counts as absent). */
 function asId(raw: unknown): string | undefined {
@@ -38,9 +55,9 @@ export function checkID(
   engine: trug.AttrEngine,
   genId: () => string,
 ): CheckIdResult {
-  const planes: AttrPlanes = readAttrs(content);
-  const camlId: string | undefined = asId(planes.caml[ID_ATTR]);
-  const yamlId: string | undefined = asId(planes.yaml[ID_ATTR]);
+  const loaded: AttrLoadPayload = loadAttrs(content);
+  const camlId: string | undefined = asId(loaded.caml[ID_ATTR]);
+  const yamlId: string | undefined = asId(loaded.yaml[ID_ATTR]);
   if (camlId !== undefined && yamlId !== undefined && camlId !== yamlId) {
     return {
       content,

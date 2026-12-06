@@ -32,18 +32,19 @@ const MOTIF: Record<string, string> = {
 const SCAFFOLD: Record<string, string> = {
   isTemplate: 'function',
   scaffold: 'function',
-  dumpAttrs: 'function',
   splitTemplateAttrs: 'function',
 };
+const ATTR_LOAD_DUMP: Record<string, string> = {
+  loadAttrs: 'function',
+  dumpAttrs: 'function',
+};
 const MUTATE: Record<string, string> = {
-  readAttrs: 'function',
   getVal: 'function',
   setVal: 'function',
   updateVal: 'function',
   renameKey: 'function',
   initAttrs: 'function',
   setAttrs: 'function',
-  strip: 'function',
   stripFrontmatter: 'function',
   splitFrontmatter: 'function',
   frontmatterText: 'function',
@@ -106,6 +107,8 @@ describe('contract: the package exports these names', () => {
   it('motif', testGroup(MOTIF));
 
   it('templates and scaffold', testGroup(SCAFFOLD));
+
+  it('attr load and dump', testGroup(ATTR_LOAD_DUMP));
 
   it('mutate', testGroup(MUTATE));
 

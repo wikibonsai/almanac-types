@@ -1,14 +1,13 @@
 /**
- * Attr reads and writes over BOTH attr engines: CAML `: key :: value` attr lines and
- * YAML `---` frontmatter.
+ * In-place attr mutations over a content string, over BOTH attr engines (CAML
+ * `: key :: value` attr lines and YAML `---` frontmatter): getVal, setVal, updateVal,
+ * renameKey, initAttrs, setAttrs.
  */
-
-import * as yaml from 'js-yaml';
 
 import * as caml from '@wikibonsai/caml';
 import type * as trug from '@wikibonsai/trug-config';
 
-import { frontmatterText, yamlGetVal, yamlSetVal, yamlRenameKey } from './yaml';
+import { yamlGetVal, yamlSetVal, yamlRenameKey } from './yaml';
 
 
 // Writes take `content` last; reads take it first. Writes are format-preserving and
@@ -23,58 +22,6 @@ export interface MutateOpts {
   engine?: trug.AttrEngine;
   /** write-once: only fill a BLANK value (create-time ctime/id seeding). */
   ifEmpty?: boolean;
-}
-
-/** One engine's read failure, surfaced as data: the engine whose plane degraded to empty
- *  and the parser's original message. */
-export interface AttrReadError {
-  engine: trug.AttrEngine;
-  message: string;
-}
-
-/** The three attr planes a read exposes: each engine's raw parse plus the resolved merge.
- *  `resolved` reads both engines, and CAML wins a key held in both. The raw `caml`/`yaml`
- *  planes are for callers that need one syntax specifically.
- *  `errors` carries each engine whose parse failed (empty when both planes read clean). */
-export interface AttrPlanes {
-  caml: Record<string, unknown>;
-  yaml: Record<string, unknown>;
-  resolved: Record<string, unknown>;
-  errors: AttrReadError[];
-}
-
-/**
- * Read a doc's attrs from BOTH engines into a record. Never throws out of a read: a malformed
- * CAML or YAML block degrades THAT plane to empty and the failure is kept as data on `errors`
- * (engine + original message). Only a top-level YAML map yields attrs (bare lists/scalars are
- * not attr data). Resolution is caml-first: the configured engine does NOT influence read
- * precedence.
- */
-export function readAttrs(content: string): AttrPlanes {
-  const errors: AttrReadError[] = [];
-  let camlData: Record<string, unknown> = {};
-  try {
-    const payload: caml.CamlLoadPayload = caml.load(content);
-    camlData = (payload?.data ?? {}) as Record<string, unknown>;
-  } catch (e: unknown) {
-    // errors-as-data: a malformed CAML block degrades to no caml attrs
-    errors.push({ engine: 'caml', message: e instanceof Error ? e.message : String(e) });
-  }
-  let yamlData: Record<string, unknown> = {};
-  try {
-    const inner: string | null = frontmatterText(content);
-    if (inner !== null) {
-      const parsed: unknown = yaml.load(inner);
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        yamlData = parsed as Record<string, unknown>;
-      }
-    }
-  } catch (e: unknown) {
-    // errors-as-data: a malformed YAML block degrades to no yaml attrs
-    errors.push({ engine: 'yaml', message: e instanceof Error ? e.message : String(e) });
-  }
-  const resolved: Record<string, unknown> = { ...yamlData, ...camlData };
-  return { caml: camlData, yaml: yamlData, resolved, errors };
 }
 
 // caml primitives (thin wrappers over @wikibonsai/caml)

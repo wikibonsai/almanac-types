@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 
 import * as almanac from '../../src';
 
-interface ReadCase {
+interface LoadCase {
   content: string;
-  expected: almanac.AttrPlanes;
+  expected: almanac.AttrLoadPayload;
 }
 
 // what each write verb returns for one document
@@ -65,36 +65,44 @@ const BOTH: string = '---\n'
                    + 'body\n';
 const PLAIN: string = 'body\n';
 
-describe('contract: reading gives both engines and what they resolve to', () => {
+describe('contract: loading gives both engines, their merge, and the text without them', () => {
 
-  const testRead = (cse: ReadCase) => (): void => {
-    assert.deepStrictEqual(almanac.readAttrs(cse.content), cse.expected);
+  const testLoad = (cse: LoadCase) => (): void => {
+    assert.deepStrictEqual(almanac.loadAttrs(cse.content), cse.expected);
   };
 
   describe('success', () => {
 
-    it('caml', testRead({
+    it('caml', testLoad({
       content: ': type :: entry\n'
              + '\n'
              + 'body\n',
-      expected: { caml: { type: 'entry' }, yaml: {}, resolved: { type: 'entry' }, errors: [] },
+      expected: {
+        data: { type: 'entry' },
+        content: '\n'
+               + 'body\n',
+        caml: { type: 'entry' },
+        yaml: {},
+        errors: [],
+      },
     }));
 
-    it('yaml', testRead({
+    it('yaml', testLoad({
       content: '---\n'
              + 'type: entry\n'
              + 'tags: [a, b]\n'
              + '---\n'
              + 'body\n',
       expected: {
+        data: { type: 'entry', tags: ['a', 'b'] },
+        content: 'body\n',
         caml: {},
         yaml: { type: 'entry', tags: ['a', 'b'] },
-        resolved: { type: 'entry', tags: ['a', 'b'] },
         errors: [],
       },
     }));
 
-    it('caml wins a key held in both', testRead({
+    it('caml wins a key held in both', testLoad({
       content: '---\n'
              + 'type: fromyaml\n'
              + 'title: My Note\n'
@@ -103,9 +111,10 @@ describe('contract: reading gives both engines and what they resolve to', () => 
              + '\n'
              + 'body\n',
       expected: {
+        data: { type: 'fromcaml', title: 'My Note' },
+        content: 'body\n',
         caml: { type: 'fromcaml' },
         yaml: { type: 'fromyaml', title: 'My Note' },
-        resolved: { type: 'fromcaml', title: 'My Note' },
         errors: [],
       },
     }));
@@ -115,20 +124,21 @@ describe('contract: reading gives both engines and what they resolve to', () => 
   describe('error', () => {
 
     it('broken yaml empties its own plane, keeps caml and says why', () => {
-      const planes: almanac.AttrPlanes =
-        almanac.readAttrs('---\n'
+      const loaded: almanac.AttrLoadPayload =
+        almanac.loadAttrs('---\n'
                         + 'key: [unclosed\n'
                         + '---\n'
                         + ': type :: entry\n'
                         + '\n'
                         + 'body\n');
-      const { errors, ...rest } = planes;
+      const { errors, ...rest } = loaded;
       assert.deepStrictEqual(rest, {
+        data: { type: 'entry' },
+        content: 'body\n',
         caml: { type: 'entry' },
         yaml: {},
-        resolved: { type: 'entry' },
       });
-      assert.deepStrictEqual(errors.map((e: almanac.AttrReadError) => e.engine), ['yaml']);
+      assert.deepStrictEqual(errors.map((e: almanac.AttrLoadError) => e.engine), ['yaml']);
       assert.match(errors[0].message, /unexpected end of the stream/);
     });
 
@@ -136,23 +146,23 @@ describe('contract: reading gives both engines and what they resolve to', () => 
 
   describe('edge', () => {
 
-    it('a note with no attrs', testRead({
+    it('a note with no attrs', testLoad({
       content: PLAIN,
-      expected: { caml: {}, yaml: {}, resolved: {}, errors: [] },
+      expected: { data: {}, content: PLAIN, caml: {}, yaml: {}, errors: [] },
     }));
 
-    it('an empty note', testRead({
+    it('an empty note', testLoad({
       content: '',
-      expected: { caml: {}, yaml: {}, resolved: {}, errors: [] },
+      expected: { data: {}, content: '', caml: {}, yaml: {}, errors: [] },
     }));
 
-    it('frontmatter that is a list is not attrs', testRead({
+    it('frontmatter that is a list is not attrs', testLoad({
       content: '---\n'
              + '- a\n'
              + '- b\n'
              + '---\n'
              + 'body\n',
-      expected: { caml: {}, yaml: {}, resolved: {}, errors: [] },
+      expected: { data: {}, content: 'body\n', caml: {}, yaml: {}, errors: [] },
     }));
 
   });
