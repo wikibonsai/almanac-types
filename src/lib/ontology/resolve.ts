@@ -1,4 +1,4 @@
-import type { DocOptsIndex } from '../types';
+import type { DocOpts, DocOptsIndex } from '../types';
 import { CONST } from '../const';
 import { convertPlaceholderToRegex } from '../gen/placeholder';
 
@@ -25,9 +25,9 @@ export function resolve(
   if (!typeOpts || Object.keys(typeOpts).length === 0) {
     return CONST.DEFAULT.NODETYPE;
   }
-  const paths: [string, string][] = [];
-  for (const [type, opts] of Object.entries(typeOpts)) {
-    // prefix check (highest precedence)
+  const entries: [string, DocOpts][] = Object.entries(typeOpts);
+  // prefix check (highest precedence): any doctype's prefix beats every attr or path match
+  for (const [type, opts] of entries) {
     if (opts.prefix) {
       const prefix: string = opts.prefix;
       const filenameContainsPrefix: boolean = (filename.indexOf(prefix) === 0);
@@ -37,14 +37,18 @@ export function resolve(
         return type;
       }
     }
-    // attr check (second precedence): only reads attrs when this type opts in
-    if (attrs && opts.attr) {
-      const value: unknown = attrs[attrKey];
-      if (value === type) {
+  }
+  // attr check (second precedence): only reads attrs when this type opts in
+  if (attrs) {
+    for (const [type, opts] of entries) {
+      if (opts.attr && (attrs[attrKey] === type)) {
         return type;
       }
     }
-    // path check (lowest precedence)
+  }
+  // path check (lowest precedence)
+  const paths: [string, string][] = [];
+  for (const [type, opts] of entries) {
     if (uri && opts.path && wsDir) {
       const typeDirPath: string = wsDir.endsWith('/')
                                 ? wsDir + opts.path.replace(/^\//, '')

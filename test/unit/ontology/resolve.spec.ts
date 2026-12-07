@@ -9,6 +9,15 @@ interface PathCase {
   expected: string;
 }
 
+interface PrecedenceCase {
+  typeOpts: DocOptsIndex;
+  filename: string;
+  uri?: string;
+  wsDir?: string;
+  attrs?: Record<string, string>;
+  expected: string;
+}
+
 describe('resolve by path', () => {
 
   const typeOpts: DocOptsIndex = {
@@ -43,6 +52,39 @@ describe('resolve by path', () => {
     uri: '/other/books/dune.md',
     wsDir: '/vault',
     expected: 'doc',
+  }));
+
+});
+
+describe('resolve: precedence across doctypes', () => {
+
+  const testPrecedence = (cse: PrecedenceCase) => (): void => {
+    const type: string = resolve(cse.typeOpts, cse.filename, cse.uri, cse.wsDir, cse.attrs);
+    assert.strictEqual(type, cse.expected);
+  };
+
+  it('a prefix match beats an attr match on a doctype listed before it', testPrecedence({
+    typeOpts: { tagged: { attr: 'type' }, entry: { prefix: 'e.' } },
+    filename: 'e.my-entry',
+    attrs: { type: 'tagged' },
+    expected: 'entry',
+  }));
+
+  it('a prefix match beats a path match on a doctype listed before it', testPrecedence({
+    typeOpts: { note: { path: '/notes' }, entry: { prefix: 'e.' } },
+    filename: 'e.my-entry',
+    uri: '/ws/notes/e.my-entry',
+    wsDir: '/ws',
+    expected: 'entry',
+  }));
+
+  it('an attr match beats a path match on a doctype listed before it', testPrecedence({
+    typeOpts: { note: { path: '/notes' }, tagged: { attr: 'type' } },
+    filename: 'my-note',
+    uri: '/ws/notes/my-note',
+    wsDir: '/ws',
+    attrs: { type: 'tagged' },
+    expected: 'tagged',
   }));
 
 });
