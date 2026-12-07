@@ -28,6 +28,9 @@ export interface AttrLoadPayload {
 /**
  * load a doc's attrs from BOTH engines, caml-first whatever the configured engine; never throws:
  * a malformed block degrades THAT plane to empty and its failure lands on `errors`
+ *
+ * `content` drops the CAML attrs caml.load removes and a closed YAML frontmatter block with the
+ * line breaks below it
  */
 export function loadAttrs(content: string): AttrLoadPayload {
   const errors: AttrLoadError[] = [];

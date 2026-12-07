@@ -106,6 +106,8 @@ function updateOneEngine(
  * write `key`'s value ONLY where it changes, in `opts.engine` only, else in EVERY declaring engine
  * independently; no `ifEmpty` semantics
  *
+ * equal includes byte-identical round-trips of caml-typed values like datetimes
+ *
  * @returns the new content; null when nothing changed (key absent OR value already equal)
  */
 export function updateVal(

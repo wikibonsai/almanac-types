@@ -20,8 +20,10 @@ function pinCandidates(doctype: string, opts: DocOpts | undefined, indexPrefix: 
  * project a supplied semtree onto the doctype hierarchy: each doctype's chain of doctype
  * ancestors, root-most first and self last; a doctype with no node in the tree is just itself
  *
- * @param parents     - `nodeFilename -> parentFilename` over the WHOLE garden tree, root → `''`
- * @param docTypeOpts - the flat doctype index; its `index` prefix (default `i.`) marks index nodes
+ * `parents` maps `nodeFilename -> parentFilename` over the WHOLE garden tree (the root maps to
+ * `''`), and the `index` doctype's prefix (default `i.`) in `docTypeOpts` marks index nodes; the
+ * walk goes THROUGH but never includes non-doctype intermediate nodes (an index/grouping node
+ * between `book` and `scifi` contributes nothing)
  */
 export function project(
   parents: Record<string, string>,

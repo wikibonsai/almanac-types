@@ -64,6 +64,9 @@ export function fillPlaceholderData(str: string, data: PlaceholderData = {}): st
 /**
  * fill BODY placeholders GLOBALLY: `:title` (verbatim, `$` included) plus the date vocab, with
  * `:titlecase` left literal; `:id` is NOT filled: the write layer stamps it in the attr block
+ *
+ * headings and repeated tokens all fill (filenames use fillPlaceholderData, which replaces only
+ * the first occurrence)
  */
 export function fillPlaceholderBody(body: string, title: string, date: Date = new Date()): string {
   const yyyy: string = String(date.getFullYear());

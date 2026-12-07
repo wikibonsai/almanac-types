@@ -6,6 +6,9 @@ import { padZero } from './placeholder';
 /**
  * format a Date per a token string, all LOCAL time and zero-padded: `YYYY` `MM` `DD` `HH` `mm`
  * `ss` `SSS`, plus `Z` (±HH:MM) and `ZZ` (±HHMM) for the utc offset; other characters pass through
+ *
+ * `"YYYY-MM-DDTHH:mm:ssZ"` → `2020-01-05T09:03:07+05:00`; numeric forms only: they round-trip
+ * through the caml/yaml timestamp reader (ISO 8601 / RFC 3339 / YAML 1.1)
  */
 export function formatDateTime(date: Date, format: string): string {
   const offMin: number = -date.getTimezoneOffset();  // minutes EAST of utc

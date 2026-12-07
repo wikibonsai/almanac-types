@@ -59,6 +59,8 @@ export function resolveMotif(
 /**
  * the Motif of a wiki TYPE-TOKEN (`:type::`, an attr key, a linktype): class `wb-reftype--<name>`
  * plus its t.attr.toml `color`; NEVER an icon, never muted
+ *
+ * an uncolored reftype simply matches no color rule and keeps its surface's default (syntax) color
  */
 export function resolveRefMotif(
   reftype: string,

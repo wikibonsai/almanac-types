@@ -36,6 +36,8 @@ function nextLineStart(raw: string, at: number): number {
 /**
  * split raw content into the opening attr `prefix` (frontmatter, CAML attrs, and the blank lines
  * among and after them) and the `body`; `prefix + body === raw`, and an attr further down is body
+ *
+ * an attrs-only doc is all prefix, so an outline edit cannot clobber its title
  */
 export function splitAttrs(raw: string): { prefix: string; body: string } {
   let end: number = splitFrontmatter(raw)?.frontmatter.length ?? 0;

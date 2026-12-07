@@ -1,6 +1,6 @@
 /**
- * GENERATED from default/t.doc.toml + t.attr.toml by generate.ts; do not edit.
- * Regen: `yarn gen:defaults` (drift gate: `yarn verify:defaults`).
+ * GENERATED from default/t.doc.toml + t.attr.toml by generate.ts; do not edit
+ * regen: `yarn gen:defaults` (drift gate: `yarn verify:defaults`)
  */
 
 import toml from '@iarna/toml';
@@ -10,7 +10,7 @@ import { loadDocTypesFromString } from '../lib/schema/load';
 
 /* eslint-disable @stylistic/max-len -- embedded manifests, aligned comment columns */
 
-/** Raw text of the default doctype manifest (t.doc.toml), embedded at build time. */
+/** raw text of the default doctype manifest (t.doc.toml), embedded at build time */
 export const DEFAULT_DOC_TOML: string = `#
 # doctypes
 #
@@ -79,7 +79,7 @@ prefix = "bk."
 attrs  = ['title', 'subtitle', 'author', 'pdate']
 `;
 
-/** Raw text of the default attrtype manifest (t.attr.toml), embedded at build time. */
+/** raw text of the default attrtype manifest (t.attr.toml), embedded at build time */
 export const DEFAULT_ATTR_TOML: string = `#
 # attrtypes
 #
@@ -106,8 +106,8 @@ vtime    = { type = "timestamp", compute = "viewed"                             
 
 /* eslint-enable @stylistic/max-len */
 
-/** The default doctype manifest, parsed through the live loader. */
+/** the default doctype manifest, parsed through the live loader */
 export const DEFAULT_DOCTYPES: DocTypeData = loadDocTypesFromString(DEFAULT_DOC_TOML, '.toml');
 
-/** The default attrtype manifest, parsed. */
+/** the default attrtype manifest, parsed */
 export const DEFAULT_ATTRTYPES: AttrTypeData = toml.parse(DEFAULT_ATTR_TOML) as unknown as AttrTypeData;

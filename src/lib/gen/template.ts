@@ -1,6 +1,8 @@
 /**
  * whether `path` is a template file (`<templateDir>/<templatePrefix><name>.md`): folder AND prefix
  * AND `.md`, the folder matched as whole path segments (`/template/` ≠ `/templates/`)
+ *
+ * stamping ids or syncing titles in one corrupts the lines that new notes copy from it
  */
 export function isTemplate(path: string, templateDir: string, templatePrefix: string): boolean {
   if (!path.endsWith('.md')) return false;
