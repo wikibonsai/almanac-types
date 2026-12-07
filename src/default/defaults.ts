@@ -25,8 +25,6 @@ export const DEFAULT_DOC_TOML: string = `#
 # stem     = ":date"
 # suffix   = "-md"
 #! ontology
-# template = "{{name}}.md"
-# node     = "t.name"
 # attrs    = ['title', 'id', 'ctime', 'mtime', 'vtime']
 
 # default doctype
