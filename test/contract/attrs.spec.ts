@@ -7,7 +7,7 @@ interface LoadCase {
   expected: almanac.AttrLoadPayload;
 }
 
-// what each write verb returns for one document
+/** what each write verb returns for one document */
 interface WriteFacts {
   setVal: string | null;
   setIfEmpty: string | null;
@@ -35,7 +35,7 @@ interface IdCase {
   expected: almanac.CheckIdResult;
 }
 
-// a document seen as frontmatter, body and attr-blanked text
+/** a document seen as frontmatter, body and attr-blanked text */
 interface BlockFacts {
   split: { frontmatter: string, body: string } | null;
   blanked: string;

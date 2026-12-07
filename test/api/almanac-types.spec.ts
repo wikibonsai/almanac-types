@@ -37,7 +37,7 @@ interface ResolveCase {
 interface HasAffixCase {
   typeOpts: DocOptsIndex;
   filename: string;
-  // [unfixed, affixed]
+  /** [unfixed, affixed] */
   expected: [string, string];
 }
 

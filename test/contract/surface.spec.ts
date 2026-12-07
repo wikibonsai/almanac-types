@@ -6,6 +6,7 @@ const actual: Record<string, string> = {};
 for (const [name, value] of Object.entries(almanac)) { actual[name] = typeof value; }
 
 // each group as listed in the readme
+
 const LOAD: Record<string, string> = {
   loadDocTypesFromString: 'function',
   loadAttrTypesFromString: 'function',

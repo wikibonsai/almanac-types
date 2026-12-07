@@ -5,6 +5,7 @@ import type { AttrTypeData } from '../../../src/index';
 
 
 // fixtures
+
 const OPEN_TYPES: AttrTypeData = { url: { compute: 'open' } };
 const NO_OPEN_TYPES: AttrTypeData = { title: { case: 'Title Case' } };
 

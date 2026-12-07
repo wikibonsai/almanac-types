@@ -7,7 +7,7 @@ import type { DocOptsIndex, AttrTypeData, Motif } from '../../../src/index';
 interface MotifCase {
   node: Parameters<typeof resolveMotif>[0];
   docTypeOpts?: DocOptsIndex;
-  // the fields the case pins
+  /** the fields the case pins */
   expected: Record<string, unknown>;
 }
 

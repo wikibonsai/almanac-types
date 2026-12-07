@@ -1,7 +1,7 @@
 /**
- * Tests for the template-file predicate, the "mention, not use" gate: files
+ * tests for the template-file predicate, the "mention, not use" gate: files
  * matching <templateDir>/<templatePrefix>*.md are exempt from computed-attr
- * behaviors (id/timestamp stamping, title sync-on-rename).
+ * behaviors (id/timestamp stamping, title sync-on-rename)
  */
 import assert from 'node:assert/strict';
 import { isTemplate } from '../../../src/index';

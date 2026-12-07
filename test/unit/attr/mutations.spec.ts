@@ -24,7 +24,7 @@ const YAML_DOC: string =
   + 'ctime:\n'
   + '---\n'
   + 'body text';
-// a doc that declares `type` in BOTH engines, with distinct values
+/** a doc that declares `type` in BOTH engines, with distinct values */
 const BOTH_DOC: string =
     '---\n'
   + 'type: yentry\n'

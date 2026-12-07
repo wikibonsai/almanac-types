@@ -19,7 +19,7 @@ export interface DocOpts {
   template?: string;
   /** the doctype's display symbol: an emoji */
   icon?: string;
-  /** @deprecated Use `icon` instead. */
+  /** @deprecated Use `icon` instead */
   emoji?: string;
   root?: string;
   attrs?: string[] | string;

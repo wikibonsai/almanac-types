@@ -4,7 +4,7 @@ import { loadAttrs } from '../../../src/index';
 import type { AttrLoadPayload } from '../../../src/index';
 
 
-// what a load puts in its data and each plane
+/** what a load puts in its data and each plane */
 interface PlanesCase {
   content: string;
   expected: {
