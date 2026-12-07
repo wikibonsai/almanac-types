@@ -65,7 +65,7 @@ path = "/daily"
 Doctypes are resolved with the following precedence:
 
 1. **`prefix`**: filename starts with the type's prefix
-2. **`attr`**: only if `attr` is set for the doctype in `t.doc.toml`. For those types, the metadata key passed to `resolve()` (default `type`) must equal that doctype's name.
+2. **`attr`**: only if `attr` is set for the doctype in `t.doc.toml`. For those types, the metadata key passed to `resolve()` as `attrKey` (default `type`) must equal that doctype's name.
 3. **`path`**: file is in the type's directory
 
 #### Doc kind/status defaults
@@ -254,17 +254,14 @@ almanac.DEFAULT_ATTRTYPES;   // the parsed AttrTypeData
 #### `resolve()`
 
 ```ts
-resolve(typeOpts: DocOptsIndex, filename: string, uri?: string, wsDir?: string, attrs?: Record<string, any>, attrKey?: string): string
+resolve(typeOpts: DocOptsIndex, filename: string, resolveOpts?: ResolveOpts): string
 ```
 
 Resolves a filename to its doctype, by precedence: `prefix` > `attr` (if set) > `path`.
 
 - `typeOpts`: the doctype map (`docData.types`).
 - `filename`: the note's base name.
-- `uri`: the file's uri (for the `path` step).
-- `wsDir`: the workspace root the `path` step resolves against.
-- `attrs`: the note's metadata (for the `attr` step).
-- `attrKey`: the metadata key holding the doctype (default `'type'`).
+- `resolveOpts`: `uri` is the file's uri and `wsDir` the workspace root it resolves against (both needed for the `path` step); `attrs` is the note's metadata (for the `attr` step), and `attrKey` the metadata key holding the doctype (default `'type'`).
 - returns: the resolved doctype name, or the default type when no match is found.
 
 ```ts
@@ -289,7 +286,7 @@ Projects the garden semtree onto the doctype registry: from a node-to-parent map
 #### `actualAttrs()`
 
 ```ts
-actualAttrs(typeOpts: DocOptsIndex, name: string, opts?: { root?: string; chain?: string[] }): string[]
+actualAttrs(typeOpts: DocOptsIndex, name: string, opts?: ActualAttrsOpts): string[]
 ```
 
 Computes a doctype's EFFECTIVE attr schema: inherited attrs (root-most first) then its own, first occurrence wins, `!attr` anywhere in the chain excludes that attr globally.
@@ -369,17 +366,14 @@ isTemplate('/vault/template/README.md', '/template/', 't.');  // false (no prefi
 #### `scaffold()`
 
 ```ts
-scaffold(docOpts: DocOpts, name: string, placeholder?: PlaceholderData, templateBody?: string, title?: string, scaffoldOpts?: ScaffoldOpts): ScaffoldResult
+scaffold(docOpts: DocOpts, name: string, scaffoldOpts?: ScaffoldOpts): ScaffoldResult
 ```
 
 Generates a new note's skeleton from a doctype's `DocOpts`: content-*generation* only; file-*writing* is the caller's job.
 
 - `docOpts`: the doctype's opts; pass the EFFECTIVE attrs (see `actualAttrs`).
 - `name`: the base name (affixes + placeholders applied to it).
-- `placeholder`: placeholder data (`id`, `date`) for filename + attr fills.
-- `templateBody`: optional template content; its opening attr block (YAML frontmatter, CAML attrs, or both) resolves against the schema and leaves the body (see [Attr Resolution](#attr-resolution)).
-- `title`: optional explicit title (otherwise derived from the name).
-- `scaffoldOpts`: `ensureId` forces an `id` line into the block (blank unless `placeholder.id`; the write layer stamps the durable id in place); `camlFormat` serializes the attr block through [caml](https://github.com/wikibonsai/caml)'s `dump` in the vault's style (absent means a simple unaligned hand-format); `attrs` merges caller attrs last (see [Attr Resolution](#attr-resolution)).
+- `scaffoldOpts`: `placeholder` gives the placeholder data (`id`, `date`) for filename + attr fills; `templateBody` is template content whose opening attr block (YAML frontmatter, CAML attrs, or both) resolves against the schema and leaves the body (see [Attr Resolution](#attr-resolution)); `title` is an explicit title (otherwise derived from the name); `ensureId` forces an `id` line into the block (blank unless `placeholder.id`; the write layer stamps the durable id in place); `camlFormat` serializes the attr block through [caml](https://github.com/wikibonsai/caml)'s `dump` in the vault's style (absent means a simple unaligned hand-format); `attrs` merges caller attrs last (see [Attr Resolution](#attr-resolution)).
 - returns: a `ScaffoldResult` (`filename`, resolved `attrs`, template `body` with the attr block stripped, and assembled `content`).
 - throws: when the template's frontmatter is not valid YAML (the parser's message included) or not a key map, when a template attr holds a YAML map, or when `scaffoldOpts.attrs` gives an `id`.
 
@@ -387,10 +381,13 @@ Generates a new note's skeleton from a doctype's `DocOpts`: content-*generation*
 const res = scaffold(
   { path: '/books/', prefix: 'bk.', attrs: ['title', 'author'] },
   'deep-work',
-  { id: 'abc123', date: new Date() },
-  ': author :: TODO\n\n# :title\n',
-  'Deep Work',
-  { ensureId: true, camlFormat: { format: 'pretty', prefix: true } },
+  {
+    placeholder: { id: 'abc123', date: new Date() },
+    templateBody: ': author :: TODO\n\n# :title\n',
+    title: 'Deep Work',
+    ensureId: true,
+    camlFormat: { format: 'pretty', prefix: true },
+  },
 );
 // res.filename = 'bk.deep-work'
 // res.attrs    = { title: 'Deep Work', id: 'abc123', author: 'TODO' }
@@ -701,7 +698,7 @@ The canonical caml timestamp (`YYYY-MM-DD HH:mm:ss ±HH:MM`, local time with utc
 #### `generateId()`
 
 ```ts
-generateId(opts?: { alphabet?: string; size?: number }): string
+generateId(opts?: IdFormat): string
 ```
 
 Generates a nanoid.
@@ -802,14 +799,14 @@ Pads a number with a leading zero when below 10 (the date-vocab building block).
 #### `convertPlaceholderToRegex()`
 
 ```ts
-convertPlaceholderToRegex(str: string, kind: 'prefix' | 'suffix', idAlphabet?: string, idSize?: number): RegExp
+convertPlaceholderToRegex(str: string, kind: 'prefix' | 'suffix', idFormat?: IdFormat): RegExp
 ```
 
 Converts a placeholder pattern into a matching regex (`:id`, `:zettel`, and the date vocab become patterns; literals escape).
 
 - `str`: the affix pattern, e.g. `':date.'`.
 - `kind`: anchor at the start (`prefix`) or end (`suffix`).
-- `idAlphabet` / `idSize`: the `:id` pattern's alphabet and length (defaults: `CONST.DEFAULT.ID.ALPHABET` / `CONST.DEFAULT.ID.SIZE`).
+- `idFormat`: the `:id` pattern's `alphabet` and `size` (defaults: `CONST.DEFAULT.ID.ALPHABET` / `CONST.DEFAULT.ID.SIZE`).
 - returns: the compiled regex, e.g. `/^\d{4}-\d{2}-\d{2}\./`.
 
 #### `fillPlaceholderData()`

@@ -21,7 +21,12 @@ const NOW: Date = new Date(2026, 8, 3, 9, 30, 15);
 
 const testScaffold = (cse: ScaffoldCase) => (): void => {
   assert.deepStrictEqual(
-    almanac.scaffold(cse.docOpts, cse.name, cse.placeholder, cse.template, cse.title, cse.opts),
+    almanac.scaffold(cse.docOpts, cse.name, {
+      ...cse.opts,
+      placeholder: cse.placeholder,
+      templateBody: cse.template,
+      title: cse.title,
+    }),
     cse.expected,
   );
 };
@@ -144,7 +149,7 @@ describe('contract: scaffold builds a new note from its doctype', () => {
 
     it('a given id throws', () => {
       assert.throws(
-        () => almanac.scaffold({}, 'my-note', {}, undefined, undefined, { attrs: [['id', 'abc']] }),
+        () => almanac.scaffold({}, 'my-note', { attrs: [['id', 'abc']] }),
         { message: 'scaffold: "id" is stamped at write time and can\'t be given' },
       );
     });
@@ -228,7 +233,7 @@ describe('contract: a template opens with caml or yaml attrs that merge into the
 
   const testTemplateError = (cse: TemplateErrorCase) => (): void => {
     assert.throws(
-      () => almanac.scaffold({}, 'my-note', {}, cse.template),
+      () => almanac.scaffold({}, 'my-note', { templateBody: cse.template }),
       { message: cse.message },
     );
   };
@@ -520,7 +525,7 @@ describe('contract: a new note goes from doctype to stamped text', () => {
     const chain: string[] = almanac.project({ 'i.book': '' }, typeOpts)['book'];
     const attrs: string[] = almanac.actualAttrs(typeOpts, 'book', { chain });
     const note: almanac.ScaffoldResult = almanac.scaffold(
-      { ...typeOpts.book, attrs }, 'dune', {}, 'body\n', undefined, { ensureId: true },
+      { ...typeOpts.book, attrs }, 'dune', { templateBody: 'body\n', ensureId: true },
     );
     const withId: almanac.CheckIdResult = almanac.checkID(note.content, 'caml', () => 'abc123');
     const times: Record<string, string> = almanac.compute(

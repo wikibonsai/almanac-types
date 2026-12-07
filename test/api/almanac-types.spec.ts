@@ -268,7 +268,11 @@ describe('almanac-types', () => {
   describe('resolve()', () => {
 
     const testResolve = (cse: ResolveCase) => (): void => {
-      const result: string = resolve(cse.typeOpts, cse.filename, cse.uri, cse.wsDir, cse.attrs);
+      const result: string = resolve(cse.typeOpts, cse.filename, {
+        uri: cse.uri,
+        wsDir: cse.wsDir,
+        attrs: cse.attrs,
+      });
       assert.strictEqual(result, cse.expected);
     };
 

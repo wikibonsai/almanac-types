@@ -8,6 +8,14 @@
 import type { DocOpts, DocOptsIndex } from '../types';
 import { CONST } from '../const';
 
+/** where actualAttrs starts and which chain it folds down */
+export interface ActualAttrsOpts {
+  /** the root doctype, first in every chain; default CONST.DEFAULT.NODETYPE */
+  root?: string;
+  /** the doctype's chain from `project()`, root-most first, `name` last; default root + `name` */
+  chain?: string[];
+}
+
 /**
  * candidate semtree node filenames for a doctype, most-specific first: an explicit `pin`
  * override, else `indexPrefix + name` (the index node, e.g. `i.book`), else the bare `name`
@@ -66,15 +74,11 @@ export function project(
 /**
  * a doctype's EFFECTIVE attr schema down its chain, root (CONST.DEFAULT.NODETYPE) first: each
  * list APPENDS, deduped, and a `!attr` entry anywhere in the chain EXCLUDES that attr
- *
- * @param typeOpts - the type options index
- * @param name     - the doctype to resolve
- * @param opts     - `chain` from `project()` (default root + `name`); `root` overrides the root
  */
 export function actualAttrs(
   typeOpts: DocOptsIndex,
   name: string,
-  opts?: { root?: string; chain?: string[] },
+  opts?: ActualAttrsOpts,
 ): string[] {
   const root: string = opts?.root ?? CONST.DEFAULT.NODETYPE;
   function norm(attrs: string[] | string | undefined): string[] {

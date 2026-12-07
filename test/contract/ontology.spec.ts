@@ -53,7 +53,12 @@ describe('contract: a filename resolves to one doctype', () => {
 
   const testResolve = (cse: ResolveCase) => (): void => {
     assert.strictEqual(
-      almanac.resolve(cse.typeOpts, cse.filename, cse.uri, '/vault', cse.attrs, cse.attrKey),
+      almanac.resolve(cse.typeOpts, cse.filename, {
+        uri: cse.uri,
+        wsDir: '/vault',
+        attrs: cse.attrs,
+        attrKey: cse.attrKey,
+      }),
       cse.expected,
     );
   };

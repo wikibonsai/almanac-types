@@ -58,7 +58,12 @@ interface FillBodyCase {
 }
 
 const runScaffold = (cse: ContentCase | AttrsCase | AttrKeysCase | AttrCase): ScaffoldResult =>
-  scaffold(cse.docOpts, cse.name, cse.placeholder, cse.template, cse.title, cse.opts);
+  scaffold(cse.docOpts, cse.name, {
+    ...cse.opts,
+    placeholder: cse.placeholder,
+    templateBody: cse.template,
+    title: cse.title,
+  });
 
 const testFilename = (cse: ContentCase) => (): void => {
   assert.strictEqual(runScaffold(cse).filename, cse.expected);
@@ -276,14 +281,17 @@ describe('scaffold', () => {
     }));
 
     it('quotes values that are not plain scalars (colon, wikilink)', () => {
-      const colon: ScaffoldResult = scaffold({ attrs: ['title'] }, 'x', {}, undefined, 'Note: Sub', { engine: 'yaml' });
+      const colon: ScaffoldResult = scaffold({ attrs: ['title'] }, 'x', { title: 'Note: Sub', engine: 'yaml' });
       assert.strictEqual(colon.content, '---\n'
                                       + 'title: "Note: Sub"\n'
                                       + '---\n'
                                       + '\n');
-      const wiki: ScaffoldResult = scaffold({ attrs: ['related'] }, 'n', {}, ': related :: [[x]]\n'
-                                                                           + '\n'
-                                                                           + 'body', undefined, { engine: 'yaml' });
+      const wiki: ScaffoldResult = scaffold({ attrs: ['related'] }, 'n', {
+        templateBody: ': related :: [[x]]\n'
+                    + '\n'
+                    + 'body',
+        engine: 'yaml',
+      });
       assert.strictEqual(wiki.content, '---\n'
                                      + 'related: "[[x]]"\n'
                                      + '---\n'
@@ -336,12 +344,12 @@ describe('scaffold', () => {
     const opts: DocOpts = { attrs: ['title', 'tldr'] };
 
     it('template-declared attr block is stripped from the body (single attrbox)', () => {
-      const res: ScaffoldResult = scaffold(opts, 'foo', {}, ': title ::\n'
-                                                          + ': tldr ::\n'
-                                                          + '\n'
-                                                          + '# Heading\n'
-                                                          + '\n'
-                                                          + 'body\n');
+      const res: ScaffoldResult = scaffold(opts, 'foo', { templateBody: ': title ::\n'
+                                                                      + ': tldr ::\n'
+                                                                      + '\n'
+                                                                      + '# Heading\n'
+                                                                      + '\n'
+                                                                      + 'body\n' });
       assert.strictEqual(res.body, '# Heading\n'
                                  + '\n'
                                  + 'body\n');
@@ -398,17 +406,17 @@ describe('scaffold', () => {
     }));
 
     it('attr lines mid-body are BODY, not schema (only the leading block resolves)', () => {
-      const res: ScaffoldResult = scaffold(opts, 'foo', {}, '# Heading\n'
-                                                          + '\n'
-                                                          + ': key :: value\n');
+      const res: ScaffoldResult = scaffold(opts, 'foo', { templateBody: '# Heading\n'
+                                                                      + '\n'
+                                                                      + ': key :: value\n' });
       assert.strictEqual(res.attrs['key'], undefined);
       assert.ok(res.body.includes(': key :: value'));
     });
 
     it('an escaped \\:: delimiter is BODY, not an attr (caml COL escape guard)', () => {
-      const res: ScaffoldResult = scaffold(opts, 'foo', {}, 'look \\:: at this\n'
-                                                          + '\n'
-                                                          + 'body\n');
+      const res: ScaffoldResult = scaffold(opts, 'foo', { templateBody: 'look \\:: at this\n'
+                                                                      + '\n'
+                                                                      + 'body\n' });
       assert.strictEqual(res.attrs['look'], undefined);
       assert.ok(res.body.includes('look \\:: at this'));
     });
@@ -425,9 +433,9 @@ describe('scaffold', () => {
     }));
 
     it('body-only templates pass through untouched (the common case)', () => {
-      const res: ScaffoldResult = scaffold(opts, 'foo', {}, '# Heading\n'
-                                                          + '\n'
-                                                          + 'body\n');
+      const res: ScaffoldResult = scaffold(opts, 'foo', { templateBody: '# Heading\n'
+                                                                      + '\n'
+                                                                      + 'body\n' });
       assert.strictEqual(res.body, '# Heading\n'
                                  + '\n'
                                  + 'body\n');
@@ -447,7 +455,7 @@ describe('scaffold', () => {
   describe('scaffold opts', () => {
 
     it('ensureId: id ALWAYS in the block, blank, after title', () => {
-      const res: ScaffoldResult = scaffold({ attrs: ['title', 'tldr'] }, 'foo', {}, undefined, undefined, { ensureId: true });
+      const res: ScaffoldResult = scaffold({ attrs: ['title', 'tldr'] }, 'foo', { ensureId: true });
       assert.deepStrictEqual(Object.keys(res.attrs), ['title', 'id', 'tldr']);
       assert.strictEqual(res.attrs['id'], '');
     });
@@ -461,7 +469,7 @@ describe('scaffold', () => {
     }));
 
     it('ensureId is a no-op when the schema already declares id', () => {
-      const res: ScaffoldResult = scaffold({ attrs: ['id', 'title'] }, 'foo', { id: 'X' }, undefined, undefined, { ensureId: true });
+      const res: ScaffoldResult = scaffold({ attrs: ['id', 'title'] }, 'foo', { placeholder: { id: 'X' }, ensureId: true });
       assert.deepStrictEqual(Object.keys(res.attrs), ['id', 'title']);
       assert.strictEqual(res.attrs['id'], 'X');
     });
@@ -563,7 +571,7 @@ describe('scaffold', () => {
 
     it('error; id is stamped at write time, so a given id throws', () => {
       assert.throws(
-        () => scaffold({ attrs: ['title'] }, 'foo', {}, undefined, undefined, { attrs: [['id', 'abc']] }),
+        () => scaffold({ attrs: ['title'] }, 'foo', { attrs: [['id', 'abc']] }),
         /scaffold: "id" is stamped at write time and can't be given/,
       );
     });

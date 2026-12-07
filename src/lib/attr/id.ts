@@ -10,6 +10,7 @@ import type * as trug from '@wikibonsai/trug-config';
 
 import { loadAttrs } from './load';
 import type { AttrLoadPayload } from './load';
+import type { IdFormat } from '../types';
 
 
 /** the attr key the durable node id persists under */
@@ -20,7 +21,7 @@ export const ID_ALPHABET: string = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqr
 export const ID_SIZE: number = 21;
 
 /** mint a nanoid from `alphabet` (empty → nanoid's default) at `size` (default ID_SIZE) */
-export function generateId(opts: { alphabet?: string; size?: number } = {}): string {
+export function generateId(opts: IdFormat = {}): string {
   const size: number = opts.size ?? ID_SIZE;
   const alphabet: string = opts.alphabet ?? '';
   return (alphabet.length > 0) ? customAlphabet(alphabet, size)() : nanoid(size);

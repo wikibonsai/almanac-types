@@ -27,7 +27,7 @@ describe('resolve by path', () => {
   };
 
   const testPath = (cse: PathCase) => (): void => {
-    assert.strictEqual(resolve(typeOpts, 'dune', cse.uri, cse.wsDir), cse.expected);
+    assert.strictEqual(resolve(typeOpts, 'dune', { uri: cse.uri, wsDir: cse.wsDir }), cse.expected);
   };
 
   it('a workspace root with a trailing slash', testPath({
@@ -59,7 +59,11 @@ describe('resolve by path', () => {
 describe('resolve: precedence across doctypes', () => {
 
   const testPrecedence = (cse: PrecedenceCase) => (): void => {
-    const type: string = resolve(cse.typeOpts, cse.filename, cse.uri, cse.wsDir, cse.attrs);
+    const type: string = resolve(cse.typeOpts, cse.filename, {
+      uri: cse.uri,
+      wsDir: cse.wsDir,
+      attrs: cse.attrs,
+    });
     assert.strictEqual(type, cse.expected);
   };
 

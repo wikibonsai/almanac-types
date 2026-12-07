@@ -3,25 +3,32 @@ import { CONST } from '../const';
 import { convertPlaceholderToRegex } from '../gen/placeholder';
 
 
+/** what resolve reads beyond the filename: the file's place and attrs */
+export interface ResolveOpts {
+  /** the file's URI/path, for path-based resolution with `wsDir` */
+  uri?: string;
+  /** the workspace folder, for path-based resolution with `uri` */
+  wsDir?: string;
+  /** the file's attributes, for attr-based resolution */
+  attrs?: Record<string, any>;
+  /** the attribute key to check; default `type` */
+  attrKey?: string;
+}
+
 /**
  * resolve a filename to a type name; precedence: prefix > attr > path (the longest path wins);
  * no doctypes or no match gives CONST.DEFAULT.NODETYPE
  *
  * @param typeOpts - the type options index (not including kinds)
  * @param filename - the filename to resolve (without extension)
- * @param uri      - the file's URI/path (for path-based resolution)
- * @param wsDir    - the workspace folder (for path-based resolution)
- * @param attrs    - the file's attributes (for attr-based resolution)
- * @param attrKey  - the attribute key to check (default: 'type')
  */
 export function resolve(
   typeOpts: DocOptsIndex,
   filename: string,
-  uri?: string,
-  wsDir?: string,
-  attrs?: Record<string, any>,
-  attrKey: string = 'type',
+  resolveOpts: ResolveOpts = {},
 ): string {
+  const { uri, wsDir, attrs }: ResolveOpts = resolveOpts;
+  const attrKey: string = resolveOpts.attrKey ?? 'type';
   if (!typeOpts || Object.keys(typeOpts).length === 0) {
     return CONST.DEFAULT.NODETYPE;
   }

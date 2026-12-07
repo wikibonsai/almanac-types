@@ -1,6 +1,6 @@
 /** filename/body placeholder tokens: the `:date` / `:zettel` vocab, fill + regex conversion */
 
-import type { PlaceholderData } from '../types';
+import type { IdFormat, PlaceholderData } from '../types';
 import { CONST } from '../const';
 
 
@@ -12,13 +12,17 @@ export function padZero(num: number): string {
 /**
  * convert a placeholder string to a regex: :id, :zettel, :date, :year, :month, :day, :hour,
  * :minute and :second become patterns, and `kind` anchors it at the start or the end
+ *
+ * `:id` matches `idFormat.alphabet` (default CONST.DEFAULT.ID.ALPHABET) at `idFormat.size`
+ * (default CONST.DEFAULT.ID.SIZE)
  */
 export function convertPlaceholderToRegex(
   str: string,
   kind: 'prefix' | 'suffix',
-  idAlphabet: string = CONST.DEFAULT.ID.ALPHABET,
-  idSize: number = CONST.DEFAULT.ID.SIZE,
+  idFormat: IdFormat = {},
 ): RegExp {
+  const idAlphabet: string = idFormat.alphabet ?? CONST.DEFAULT.ID.ALPHABET;
+  const idSize: number = idFormat.size ?? CONST.DEFAULT.ID.SIZE;
   const idPattern: string = '[' + idAlphabet + ']' + '{' + String(idSize) + '}';
   let replacements: string = str.replace(/\./g, '\\.')
                                 .replace(/(?::id)/, idPattern)

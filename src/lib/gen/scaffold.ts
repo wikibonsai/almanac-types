@@ -26,8 +26,14 @@ export interface ScaffoldResult {
   content: string;
 }
 
-/** how scaffold builds the attr block */
+/** scaffold's optional inputs: placeholder data, template, title, and attr block settings */
 export interface ScaffoldOpts {
+  /** `{ id, date }` used to fill filename placeholders + the `id` attr */
+  placeholder?: PlaceholderData;
+  /** a template string; its opening yaml or caml attr block merges in */
+  templateBody?: string;
+  /** the `title` attr value (verbatim); absent, `name` un-slugified */
+  title?: string;
   /**
    * `id` ALWAYS in the block, BLANK unless placeholder.id, placed after `title` when present;
    * the write layer stamps the durable id in place
@@ -115,22 +121,17 @@ function splitTemplateAttrs(template: string): TemplateSplit {
  * generate a new note's skeleton from a doctype's `DocOpts`; writes no file and consults no
  * inheritance: pass the effective (inherited) list in `docOpts.attrs` (see `actualAttrs`)
  *
- * @param docOpts      - the resolved doctype's config
- * @param name         - the new note's base name (caller-normalized)
- * @param placeholder  - `{ id, date }` used to fill filename placeholders + the `id` attr
- * @param templateBody - optional template string; its opening yaml or caml attr block merges in
- * @param title        - optional `title` attr value (verbatim); omitted, `name` un-slugified
- * @param scaffoldOpts - attr block settings: id presence, engine, CAML style, caller attrs
+ * `name` is the new note's base name, caller-normalized
+ *
  * @throws Error when `scaffoldOpts.attrs` gives `id`, or the template frontmatter is malformed
  */
 export function scaffold(
   docOpts: DocOpts,
   name: string,
-  placeholder: PlaceholderData = {},
-  templateBody?: string,
-  title?: string,
-  scaffoldOpts?: ScaffoldOpts,
+  scaffoldOpts: ScaffoldOpts = {},
 ): ScaffoldResult {
+  const placeholder: PlaceholderData = scaffoldOpts.placeholder ?? {};
+  const { templateBody, title }: ScaffoldOpts = scaffoldOpts;
   const filename: string = fillPlaceholderData(
     addAffixes(name, docOpts.prefix, docOpts.suffix),
     placeholder,
@@ -150,7 +151,7 @@ export function scaffold(
     }
   }
   // id-presence policy: id in the block regardless of schema, after title
-  if (scaffoldOpts?.ensureId && !('id' in attrs)) {
+  if (scaffoldOpts.ensureId && !('id' in attrs)) {
     const entries: [string, AttrValue][] = Object.entries(attrs);
     const at: number = entries.length > 0 && entries[0][0] === 'title' ? 1 : 0;
     entries.splice(at, 0, ['id', placeholder.id ?? '']);
@@ -169,7 +170,7 @@ export function scaffold(
   }
   // caller attrs: the first occurrence of a key sets it, each repeat extends a list
   const given: Set<string> = new Set<string>();
-  for (const [key, value] of scaffoldOpts?.attrs ?? []) {
+  for (const [key, value] of scaffoldOpts.attrs ?? []) {
     if (key === 'id') { throw new Error('scaffold: "id" is stamped at write time and can\'t be given'); }
     if (!given.has(key)) {
       given.add(key);
@@ -182,8 +183,8 @@ export function scaffold(
   const body: string = split.body;
   // content: the attr block, a blank line, then the body
   const attrBlock: string = dumpAttrs(attrs, {
-    engine: scaffoldOpts?.engine,
-    camlFormat: scaffoldOpts?.camlFormat,
+    engine: scaffoldOpts.engine,
+    camlFormat: scaffoldOpts.camlFormat,
   });
   const content: string = attrBlock ? (attrBlock + '\n\n' + body) : body;
   return { filename, attrs, body, content };

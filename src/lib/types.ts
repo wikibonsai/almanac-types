@@ -1,4 +1,4 @@
-/** shared almanac types: the doctype/attrtype manifest shapes + placeholder data */
+/** shared almanac types: the doctype/attrtype manifest shapes, placeholder data + id format */
 
 import type * as twine from '@wikibonsai/twine-utils';
 
@@ -76,4 +76,14 @@ export type AttrTypeData = Record<string, AttrType>;
 export interface PlaceholderData {
   id?: string;
   date?: Date;
+}
+
+// ids
+
+/** a generated id's format; each function that takes it sets its own defaults */
+export interface IdFormat {
+  /** the characters an id draws from */
+  alphabet?: string;
+  /** the id's length */
+  size?: number;
 }

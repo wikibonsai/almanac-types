@@ -12,10 +12,16 @@ export {
 export {
   resolve,
 } from './lib/ontology/resolve';
+export type {
+  ResolveOpts,
+} from './lib/ontology/resolve';
 
 export {
   actualAttrs,
   project,
+} from './lib/ontology/inherit';
+export type {
+  ActualAttrsOpts,
 } from './lib/ontology/inherit';
 
 export {
@@ -137,6 +143,7 @@ export type {
   AttrType,
   AttrTypeData,
   PlaceholderData,
+  IdFormat,
 } from './lib/types';
 
 export {
