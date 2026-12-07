@@ -19,8 +19,7 @@ export interface ResolveOpts {
  * resolve a filename to a type name; precedence: prefix > attr > path (the longest path wins);
  * no doctypes or no match gives CONST.DEFAULT.NODETYPE
  *
- * @param typeOpts - the type options index (not including kinds)
- * @param filename - the filename to resolve (without extension)
+ * `typeOpts` holds doctypes only, not kinds; `filename` comes without its extension
  */
 export function resolve(
   typeOpts: DocOptsIndex,
