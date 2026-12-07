@@ -4,15 +4,15 @@ import { convertPlaceholderToRegex } from '../gen/placeholder';
 
 
 /**
- * Resolve a filename to a type name.
- * Precedence: prefix > attr > path
+ * resolve a filename to a type name; precedence: prefix > attr > path (the longest path wins);
+ * no doctypes or no match gives CONST.DEFAULT.NODETYPE
  *
  * @param typeOpts - the type options index (not including kinds)
  * @param filename - the filename to resolve (without extension)
- * @param uri - the file's URI/path (for path-based resolution)
- * @param wsDir - the workspace directory (for path-based resolution)
- * @param attrs - the file's attributes (for attr-based resolution)
- * @param attrKey - the attribute key to check (default: 'type')
+ * @param uri      - the file's URI/path (for path-based resolution)
+ * @param wsDir    - the workspace folder (for path-based resolution)
+ * @param attrs    - the file's attributes (for attr-based resolution)
+ * @param attrKey  - the attribute key to check (default: 'type')
  */
 export function resolve(
   typeOpts: DocOptsIndex,

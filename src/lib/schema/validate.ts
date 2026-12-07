@@ -1,17 +1,20 @@
-/** Manifest validation: internal-consistency checks over doctype + attrtype data. */
+/** manifest validation: internal-consistency checks over doctype + attrtype data */
 
 import type { DocTypeData, AttrTypeData, AttrType } from '../types';
 
+/** one finding: the `rule` it breaks and a readable `message` */
 export interface CheckMessage {
   rule: string;
   message: string;
 }
 
+/** check's findings, split by severity */
 export interface CheckResult {
   errors: CheckMessage[];
   warnings: CheckMessage[];
 }
 
+/** check's options: `skip` lists validators to leave out (`sync-pairs`, `doctype-attrs`) */
 export interface CheckOpts {
   skip?: string[];
 }
@@ -27,10 +30,7 @@ function merge(...results: CheckResult[]): CheckResult {
   };
 }
 
-/**
- * For each type with `sync`, check the sync partner exists and syncs back.
- * Self-sync (synonym→synonym) is valid.
- */
+/** for each type with `sync`, check the sync partner exists and syncs back; self-sync is valid */
 export function validateSyncPairs(attrData: AttrTypeData): CheckResult {
   const result: CheckResult = empty();
   for (const [name, attr] of Object.entries(attrData)) {
@@ -53,9 +53,7 @@ export function validateSyncPairs(attrData: AttrTypeData): CheckResult {
   return result;
 }
 
-/**
- * Attrs listed in doctype definitions should exist as types in relData.
- */
+/** warn on each attr a doctype's `attrs` list names that `attrData` does not define */
 export function validateDocTypeAttrs(docData: DocTypeData, attrData: AttrTypeData): CheckResult {
   const result: CheckResult = empty();
   const attrNames: Set<string> = new Set(Object.keys(attrData));
@@ -79,13 +77,8 @@ export function validateDocTypeAttrs(docData: DocTypeData, attrData: AttrTypeDat
 }
 
 /**
- * Validate a note INSTANCE's attrs against its doctype's effective schema (from
- * `actualAttrs`) + the attrtype definitions. An expected attr that is missing →
- * warning; a present attr whose value doesn't match the declared `type` → error.
- *
- * Value checks are basic (per-`type` format) and extensible. Wiki-REFERENCE resolution
- * (does the target actually exist) is intentionally NOT here; that needs the index and
- * is a consumer concern; almanac validates shape/format only.
+ * validate a note INSTANCE's attrs against its `actualAttrs` schema: a missing attr → warning, a
+ * value not matching its declared `type` → error; wiki targets are NOT resolved (shape only)
  */
 export function validateInstanceAttrs(
   schema: string[],
@@ -114,7 +107,7 @@ export function validateInstanceAttrs(
   return result;
 }
 
-// A declared `type` may be a union ("string | wiki"); match any member.
+/** whether `value` matches a declared `type`, which may be a union ("string | wiki") */
 function matchesType(value: unknown, type: string): boolean {
   return type.split('|')
              .map((t: string): string => t.trim())
@@ -133,7 +126,8 @@ function matchesOne(value: unknown, type: string): boolean {
 }
 
 /**
- * Runs all applicable sub-validators.
+ * run all applicable sub-validators: sync pairs when `relData` is given, doctype attrs when
+ * both are; `opts.skip` leaves either out
  */
 export function check(
   docData?: DocTypeData,

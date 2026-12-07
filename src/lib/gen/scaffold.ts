@@ -1,7 +1,4 @@
-/**
- * Note scaffolding: a new note's filename, attr block, and body from a doctype's DocOpts
- * (+ optional template).
- */
+/** note scaffolding: a new note's filename, attr block and body from DocOpts (+ a template) */
 
 import * as yaml from 'js-yaml';
 
@@ -17,26 +14,36 @@ import { fillPlaceholderData } from './placeholder';
 import type { DocOpts, PlaceholderData } from '../types';
 
 
+/** scaffold's output: the new note's filename and parts; it writes no file */
 export interface ScaffoldResult {
-  filename: string;              // base name with prefix/suffix applied + placeholders filled
-  attrs: Record<string, AttrValue>; // resolved attr keys (schema + template + given), auto fields stamped
-  body: string;                  // template body with any leading attr block STRIPPED
-  content: string;               // CAML attr block + body
+  /** base name with prefix/suffix applied + placeholders filled */
+  filename: string;
+  /** resolved attr keys (schema + template + given), auto fields stamped */
+  attrs: Record<string, AttrValue>;
+  /** template body with any leading attr block STRIPPED */
+  body: string;
+  /** the attr block and a blank line (when there are attrs), then the body */
+  content: string;
 }
 
+/** how scaffold builds the attr block */
 export interface ScaffoldOpts {
-  /** `id` ALWAYS in the block, BLANK unless placeholder.id, placed after `title`
-   *  when present. The write layer stamps the durable id in place. */
+  /**
+   * `id` ALWAYS in the block, BLANK unless placeholder.id, placed after `title` when present;
+   * the write layer stamps the durable id in place
+   */
   ensureId?: boolean;
-  /** attr-block syntax: `caml` (default) → a `: key :: value` attrbox; `yaml` →
-   *  a leading `---` frontmatter block. */
+  /** `caml` (default) writes a `: key :: value` attrbox; `yaml` a leading `---` frontmatter */
   engine?: trug.AttrEngine;
-  /** serialize the CAML attr block through @wikibonsai/caml's dump (the canonical
-   *  CAML serializer) in the vault's style; absent = the simple unaligned
-   *  hand-format. Ignored under `engine: 'yaml'`. */
+  /**
+   * the vault's CAML style, written through @wikibonsai/caml's dump; absent writes the simple
+   * unaligned hand-format; ignored under `engine: 'yaml'`
+   */
   camlFormat?: CamlFormat;
-  /** caller attrs, merged last in input order: a given value wins, new keys append,
-   *  a repeated key becomes a list. `id` is stamped at write time, so it throws. */
+  /**
+   * caller attrs, merged last in input order: a given value wins, new keys append, a repeated
+   * key becomes a list; `id` is stamped at write time, so it throws
+   */
   attrs?: [string, string][];
 }
 
@@ -91,8 +98,10 @@ function camlAttrs(block: string): [string, AttrValue][] {
   return attrs;
 }
 
-/** Split a template's opening attr block (splitAttrs' prefix: yaml frontmatter, then caml attrs)
- *  from its body, reading the block's attrs in order. */
+/**
+ * split a template's opening attr block (splitAttrs' prefix: yaml frontmatter, then caml attrs)
+ * from its body, reading the block's attrs in order
+ */
 function splitTemplateAttrs(template: string): TemplateSplit {
   const { prefix, body }: { prefix: string; body: string } = splitAttrs(template);
   const frontmatter: string = splitFrontmatter(prefix)?.frontmatter ?? '';
@@ -103,15 +112,16 @@ function splitTemplateAttrs(template: string): TemplateSplit {
 }
 
 /**
- * Generate a new note's skeleton from a doctype's `DocOpts`; writes no file.
- * No inheritance is consulted here; pass the effective (inherited) list in
- * `docOpts.attrs` (see `actualAttrs`).
+ * generate a new note's skeleton from a doctype's `DocOpts`; writes no file and consults no
+ * inheritance: pass the effective (inherited) list in `docOpts.attrs` (see `actualAttrs`)
  *
- * @param docOpts     - the resolved doctype's config
- * @param name        - the new note's base name (caller-normalized)
- * @param placeholder - `{ id, date }` used to fill filename placeholders + the `id` attr
+ * @param docOpts      - the resolved doctype's config
+ * @param name         - the new note's base name (caller-normalized)
+ * @param placeholder  - `{ id, date }` used to fill filename placeholders + the `id` attr
  * @param templateBody - optional template string; its opening yaml or caml attr block merges in
- * @param title       - optional `title` attr value (verbatim); omitted, `name` un-slugified
+ * @param title        - optional `title` attr value (verbatim); omitted, `name` un-slugified
+ * @param scaffoldOpts - attr block settings: id presence, engine, CAML style, caller attrs
+ * @throws Error when `scaffoldOpts.attrs` gives `id`, or the template frontmatter is malformed
  */
 export function scaffold(
   docOpts: DocOpts,
@@ -179,7 +189,7 @@ export function scaffold(
   return { filename, attrs, body, content };
 }
 
-/** turn a slugified base name back into a human title (hyphens → spaces). */
+/** turn a slugified base name back into a human title (hyphens → spaces) */
 function unslugify(name: string): string {
   return name.replace(/-/g, ' ');
 }

@@ -6,32 +6,28 @@ import type * as trug from '@wikibonsai/trug-config';
 import { frontmatterText, stripFrontmatter } from './yaml';
 
 
-/** One engine's load failure, surfaced as data: the engine whose plane degraded to empty
- *  and the parser's original message. */
+/** one engine's load failure as data: the engine whose plane degraded to empty, and its message */
 export interface AttrLoadError {
   engine: trug.AttrEngine;
   message: string;
 }
 
-/** loadAttrs' result. `data` reads both engines, and CAML wins a key held in both. `content`
- *  is the text without its attrs. The raw `caml`/`yaml` planes are for callers that need one
- *  syntax specifically. `errors` carries each engine whose parse failed (empty when both
- *  planes load clean). */
+/** loadAttrs' result; the raw `caml`/`yaml` planes are for callers that need one syntax */
 export interface AttrLoadPayload {
+  /** both engines' attrs; CAML wins a key held in both */
   data: Record<string, unknown>;
+  /** the text without its attrs */
   content: string;
   caml: Record<string, unknown>;
+  /** the frontmatter's attrs; only a top-level YAML map yields any */
   yaml: Record<string, unknown>;
+  /** each engine whose parse failed; empty when both planes load clean */
   errors: AttrLoadError[];
 }
 
 /**
- * Load a doc's attrs from BOTH engines (see README loadAttrs()). Never throws: a malformed
- * CAML or YAML block degrades THAT plane to empty and the failure is kept as data on `errors`
- * (engine + original message). Only a top-level YAML map yields attrs (bare lists/scalars are
- * not attr data). `content` drops the CAML attrs caml.load removes and a closed YAML
- * frontmatter block with the line breaks below it. Resolution is caml-first: the configured
- * engine does NOT influence load precedence.
+ * load a doc's attrs from BOTH engines, caml-first whatever the configured engine; never throws:
+ * a malformed block degrades THAT plane to empty and its failure lands on `errors`
  */
 export function loadAttrs(content: string): AttrLoadPayload {
   const errors: AttrLoadError[] = [];

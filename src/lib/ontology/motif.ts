@@ -1,32 +1,28 @@
-/** Node + reftype presentation (Motif): the color/icon/class cascade every surface applies. */
+/** node + reftype presentation (Motif): the color/icon/class cascade every surface applies */
 
 import * as kernel from '@wikibonsai/kernel-contract';
 
 import type { DocOpts, DocOptsIndex, AttrType, AttrTypeData } from '../types';
 import { CONST } from '../const';
 
-/** The doctype's display symbol. */
+/** the doctype's display symbol */
 export type Icon = { emoji: string } | { url: string };
 
-/**
- * Motif is a node's resolved presentation: the cascade classes + the config-declared
- * color/icon + the zombie dim flag.
- */
+/** a node's resolved presentation: cascade classes + config-declared color/icon + zombie flag */
 export interface Motif {
-  classes: string[];   // state/kind/type cascade classes (wb-state-- / wb-kind-- / wb-type--)
-  color?: string;      // config-declared doctype color (undefined → class/theme fallback)
-  icon?: Icon;         // doctype-only display symbol
-  muted: boolean;      // zombie dimming
+  /** state/kind/type cascade classes (wb-state-- / wb-kind-- / wb-type--) */
+  classes: string[];
+  /** config-declared doctype color (undefined → class/theme fallback) */
+  color?: string;
+  /** doctype-only display symbol */
+  icon?: Icon;
+  /** zombie dimming */
+  muted: boolean;
 }
 
 /**
- * Resolve a node's Motif via the priority cascade state ⊃ kind ⊃ type:
- *   zombie → muted grey            (short-circuit; docstate precedes doctype)
- *   media  → media kind class      (short-circuit)
- *   doc    → the resolved doctype's { color, icon } from t.doc.toml
- *
- * `type` is the ALREADY-RESOLVED doctype (via `resolve`: prefix > attr > path);
- * `docTypeOpts` is the t.doc.toml map so color/icon read from config.
+ * resolve a node's Motif via the cascade state ⊃ kind ⊃ type: zombie mutes, media gets its kind
+ * class, else the doctype's color/icon from `docTypeOpts`; `type` is ALREADY resolved (`resolve`)
  */
 export function resolveMotif(
   node: {
@@ -61,12 +57,8 @@ export function resolveMotif(
 }
 
 /**
- * resolveRefMotif is the reftype twin of resolveMotif, for a wiki TYPE-TOKEN (`:type::`,
- * an attr key, a linktype). Color-only: a reftype carries a `color` in t.attr.toml but
- * NEVER an icon (icon is doctype-only), and there is no state/kind cascade: a type token
- * has no zombie/media tier, so it is never muted. The class carries the reftype NAME
- * (mirroring resolveMotif's raw `wb-type--<doctype>`); an uncolored reftype simply matches
- * no color rule and keeps its surface's default (syntax) color.
+ * the Motif of a wiki TYPE-TOKEN (`:type::`, an attr key, a linktype): class `wb-reftype--<name>`
+ * plus its t.attr.toml `color`; NEVER an icon, never muted
  */
 export function resolveRefMotif(
   reftype: string,

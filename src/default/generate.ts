@@ -1,15 +1,13 @@
 /**
- * Pre-compile step: embed default/t.doc.toml + t.attr.toml ONCE, at build time,
- * into defaults.ts as plain string constants (the parsed DEFAULT_* forms derive
- * from those strings through the live loaders, so parse logic stays
- * single-sourced). Runtime code never touches the filesystem for defaults. Run via
- * `yarn gen:defaults`; `yarn verify:defaults` regenerates and fails on drift.
+ * pre-compile step: embed default/t.doc.toml + t.attr.toml ONCE, at build time, into
+ * defaults.ts as plain string constants, so runtime code never touches the filesystem for
+ * defaults; run via `yarn gen:defaults`; `yarn verify:defaults` regenerates and fails on drift
  */
 
 import fs from 'fs';
 import path from 'path';
 
-/** Escape raw file text for embedding in a TS template literal. */
+/** escape raw file text for embedding in a TS template literal */
 function templateLiteral(text: string): string {
   const escaped: string = text.replace(/\\/g, '\\\\')
                               .replace(/`/g, '\\`')

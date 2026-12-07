@@ -1,7 +1,6 @@
 /**
- * The dynamic ontology: type inheritance derived from the garden tree. Consumers
- * flatten their tree into a plain parent-map; `project()` derives each doctype's
- * ancestry chain from it, and `actualAttrs()` folds attrs down that chain:
+ * the dynamic ontology: type inheritance derived from the garden tree; `project()` derives each
+ * doctype's chain from a parent-map, and `actualAttrs()` folds attrs down that chain:
  *
  *   actualAttrs(opts, name, { chain: project(parents, opts)[name] })
  */
@@ -9,24 +8,20 @@
 import type { DocOpts, DocOptsIndex } from '../types';
 import { CONST } from '../const';
 
-/** Candidate semtree node filenames for a doctype, most-specific first: an explicit
- *  `pin` override, else `indexPrefix + name` (the index node, e.g. `i.book`), else the
- *  bare `name` (gardens whose branch nodes aren't index-prefixed). */
+/**
+ * candidate semtree node filenames for a doctype, most-specific first: an explicit `pin`
+ * override, else `indexPrefix + name` (the index node, e.g. `i.book`), else the bare `name`
+ */
 function pinCandidates(doctype: string, opts: DocOpts | undefined, indexPrefix: string): string[] {
   return opts?.pin ? [opts.pin] : [indexPrefix + doctype, doctype];
 }
 
 /**
- * Project a supplied semtree onto the doctype hierarchy. `parents` is a `nodeFilename ->
- * parentFilename` map of the WHOLE garden tree (the
- * root maps to `''`), and `docTypeOpts` is the flat doctype index (t.doc.toml sections).
+ * project a supplied semtree onto the doctype hierarchy: each doctype's chain of doctype
+ * ancestors, root-most first and self last; a doctype with no node in the tree is just itself
  *
- * For each registered doctype it resolves its node (see pinCandidates), walks the tree
- * ancestry, and returns the chain of registered-doctype ancestors (root-most first,
- * self last), walking THROUGH but never including non-doctype intermediate nodes (an
- * index/grouping node between `book` and `scifi` contributes nothing). A doctype with no
- * node in the tree resolves to just itself. The index prefix is the `[index]` doctype's
- * `prefix` (default `i.`).
+ * @param parents     - `nodeFilename -> parentFilename` over the WHOLE garden tree, root → `''`
+ * @param docTypeOpts - the flat doctype index; its `index` prefix (default `i.`) marks index nodes
  */
 export function project(
   parents: Record<string, string>,
@@ -67,15 +62,12 @@ export function project(
 }
 
 /**
- * Resolve a doctype's EFFECTIVE attr schema by additive inheritance up its doctype
- * chain. Without a projected `chain` (from `project()`) it is the root + self. The root
- * type is always first. Each doctype's list APPENDS (deduped, root-most first); a `!attr`
- * entry anywhere in the chain EXCLUDES that attr.
+ * a doctype's EFFECTIVE attr schema down its chain, root (CONST.DEFAULT.NODETYPE) first: each
+ * list APPENDS, deduped, and a `!attr` entry anywhere in the chain EXCLUDES that attr
  *
- * @param typeOpts  - the type options index
- * @param name      - the doctype to resolve
- * @param opts.root  - the root type name (default: CONST.DEFAULT.NODETYPE)
- * @param opts.chain - the projected doctype ancestry (root-most first, incl. name)
+ * @param typeOpts - the type options index
+ * @param name     - the doctype to resolve
+ * @param opts     - `chain` from `project()` (default root + `name`); `root` overrides the root
  */
 export function actualAttrs(
   typeOpts: DocOptsIndex,

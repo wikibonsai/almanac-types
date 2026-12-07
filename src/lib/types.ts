@@ -1,73 +1,78 @@
-/** Shared almanac types: the doctype/attrtype manifest shapes + placeholder data. */
+/** shared almanac types: the doctype/attrtype manifest shapes + placeholder data */
 
 import type * as twine from '@wikibonsai/twine-utils';
 
 // doctypes
 
-// precedence: prefix > attr > path
+/** a doctype's settings; match precedence: prefix > attr > path */
 export interface DocOpts {
   path?: string;
   attr?: string;
   prefix?: string;
   suffix?: string;
-  // a name-generation pattern for the filename STEM (between prefix/suffix): `:zettel`,
-  // `:date`, the date vocab, etc. (filled by scaffold's placeholder pass), or a literal.
-  // When set, a doc of this type can be created with NO typed name: the whole filename is
-  // generated (daily notes, zettel logs): filename = prefix + fill(stem) + suffix.
+  /**
+   * filename pattern between prefix and suffix (`:zettel`, `:date`, the date vocab, or a literal);
+   * when set, a doc of this type needs no typed name (daily notes, zettel logs)
+   */
   stem?: string;
   color?: string;
   template?: string;
-  // the doctype's display symbol: an emoji
+  /** the doctype's display symbol: an emoji */
   icon?: string;
   /** @deprecated Use `icon` instead. */
   emoji?: string;
   root?: string;
   attrs?: string[] | string;
-  // explicit semtree node for this doctype (overrides the default `indexPrefix + name`
-  // → bare-name resolution used by project()); mirrors `template`.
+  /** this doctype's semtree node, in place of project()'s `indexPrefix + name`, then bare name */
   pin?: string;
 }
 
+/** doctype name → its settings */
 export interface DocOptsIndex {
   [key: string]: DocOpts;
 }
 
+/**
+ * a parsed doctype manifest: flat doctype sections; the hierarchy is projected from a supplied
+ * semtree (project() + actualAttrs), not carried here
+ */
 export interface DocTypeData {
-  // flat doctype sections; the hierarchy is projected from a supplied semtree
-  // (project() + actualAttrs), not carried here.
+  /** whether any doctype sets `attr` */
   resAttr?: boolean;
   types?: DocOptsIndex;
 }
 
 // attrtypes
 
-// An attr type, keyed by attr NAME in t.attr.toml (the map is the file). `sync` / `case`
-// are behavior fields; `compute` binds a behavior; `target` / `color` / `directional`
-// are schema/display props.
+/**
+ * one attr's settings, keyed by attr name in t.attr.toml; `sync`, `case` and `compute` set
+ * behavior, `target`, `color` and `directional` set schema and display
+ */
 export interface AttrType {
-  // the attr's value TYPE: string | wiki | date | timestamp (unions allowed, e.g.
-  // "string | wiki"). Drives instance schema validation (validateInstanceAttrs).
+  /** the value type: string, wiki, date or timestamp, or a union like "string | wiki" */
   type?: string;
   sync?: string;
-  // binds this attr to a compute fn by name (DEFAULT_COMPUTES), e.g. `compute = "created"`
-  // stamps a creation timestamp, `compute = "open"` makes the attr's URI OS-openable.
-  // Params ride as sibling keys (typed below), so a row is directly a ComputeOpts.
+  /**
+   * a compute fn name from DEFAULT_COMPUTES, or `open` to make the attr's URI OS-openable; params
+   * ride as sibling keys, so a row is directly a ComputeOpts
+   */
   compute?: string;
   case?: twine.Case;
   target?: string;
   color?: string;
   directional?: boolean;
-  /** nanoid custom alphabet (`compute = "id"`); empty/absent → url-safe default. */
+  /** nanoid custom alphabet (`compute = "id"`); empty/absent → url-safe default */
   alphabet?: string;
-  /** nanoid length (`compute = "id"`); absent → 21. */
+  /** nanoid length (`compute = "id"`); absent → 21 */
   size?: number;
 }
 
-/** `t.attr.toml` as a map: attr name → its type. */
+/** `t.attr.toml` as a map: attr name → its type */
 export type AttrTypeData = Record<string, AttrType>;
 
 // placeholder
 
+/** values for filename placeholders: `id` fills `:id`, `date` (default now) the date vocab */
 export interface PlaceholderData {
   id?: string;
   date?: Date;

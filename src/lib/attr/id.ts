@@ -1,7 +1,7 @@
 /**
- * Durable id: the attr key and default format it persists under, minting one, and the write
+ * durable id: the attr key and default format it persists under, minting one, and the write
  * side that ensures a file's content carries its node id in an attr, so the node keeps the
- * same id across rescans and sessions. The read side is loadAttrs.
+ * same id across rescans and sessions; the read side is loadAttrs
  */
 
 import { customAlphabet, nanoid } from 'nanoid';
@@ -12,43 +12,38 @@ import { loadAttrs } from './load';
 import type { AttrLoadPayload } from './load';
 
 
-/** the attr key the durable node id persists under. */
+/** the attr key the durable node id persists under */
 export const ID_ATTR: string = 'id';
-/** default nanoid alphabet for consumers' id settings. */
+/** default nanoid alphabet for consumers' id settings */
 export const ID_ALPHABET: string = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-/** default nanoid size. */
+/** default nanoid size */
 export const ID_SIZE: number = 21;
 
-/** custom `alphabet` (empty → nanoid default) at `size` length. */
+/** mint a nanoid from `alphabet` (empty → nanoid's default) at `size` (default ID_SIZE) */
 export function generateId(opts: { alphabet?: string; size?: number } = {}): string {
   const size: number = opts.size ?? ID_SIZE;
   const alphabet: string = opts.alphabet ?? '';
   return (alphabet.length > 0) ? customAlphabet(alphabet, size)() : nanoid(size);
 }
 
-/** a non-empty string id, else undefined (a valueless `: id ::` or blank `id:` counts as absent). */
+/** a non-empty string id, else undefined (a valueless `: id ::` or blank `id:` counts as absent) */
 function asId(raw: unknown): string | undefined {
   return (typeof raw === 'string' && raw.length > 0) ? raw : undefined;
 }
 
-/** checkID's result: the (possibly rewritten) content, the durable id, whether it changed, and an
- *  `error` set (errors-as-data, NEVER thrown) when the file carries CONFLICTING ids across engines.
- *  `id` is then the caml-first value the node already resolves to. */
+/** checkID's result: the (possibly rewritten) content, the durable id, and whether it changed */
 export interface CheckIdResult {
   content: string;
+  /** the durable id; on a conflict, the caml-first value the node already resolves to */
   id: string;
   changed: boolean;
+  /** set (errors-as-data, NEVER thrown) when the file carries CONFLICTING ids across engines */
   error?: string;
 }
 
 /**
- * Ensure content carries ONE durable id in its frontmatter. If an id is present it is echoed back
- * untouched (changed=false); otherwise genId() mints one and injectId writes it (CAML colon-line,
- * or into/onto a YAML block). genId is injected so callers control generation.
- *
- * A file must carry a SINGLE identity. If both engines declare an id and they CONFLICT, that is a
- * shadow identity (the node already resolves caml-first; the other would flip on an engine switch).
- * It surfaces as DATA on `error`, never a throw. Matching ids across both engines are fine.
+ * ensure content carries ONE durable id: a present id comes back untouched, else `genId` mints
+ * one and injectId writes it; conflicting caml and yaml ids surface on `error`, never thrown
  */
 export function checkID(
   content: string,
@@ -75,11 +70,8 @@ export function checkID(
 }
 
 /**
- * Inject an id attr into content, FORMAT-PRESERVING: fill the blank id in whatever block the note
- * ACTUALLY uses (a caml `: id ::` OR a yaml `id:` in the leading frontmatter), independent of the
- * `engine` param: a stale/wrong engine must never leak the other syntax (a caml `: id ::` prepended
- * above a yaml frontmatter both used the wrong syntax AND pushed the frontmatter off line 1). Only
- * when the note has NO attr block at all does `engine` decide which one to create.
+ * write `id` into content: fill a blank caml `: id ::`, else fill or add `id:` in a leading
+ * frontmatter, else prepend a new attr block in `engine`'s syntax
  */
 export function injectId(content: string, id: string, engine: trug.AttrEngine): string {
   // caml blank `: id ::` (incl. prefix-less + pretty key-padding) -> fill in place

@@ -1,4 +1,4 @@
-/** Public surface. No filesystem dependency. */
+/** public surface; no filesystem dependency */
 
 export {
   loadDocTypesFromString,

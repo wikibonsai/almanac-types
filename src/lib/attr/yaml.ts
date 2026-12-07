@@ -1,10 +1,12 @@
-/** Yaml-frontmatter attr primitives: regex over the frontmatter block ONLY. */
+/** yaml-frontmatter attr primitives: regex over the frontmatter block ONLY */
 
 import * as twine from '@wikibonsai/twine-utils';
 
 
-/** Quote a value that would be ambiguous as a bare YAML scalar (the one quoting rule for
- *  every frontmatter write: setVal and the scaffold's yaml block). */
+/**
+ * quote a value that would be ambiguous as a bare YAML scalar (the one quoting rule for
+ * every frontmatter write: setVal and the scaffold's yaml block)
+ */
 export function yamlScalar(value: string): string {
   const ambiguous: boolean =
     value === ''
@@ -17,7 +19,7 @@ export function yamlScalar(value: string): string {
   return ambiguous ? JSON.stringify(value) : value;
 }
 
-/** split content into its frontmatter block and body; null when no closed block. */
+/** split content into its frontmatter block and body; null when no closed block */
 export function splitFrontmatter(content: string): { frontmatter: string, body: string } | null {
   if (!content.startsWith('---')) { return null; }
   const closingIdx: number = content.indexOf('\n---', 3);
@@ -26,16 +28,19 @@ export function splitFrontmatter(content: string): { frontmatter: string, body: 
   return { frontmatter: content.substring(0, fmEnd), body: content.substring(fmEnd) };
 }
 
-/** Strip a leading YAML frontmatter block, returning the body with leading line breaks
- *  (LF or CRLF) trimmed; unchanged when there's no closed block. CAML (unfenced) survives. */
+/**
+ * strip a leading YAML frontmatter block, returning the body with leading line breaks
+ * (LF or CRLF) trimmed; unchanged when there's no closed block; CAML (unfenced) survives
+ */
 export function stripFrontmatter(content: string): string {
   const split: { frontmatter: string, body: string } | null = splitFrontmatter(content);
   return split ? split.body.replace(/^(?:\r?\n)+/, '') : content;
 }
 
-/** The inner YAML text of a leading frontmatter block (between the fences), or null when
- *  none. Feeds the full-block parses in loadAttrs and scaffold's template read (the open/close
- *  fences would otherwise read as YAML document markers). */
+/**
+ * the inner YAML text of a leading frontmatter block (between the fences), or null when none;
+ * parse this, not the block, since the fences read as YAML document markers
+ */
 export function frontmatterText(content: string): string | null {
   const split: { frontmatter: string, body: string } | null = splitFrontmatter(content);
   if (split === null) { return null; }
@@ -43,14 +48,18 @@ export function frontmatterText(content: string): string | null {
                           .replace(/\r?\n---\r?\n?$/, '');
 }
 
-/** a frontmatter `key:` line (single `:`; the `(?!:)` guard excludes caml's `::`),
- *  capturing the rest of the line as the value; a CRLF line's `\r` stays outside the match. */
+/**
+ * a frontmatter `key:` line (single `:`; the `(?!:)` guard excludes caml's `::`),
+ * capturing the rest of the line as the value; a CRLF line's `\r` stays outside the match
+ */
 function yamlKeyLineRegex(key: string): RegExp {
   return new RegExp(`^([^\\S\\n]*${twine.escapeRegex(key)}[^\\S\\n]*:)(?!:)([^\\r\\n]*)$`, 'm');
 }
 
-/** read a frontmatter key's value; '' for a declared-but-blank `key:`;
- *  undefined when absent or no frontmatter. Double-quoted scalars unquote. */
+/**
+ * read a frontmatter key's value; '' for a declared-but-blank `key:`;
+ * undefined when absent or no frontmatter; double-quoted scalars unquote
+ */
 export function yamlGetVal(content: string, key: string): string | undefined {
   const split: { frontmatter: string, body: string } | null = splitFrontmatter(content);
   if (split === null) { return undefined; }
@@ -68,9 +77,10 @@ export function yamlGetVal(content: string, key: string): string | undefined {
   return raw;
 }
 
-/** set a DECLARED frontmatter key's value; `ifEmpty` = only when blank.
- *  Null when absent, no frontmatter, or (under `ifEmpty`) already filled.
- *  NEVER injects a new `key:` line. Content-last, like every write verb. */
+/**
+ * set a DECLARED frontmatter key's value (only a blank one under `ifEmpty`), NEVER injecting a
+ * new `key:` line; null when absent, no frontmatter, or (under `ifEmpty`) already filled
+ */
 export function yamlSetVal(
   key: string,
   value: string,
@@ -91,8 +101,7 @@ export function yamlSetVal(
   return split.frontmatter.replace(re, writeVal) + split.body;
 }
 
-/** rename a frontmatter key token, value preserved; content unchanged when
- *  absent or no frontmatter. Content-last, like every write verb. */
+/** rename a frontmatter key token, value kept; content unchanged when absent or no frontmatter */
 export function yamlRenameKey(oldKey: string, newKey: string, content: string): string {
   const split: { frontmatter: string, body: string } | null = splitFrontmatter(content);
   if (split === null) { return content; }

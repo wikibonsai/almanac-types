@@ -3,9 +3,8 @@ import * as kernel from '@wikibonsai/kernel-contract';
 import type { DocOpts } from '../types';
 
 /**
- * Whether a wikiref target can be CREATED, i.e. hovering/clicking it should offer
- * "click to create" rather than open/preview: zombie and void are creatable, live is not.
- * `doctype` is accepted but ignored.
+ * whether a wikiref target can be CREATED, offering "click to create" over open/preview: zombie
+ * and void are creatable, live is not; `doctype` is accepted but ignored
  */
 export function isCreatable(
   state: kernel.Of<typeof kernel.TERM.CONCEPT.NODE.STATE>,

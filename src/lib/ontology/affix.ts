@@ -1,21 +1,17 @@
-/** Doctype filename affixes: prefix/suffix inspection, application, and stripping. */
+/** doctype filename affixes: prefix/suffix inspection, application, and stripping */
 
 import type { DocOptsIndex } from '../types';
 import { convertPlaceholderToRegex } from '../gen/placeholder';
 
 
-/**
- * Get all prefixes from type opts.
- */
+/** the prefixes the doctypes in `typeOpts` declare */
 export function prefixes(typeOpts: DocOptsIndex): string[] {
   return Object.values(typeOpts)
                .filter((opts) => opts.prefix)
                .map((opts) => opts.prefix as string);
 }
 
-/**
- * Get all suffixes from type opts.
- */
+/** the suffixes the doctypes in `typeOpts` declare */
 export function suffixes(typeOpts: DocOptsIndex): string[] {
   return Object.values(typeOpts)
                .filter((opts) => opts.suffix)
@@ -23,7 +19,9 @@ export function suffixes(typeOpts: DocOptsIndex): string[] {
 }
 
 /**
- * Check if a filename has an affix. Returns [unfixed, affixed].
+ * check if a filename has a doctype affix: the first matching prefix, else suffix
+ *
+ * @returns `[unfixed, affixed]`: `filename` without that affix, then `filename` as given
  */
 export function hasAffix(typeOpts: DocOptsIndex, filename: string): [string, string] {
   const affixedFilename: string = filename;
@@ -47,9 +45,7 @@ export function hasAffix(typeOpts: DocOptsIndex, filename: string): [string, str
   return [unfixedFilename, affixedFilename];
 }
 
-/**
- * Add affixes to a filename. Prefix/suffix are filled with placeholder data if provided.
- */
+/** add `prefix` and `suffix` to a filename unless it carries them, literally or as placeholders */
 export function addAffixes(
   filename: string,
   prefix: string | undefined,
@@ -74,9 +70,7 @@ export function addAffixes(
   return affixedFilename;
 }
 
-/**
- * Strip affixes from a filename using placeholder-aware regexes.
- */
+/** strip affixes from a filename using placeholder-aware regexes */
 export function stripAffixes(
   filename: string,
   prefix: string | undefined,

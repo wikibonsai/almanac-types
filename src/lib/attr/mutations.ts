@@ -1,7 +1,7 @@
 /**
- * In-place attr mutations over a content string, over BOTH attr engines (CAML
+ * in-place attr mutations over a content string, over BOTH attr engines (CAML
  * `: key :: value` attr lines and YAML `---` frontmatter): getVal, setVal, updateVal,
- * renameKey, initAttrs, setAttrs.
+ * renameKey, initAttrs, setAttrs
  */
 
 import * as caml from '@wikibonsai/caml';
@@ -17,31 +17,30 @@ import { yamlGetVal, yamlSetVal, yamlRenameKey } from './yaml';
 // every read/write to that single engine (a doc holding BOTH yaml frontmatter
 // and caml attrs with `engine: 'caml'` only has its caml touched).
 
+/** options for getVal, setVal, updateVal and renameKey */
 export interface MutateOpts {
-  /** narrow to ONE engine; absent = auto-detect from the content. */
+  /** narrow to ONE engine; absent = auto-detect from the content */
   engine?: trug.AttrEngine;
-  /** write-once: only fill a BLANK value (create-time ctime/id seeding). */
+  /** write-once: only fill a BLANK value (create-time ctime/id seeding) */
   ifEmpty?: boolean;
 }
 
 // caml primitives (thin wrappers over @wikibonsai/caml)
 
-/** stringify a caml-typed value (caml.load resolves scalars to Date/number/etc.). */
+/** stringify a caml-typed value (caml.load resolves scalars to Date/number/etc.) */
 function camlValToString(value: null | boolean | number | bigint | Date | string): string {
   if (value instanceof Date) { return value.toISOString(); }
   return String(value);
 }
 
-/** read a caml key's value as string(s); undefined when absent, or blank
- *  (caml resolves a valueless `: key ::` to no value). */
+/** read a caml key's value as string(s); undefined when absent or blank (`: key ::`) */
 function camlGetVal(content: string, key: string): string | string[] | undefined {
   const value: ReturnType<typeof caml.getVal> = caml.getVal(key, content);
   if (value === undefined) { return undefined; }
   return Array.isArray(value) ? value.map(camlValToString) : camlValToString(value);
 }
 
-/** write a DECLARED caml key's value; null when the key is absent
- *  (or, under `ifEmpty`, already filled). */
+/** write a DECLARED caml key's value; null when absent or, under `ifEmpty`, already filled */
 function camlSetVal(key: string, value: string, content: string, ifEmpty?: boolean): string | null {
   const updated: [number, number, string] | string | undefined =
     caml.update(key, value, content, { format: 'content', ifEmpty: ifEmpty === true });
@@ -51,9 +50,8 @@ function camlSetVal(key: string, value: string, content: string, ifEmpty?: boole
 // public verbs
 
 /**
- * Read `key`'s value. With `opts.engine`, read ONLY that engine; otherwise try
- * caml first, then fall back to yaml; first defined wins. Undefined when the
- * key is declared in neither (caml counts a valueless `: key ::` as undefined).
+ * read `key`'s value from `opts.engine` only, else caml first, then yaml; undefined when declared
+ * in neither (caml counts a valueless `: key ::` as undefined)
  */
 export function getVal(
   content: string,
@@ -67,12 +65,10 @@ export function getVal(
 }
 
 /**
- * Write a DECLARED `key`'s value, format-preserving; `opts.ifEmpty` = write-once
- * (fill only a blank value). With `opts.engine`, write ONLY that engine; otherwise
- * write EVERY engine that declares the key: a key held in BOTH caml and yaml gets
- * both updated (engine config is a generation default, never an update filter).
- * Null when the key is declared in neither engine (or, with `ifEmpty`, already
- * filled). NEVER injects a new attr line.
+ * write a DECLARED `key`'s value, format-preserving, in `opts.engine` only, else in EVERY engine
+ * that declares it; NEVER injects a new attr line
+ *
+ * @returns the new content; null when declared in neither engine or, with `ifEmpty`, already filled
  */
 export function setVal(
   key: string,
@@ -91,8 +87,7 @@ export function setVal(
   return (result !== content) ? result : null;
 }
 
-/** update `key` in ONE engine, only when its value actually changes; null when the
- *  key is absent in that engine OR already equal. The single-engine building block. */
+/** update `key` in ONE engine, only when its value changes; null when absent there OR equal */
 function updateOneEngine(
   key: string,
   value: string,
@@ -108,13 +103,10 @@ function updateOneEngine(
 }
 
 /**
- * Write `key`'s value ONLY when it actually changes (no `ifEmpty`
- * semantics). Null when the key
- * is absent OR the value is already equal (including byte-identical round-trips
- * of caml-typed values like datetimes). With `opts.engine`, compares + writes
- * ONLY that engine; otherwise reflects the change in EVERY declaring engine
- * independently: a key held in BOTH caml and yaml updates each one whose value
- * differs (and returns null only when nothing changed anywhere).
+ * write `key`'s value ONLY where it changes, in `opts.engine` only, else in EVERY declaring engine
+ * independently; no `ifEmpty` semantics
+ *
+ * @returns the new content; null when nothing changed (key absent OR value already equal)
  */
 export function updateVal(
   key: string,
@@ -132,9 +124,8 @@ export function updateVal(
 }
 
 /**
- * Rename the `oldKey` token, value preserved. With `opts.engine`, rename ONLY
- * that engine; otherwise rename in BOTH engines present. Returns content
- * (unchanged when no match: string, not null, mirroring caml.renameKey).
+ * rename the `oldKey` token, value preserved, in `opts.engine` only, else in BOTH engines present;
+ * no match returns the content unchanged, never null
  */
 export function renameKey(
   oldKey: string,
@@ -148,12 +139,8 @@ export function renameKey(
 }
 
 /**
- * Create-time INITIALIZATION of a note's write-once attrs (the "birth" set:
- * id/ctime/mtime/vtime…). For each DECLARED, BLANK key it fills the value via
- * setVal({ ifEmpty }): format-preserving, in whichever engine the note already uses
- * (auto-detected per key, so it deals with whatever attrs are given). Absent or
- * already-filled keys are skipped. Returns the content with every applicable seed
- * applied (never null).
+ * create-time seeding of write-once attrs (id/ctime/mtime/vtime…): fill each DECLARED, BLANK key,
+ * in whichever engine holds it; absent or already-filled keys are skipped
  */
 export function initAttrs(attrs: Record<string, string>, content: string): string {
   let out: string = content;
@@ -165,10 +152,8 @@ export function initAttrs(attrs: Record<string, string>, content: string): strin
 }
 
 /**
- * Change-only OVERWRITE of a note's declared attrs (the save / focus stamp set:
- * mtime, vtime…). For each DECLARED key (blank or filled) it writes the value via
- * setVal: format-preserving, in whichever engine the note already uses (auto-detected
- * per key). Absent keys are skipped (never injects). Null when nothing changed.
+ * OVERWRITE each DECLARED key, blank or filled, in whichever engine holds it (save and focus
+ * stamps: mtime, vtime…); absent keys are skipped, and null means nothing changed
  */
 export function setAttrs(attrs: Record<string, string>, content: string): string | null {
   let out: string = content;

@@ -1,14 +1,11 @@
-/** Timestamp formatting: a Date as the numeric text the caml/yaml timestamp reader reads back. */
+/** timestamp formatting: a Date as the numeric text the caml/yaml timestamp reader reads back */
 
 import { padZero } from './placeholder';
 
 
 /**
- * Format a Date per a token string, all LOCAL time and zero-padded:
- * `YYYY` `MM` `DD` `HH` `mm` `ss` `SSS`, plus `Z` (±HH:MM) and `ZZ` (±HHMM) for the
- * machine's utc offset. Other characters pass through, so `"YYYY-MM-DDTHH:mm:ssZ"` →
- * `2020-01-05T09:03:07+05:00`. Numeric forms only: they round-trip through the
- * caml/yaml timestamp reader (ISO 8601 / RFC 3339 / YAML 1.1).
+ * format a Date per a token string, all LOCAL time and zero-padded: `YYYY` `MM` `DD` `HH` `mm`
+ * `ss` `SSS`, plus `Z` (±HH:MM) and `ZZ` (±HHMM) for the utc offset; other characters pass through
  */
 export function formatDateTime(date: Date, format: string): string {
   const offMin: number = -date.getTimezoneOffset();  // minutes EAST of utc
@@ -27,8 +24,10 @@ export function formatDateTime(date: Date, format: string): string {
                .replace(/Z/g, `${offSign}${offHH}:${offMM}`);
 }
 
-/** The canonical caml timestamp, `YYYY-MM-DD HH:mm:ss ±HH:MM`: what the timestamp
- *  computes (ctime / mtime / vtime) stamp. */
+/**
+ * the canonical caml timestamp, `YYYY-MM-DD HH:mm:ss ±HH:MM`, of `d` (default now): what the
+ * timestamp computes (ctime / mtime / vtime) stamp
+ */
 export function formatTimestamp(d: Date = new Date()): string {
   return formatDateTime(d, 'YYYY-MM-DD HH:mm:ss Z');
 }

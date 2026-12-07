@@ -1,19 +1,17 @@
-/** Filename/body placeholder tokens: the `:date` / `:zettel` vocab, fill + regex conversion. */
+/** filename/body placeholder tokens: the `:date` / `:zettel` vocab, fill + regex conversion */
 
 import type { PlaceholderData } from '../types';
 import { CONST } from '../const';
 
 
-/**
- * Pad a number with a leading zero if < 10.
- */
+/** pad a number with a leading zero if < 10 */
 export function padZero(num: number): string {
   return (num < 10) ? '0' + num.toString() : num.toString();
 }
 
 /**
- * Convert a placeholder string to a regex pattern.
- * Replaces :id, :zettel, :date, :year, :month, :day, :hour, :minute, :second with patterns.
+ * convert a placeholder string to a regex: :id, :zettel, :date, :year, :month, :day, :hour,
+ * :minute and :second become patterns, and `kind` anchors it at the start or the end
  */
 export function convertPlaceholderToRegex(
   str: string,
@@ -38,13 +36,8 @@ export function convertPlaceholderToRegex(
 }
 
 /**
- * Fill placeholder data in a string.
- * Replaces :id, :zettel, :date, :year, :month, :day, :hour, :minute, :second with actual values.
- * (`:zettel` = the 14-digit zettelkasten timestamp `YYYYMMDDHHmmss`, second
- * resolution, so agent-speed note creation doesn't collide within a minute.)
- *
- * @param str - string with placeholders
- * @param data - data object with id and/or date
+ * fill :id, :zettel, :date, :year, :month, :day, :hour, :minute and :second in `str` from `data`
+ * (date default now); `:zettel` = the 14-digit zettelkasten timestamp `YYYYMMDDHHmmss`
  */
 export function fillPlaceholderData(str: string, data: PlaceholderData = {}): string {
   const now: Date = data.date || new Date();
@@ -69,13 +62,8 @@ export function fillPlaceholderData(str: string, data: PlaceholderData = {}): st
 }
 
 /**
- * Fill BODY placeholders: `:title` plus the date vocab (:zettel :date :year
- * :month :day :hour :minute :second), GLOBALLY: headings and repeated tokens all fill
- * (filenames use fillPlaceholderData, which replaces only the first
- * occurrence). Guards trailing letters (`:titlecase` stays literal) and
- * inserts the title via a replacer fn so `$`-sequences in titles stay
- * verbatim. `:id` is deliberately NOT filled; the durable id is stamped at
- * write-time, into the attr block only.
+ * fill BODY placeholders GLOBALLY: `:title` (verbatim, `$` included) plus the date vocab, with
+ * `:titlecase` left literal; `:id` is NOT filled: the write layer stamps it in the attr block
  */
 export function fillPlaceholderBody(body: string, title: string, date: Date = new Date()): string {
   const yyyy: string = String(date.getFullYear());

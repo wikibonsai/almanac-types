@@ -1,4 +1,4 @@
-/** Manifest parsing: doctype / attrtype definitions from TOML or YAML strings. */
+/** manifest parsing: doctype / attrtype definitions from TOML or YAML strings */
 
 import toml from '@iarna/toml';
 import * as yaml from 'js-yaml';
@@ -58,8 +58,10 @@ function finalizeDocTypeData(raw: Record<string, unknown>): DocTypeData {
 // doc types
 
 /**
- * Parse a doctype string directly.
- * No filesystem dependency; safe for browser/bundled environments.
+ * parse a doctype manifest string by `ext` (`.toml`, `.yaml`, `.yml`; any other gives no
+ * doctypes); no filesystem dependency, so safe for browser/bundled environments
+ *
+ * @throws TomlError or YAMLException when `content` does not parse
  */
 export function loadDocTypesFromString(content: string, ext: string): DocTypeData {
   return parseDocTypeString(content, ext);
@@ -84,8 +86,10 @@ function parseDocTypeString(content: string, ext: string): DocTypeData {
 // rel types
 
 /**
- * Parse a attrtype string directly.
- * No filesystem dependency; safe for browser/bundled environments.
+ * parse an attrtype manifest string by `ext` (`.toml`, `.yaml`, `.yml`; any other gives `{}`);
+ * no filesystem dependency, so safe for browser/bundled environments
+ *
+ * @throws TomlError or YAMLException when `content` does not parse
  */
 export function loadAttrTypesFromString(content: string, ext: string): AttrTypeData {
   return parseAttrTypeString(content, ext);

@@ -1,10 +1,6 @@
 /**
- * Is this a template file (`<templateDir>/<templatePrefix><name>.md`)? Stamping ids
- * or syncing titles in one corrupts the lines that new notes copy from it.
- *
- * Requires folder AND prefix AND `.md`: a README kept inside the template folder, or
- * a `t.`-prefixed file elsewhere, stays live. The folder matches as whole path
- * segments (`/template/` ≠ `/not-template/` ≠ `/templates/`).
+ * whether `path` is a template file (`<templateDir>/<templatePrefix><name>.md`): folder AND prefix
+ * AND `.md`, the folder matched as whole path segments (`/template/` ≠ `/templates/`)
  */
 export function isTemplate(path: string, templateDir: string, templatePrefix: string): boolean {
   if (!path.endsWith('.md')) return false;
