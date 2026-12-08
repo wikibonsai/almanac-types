@@ -45,7 +45,7 @@ export namespace CONST {
       ALPHABET: 'abcdefghijklmnopqrstuvwxyz0123456789',
       SIZE    : 6,
     },
-    /** the root doctype name: the semtree root and the resolve() fallback */
+    /** the root doctype name: the knowtree root and the resolve() fallback */
     NODETYPE: kernel.TERM.MODEL.DOC.$,
   };
 

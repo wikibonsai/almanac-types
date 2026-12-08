@@ -23,7 +23,7 @@ export interface DocOpts {
   emoji?: string;
   root?: string;
   attrs?: string[] | string;
-  /** this doctype's semtree node, in place of project()'s `indexPrefix + name`, then bare name */
+  /** this doctype's knowtree node, in place of project()'s `indexPrefix + name`, then bare name */
   pin?: string;
 }
 
@@ -34,7 +34,7 @@ export interface DocOptsIndex {
 
 /**
  * a parsed doctype manifest: flat doctype sections; the hierarchy is projected from a supplied
- * semtree (project() + actualAttrs), not carried here
+ * knowtree (project() + actualAttrs), not carried here
  */
 export interface DocTypeData {
   /** whether any doctype sets `attr` */

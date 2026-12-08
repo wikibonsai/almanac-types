@@ -7,7 +7,7 @@ import { actualAttrs } from '../../../src/lib/ontology/inherit';
 // "default applies to everything, overridable": every doctype implicitly inherits
 // the root type's attrs; its own list APPENDS (order: root first), and a `!attr`
 // entry EXCLUDES an inherited attr. Flat one-level rule for now; it generalizes to
-// the semtree-projected hierarchy when the dynamic ontology lands.
+// the knowtree-projected hierarchy when the dynamic ontology lands.
 describe('actual-attrs', () => {
 
   const types: DocOptsIndex = {

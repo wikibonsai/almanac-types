@@ -4,7 +4,7 @@
 [![underhood: no magic](https://underhood-badge.netlify.app/badges/code-only.svg)](https://underhood-badge.netlify.app)
 [![NPM package](https://img.shields.io/npm/v/@wikibonsai/almanac-types)](https://npmjs.org/package/@wikibonsai/almanac-types)
 
-`almanac-types` is a type system that reads doctypes (`t.doc.toml`) and attrtypes (`t.attr.toml`) with tree information ([`semtree`](https://github.com/wikibonsai/semtree)). Supports type resolution, affixes, placeholders, and validation. Both TOML and YAML manifest formats are accepted.
+`almanac-types` is a type system that reads doctypes (`t.doc.toml`) and attrtypes (`t.attr.toml`) with tree information ([`knowtree`](https://github.com/wikibonsai/knowtree)). Supports type resolution, affixes, placeholders, and validation. Both TOML and YAML manifest formats are accepted.
 
 📔 Check your types in your [🎋 WikiBonsai](https://github.com/wikibonsai/wikibonsai) knowledge layer.
 
@@ -233,7 +233,7 @@ Constants for consumers that want almanac's defaults instead of wiring their own
 - `CONST.FILES`: the manifests a vault may hold, in resolution order, each with its `format` and `ext`: `ATTRTYPE` (`t.attr.toml`, `t.attr.yaml`, `t.attr.yml`) and `DOCTYPE` (`t.doc.toml`, `t.doc.yaml`, `t.doc.yml`).
 - `CONST.DEFAULT.PATH`: the manifest paths: `ATTRTYPE` (`'./t.attr.toml'`) and `DOCTYPE` (`'./t.doc.toml'`).
 - `CONST.DEFAULT.ID`: the generated id's `ALPHABET` (lowercase alphanumerics) and `SIZE` (`6`), used for placeholder matching.
-- `CONST.DEFAULT.NODETYPE`: the root doctype name (`'doc'`): the semtree root and the `resolve()` fallback.
+- `CONST.DEFAULT.NODETYPE`: the root doctype name (`'doc'`): the knowtree root and the `resolve()` fallback.
 - `CASES`: the canonical display-list of `Case` values (re-exported from [`@wikibonsai/twine-utils`](https://github.com/wikibonsai/twine-utils)).
 
 ### Default manifests
@@ -277,7 +277,7 @@ const type: string = resolve(typeOpts, 'e.my-entry');
 project(parents: Record<string, string>, docTypeOpts: DocOptsIndex): Record<string, string[]>
 ```
 
-Projects the garden semtree onto the doctype registry: from a node-to-parent map, derive each registered doctype's ancestor CHAIN (nearest-first) among registered doctypes.
+Projects the garden knowtree onto the doctype registry: from a node-to-parent map, derive each registered doctype's ancestor CHAIN (nearest-first) among registered doctypes.
 
 - `parents`: node-to-parent filename map (from the tree).
 - `docTypeOpts`: the doctype map; only registered names appear in chains.
@@ -598,7 +598,7 @@ splitAttrs(': tags ::\n  - a\n  - b\n\n- [[x]]\n');
 blankAttrs(content: string): string
 ```
 
-LINE-PRESERVING attr removal: blanks the lines `splitAttrs` puts in the prefix instead of deleting them, so a line-numbered pass (such as a semtree update) stays accurate. Each blanked line keeps its line break. It also hides attr wikirefs from index-closure link following. An attr further down is body, so it stays.
+LINE-PRESERVING attr removal: blanks the lines `splitAttrs` puts in the prefix instead of deleting them, so a line-numbered pass (such as a knowtree update) stays accurate. Each blanked line keeps its line break. It also hides attr wikirefs from index-closure link following. An attr further down is body, so it stays.
 
 - `content`: the document text.
 - returns: the content with its attr block blanked, the line count preserved.

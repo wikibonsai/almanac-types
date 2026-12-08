@@ -301,7 +301,7 @@ describe('splitAttrs', () => {
 
 describe('blankAttrs', () => {
 
-  // line-preserving: semtree.update's lint reports line numbers, so attr lines blank in place
+  // line-preserving: knowtree.update's lint reports line numbers, so attr lines blank in place
   const testBlank = (cse: BlankCase) => (): void => {
     const blanked: string = blankAttrs(cse.content);
     assert.strictEqual(blanked, cse.expected);

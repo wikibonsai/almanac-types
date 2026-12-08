@@ -17,7 +17,7 @@ export interface ActualAttrsOpts {
 }
 
 /**
- * candidate semtree node filenames for a doctype, most-specific first: an explicit `pin`
+ * candidate knowtree node filenames for a doctype, most-specific first: an explicit `pin`
  * override, else `indexPrefix + name` (the index node, e.g. `i.book`), else the bare `name`
  */
 function pinCandidates(doctype: string, opts: DocOpts | undefined, indexPrefix: string): string[] {
@@ -25,7 +25,7 @@ function pinCandidates(doctype: string, opts: DocOpts | undefined, indexPrefix: 
 }
 
 /**
- * project a supplied semtree onto the doctype hierarchy: each doctype's chain of doctype
+ * project a supplied knowtree onto the doctype hierarchy: each doctype's chain of doctype
  * ancestors, root-most first and self last; a doctype with no node in the tree is just itself
  *
  * `parents` maps `nodeFilename -> parentFilename` over the WHOLE garden tree (the root maps to

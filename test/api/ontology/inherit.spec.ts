@@ -6,7 +6,7 @@ import { project, actualAttrs } from '../../../src/lib/ontology/inherit';
 import { validateInstanceAttrs } from '../../../src/lib/schema/validate';
 
 
-// Minimal dynamic ontology: the doctype hierarchy is PROJECTED from a supplied semtree
+// Minimal dynamic ontology: the doctype hierarchy is PROJECTED from a supplied knowtree
 // (a child->parent map of the garden), not a hand-authored type_tree. project() walks
 // the tree keeping only REGISTERED doctype ancestors; non-doctype intermediate nodes
 // contribute nothing. actualAttrs unions attrs along that chain (root `doc` applies
@@ -28,7 +28,7 @@ interface ActualAttrsCase {
 
 describe('inherit', () => {
 
-  describe('project (semtree -> doctype ancestry)', () => {
+  describe('project (knowtree -> doctype ancestry)', () => {
 
     const testProject = (cse: ProjectCase) => (): void => {
       assert.deepStrictEqual(project(cse.parents, cse.docTypeOpts)[cse.doctype], cse.expected);
@@ -41,7 +41,7 @@ describe('inherit', () => {
       scifi: { attrs: ['science-topics'] },
       index: { prefix: 'i.' },
     };
-    // garden semtree as nodeFilename -> parentFilename (root -> ''):
+    // garden knowtree as nodeFilename -> parentFilename (root -> ''):
     // i.garden > i.book > i.genre(NOT a doctype) > i.scifi
     const parents: Record<string, string> = {
       'i.garden': '',
