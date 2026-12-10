@@ -169,9 +169,7 @@ describe('contract: placeholders fill filenames and bodies, and match as pattern
         },
       }));
 
-      // bug: convertPlaceholderToRegex escapes only `.`, so the prefix `c++.` throws "Invalid
-      // regular expression"
-      it.skip('regex characters that would not compile match as their own text', testRegex({
+      it('regex characters that would not compile match as their own text', testRegex({
         str: 'c++.',
         kind: 'prefix',
         expected: {
@@ -180,9 +178,7 @@ describe('contract: placeholders fill filenames and bodies, and match as pattern
         },
       }));
 
-      // bug: convertPlaceholderToRegex escapes only `.`, so the prefix `(x) ` matches as a regex
-      // group
-      it.skip('a parenthesis pair matches as its own text, not as a group', testRegex({
+      it('a parenthesis pair matches as its own text, not as a group', testRegex({
         str: '(x) ',
         kind: 'prefix',
         expected: {

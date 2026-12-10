@@ -234,9 +234,7 @@ describe('contract: scaffold builds a new note from its doctype', () => {
       expected: { filename: 'dune.ref', attrs: {}, body: '', content: '' },
     }));
 
-    // bug: convertPlaceholderToRegex escapes only `.`, so the prefix `c++.` throws "Invalid regular
-    // expression"
-    it.skip('a prefix with regex characters goes on as its own text', testScaffold({
+    it('a prefix with regex characters goes on as its own text', testScaffold({
       docOpts: { prefix: 'c++.' },
       name: 'notes',
       expected: { filename: 'c++.notes', attrs: {}, body: '', content: '' },

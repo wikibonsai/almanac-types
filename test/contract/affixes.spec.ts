@@ -108,9 +108,7 @@ describe('contract: affixes go on once and come off again', () => {
       expected: { added: ':date.log', stripped: 'log' },
     }));
 
-    // bug: convertPlaceholderToRegex escapes only `.`, so the prefix `c++.` throws "Invalid regular
-    // expression"
-    it.skip('a prefix with regex characters is matched as its own text', testAffix({
+    it('a prefix with regex characters is matched as its own text', testAffix({
       name: 'c++.notes',
       prefix: 'c++.',
       expected: { added: 'c++.notes', stripped: 'notes' },

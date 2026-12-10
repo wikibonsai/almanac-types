@@ -1,5 +1,7 @@
 /** filename/body placeholder tokens: the `:date` / `:zettel` vocab, fill + regex conversion */
 
+import * as twine from '@wikibonsai/twine-utils';
+
 import type { IdFormat, PlaceholderData } from '../types';
 import { CONST } from '../const';
 
@@ -24,16 +26,17 @@ export function convertPlaceholderToRegex(
   const idAlphabet: string = idFormat.alphabet ?? CONST.DEFAULT.ID.ALPHABET;
   const idSize: number = idFormat.size ?? CONST.DEFAULT.ID.SIZE;
   const idPattern: string = '[' + idAlphabet + ']' + '{' + String(idSize) + '}';
-  let replacements: string = str.replace(/\./g, '\\.')
-                                .replace(/(?::id)/, idPattern)
-                                .replace(/(?::zettel)/, '\\d{14}(?!\\d)')
-                                .replace(/(?::date)/, '\\d{4}-\\d{2}-\\d{2}')
-                                .replace(/(?::year)/, '\\d{4}')
-                                .replace(/(?::month)/, '\\d{2}')
-                                .replace(/(?::day)/, '\\d{2}')
-                                .replace(/(?::hour)/, '\\d{2}')
-                                .replace(/(?::minute)/, '\\d{2}')
-                                .replace(/(?::second)/, '\\d{2}');
+  // the text around the tokens matches as written, regex characters included
+  const literal: string = twine.escapeRegex(str);
+  let replacements: string = literal.replace(/(?::id)/, idPattern)
+                                    .replace(/(?::zettel)/, '\\d{14}(?!\\d)')
+                                    .replace(/(?::date)/, '\\d{4}-\\d{2}-\\d{2}')
+                                    .replace(/(?::year)/, '\\d{4}')
+                                    .replace(/(?::month)/, '\\d{2}')
+                                    .replace(/(?::day)/, '\\d{2}')
+                                    .replace(/(?::hour)/, '\\d{2}')
+                                    .replace(/(?::minute)/, '\\d{2}')
+                                    .replace(/(?::second)/, '\\d{2}');
   replacements = kind === 'prefix' ? '^' + replacements : replacements;
   replacements = kind === 'suffix' ? replacements + '$' : replacements;
   return new RegExp(replacements);

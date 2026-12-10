@@ -197,17 +197,13 @@ describe('contract: a filename resolves to one doctype', () => {
       expected: 'doc',
     }));
 
-    // bug: convertPlaceholderToRegex escapes only `.`, so the prefix `c++.` throws "Invalid regular
-    // expression"
-    it.skip('a prefix with regex characters resolves by its own text', testResolve({
+    it('a prefix with regex characters resolves by its own text', testResolve({
       typeOpts: { cpp: { prefix: 'c++.' } },
       filename: 'c++.notes',
       expected: 'cpp',
     }));
 
-    // bug: convertPlaceholderToRegex escapes only `.`, so the prefix `(x) ` matches as a regex
-    // group
-    it.skip('a prefix with a parenthesis pair does not match as a group', testResolve({
+    it('a prefix with a parenthesis pair does not match as a group', testResolve({
       typeOpts: { todo: { prefix: '(x) ' } },
       filename: 'x note',
       expected: 'doc',
