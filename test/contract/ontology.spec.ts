@@ -16,6 +16,13 @@ interface ResolveCase {
   expected: string;
 }
 
+interface ResolveErrorCase {
+  typeOpts: almanac.DocOptsIndex;
+  filename: string;
+  idFormat?: almanac.IdFormat;
+  message: string;
+}
+
 interface ProjectCase {
   parents: Record<string, string>;
   typeOpts: almanac.DocOptsIndex;
@@ -87,6 +94,13 @@ describe('contract: a filename resolves to one doctype', () => {
         idFormat: cse.idFormat,
       }),
       cse.expected,
+    );
+  };
+
+  const testResolveError = (cse: ResolveErrorCase) => (): void => {
+    assert.throws(
+      () => almanac.resolve(cse.typeOpts, cse.filename, { idFormat: cse.idFormat }),
+      { message: cse.message },
     );
   };
 
@@ -218,12 +232,21 @@ describe('contract: a filename resolves to one doctype', () => {
       }),
     );
 
-    // bug: the `:id` placeholder matches CONST.DEFAULT.ID (6 lowercase alphanumerics), while ids
-    // are minted as 21 upper and lower alphanumerics
-    it.skip('with no id row settings an id placeholder prefix matches the default format', testResolve({
+    it('with no id row settings an id placeholder prefix matches the default format', testResolve({
       typeOpts: { note: { prefix: ':id-' } },
       filename: 'aBcDeFgHiJkLmNoPqRsT1-dune',
       expected: 'note',
+    }));
+
+  });
+
+  describe('error', () => {
+
+    it('an id row with an invalid size throws naming the setting and its value', testResolveError({
+      typeOpts: { note: { prefix: ':id-' } },
+      filename: 'dune',
+      idFormat: { size: 0 },
+      message: 'resolveIdFormat: id size 0 must be an integer above 0',
     }));
 
   });

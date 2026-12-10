@@ -128,9 +128,7 @@ describe('contract: compute gives a value to each attr the registry covers', () 
       expected: {},
     }));
 
-    // bug: with no alphabet, an id is minted from nanoid's url-safe set (`_` and `-` included), not
-    // ID_ALPHABET
-    it.skip(
+    it(
       'an id row with no settings mints from the default alphabet at the default size',
       testComputeShape({
         attrTypes: { id: { compute: 'id' } },
@@ -152,8 +150,7 @@ describe('contract: compute gives a value to each attr the registry covers', () 
       message: 'compute: invalid date',
     }));
 
-    // bug: compute drops a junk id setting (`size = "12"`) silently and mints with the default
-    it.skip(
+    it(
       'an id row whose alphabet is not text throws naming the setting and its value',
       testComputeError({
         attrTypes: { id: { compute: 'id', alphabet: 5 as unknown as string } },
@@ -162,8 +159,7 @@ describe('contract: compute gives a value to each attr the registry covers', () 
       }),
     );
 
-    // bug: compute drops a junk id setting (`size = "12"`) silently and mints with the default
-    it.skip('an id row whose size is text throws naming the setting and its value', testComputeError({
+    it('an id row whose size is text throws naming the setting and its value', testComputeError({
       attrTypes: { id: { compute: 'id', size: '12' as unknown as number } },
       ctx: {},
       message: 'resolveIdFormat: id size "12" must be an integer above 0',
@@ -185,9 +181,7 @@ describe('contract: an id is minted from an alphabet at a size', () => {
 
   describe('happy path', () => {
 
-    // bug: with no alphabet, an id is minted from nanoid's url-safe set (`_` and `-` included), not
-    // ID_ALPHABET
-    it.skip('with no format, 21 characters from the default alphabet', testGenerateId({
+    it('with no format, 21 characters from the default alphabet', testGenerateId({
       expected: ID_21,
     }));
 
@@ -200,9 +194,7 @@ describe('contract: an id is minted from an alphabet at a size', () => {
 
   describe('edge', () => {
 
-    // bug: with no alphabet, an id is minted from nanoid's url-safe set (`_` and `-` included), not
-    // ID_ALPHABET
-    it.skip('an empty alphabet means the default alphabet, at the size given', testGenerateId({
+    it('an empty alphabet means the default alphabet, at the size given', testGenerateId({
       format: { alphabet: '', size: 5 },
       expected: /^[A-Za-z0-9]{5}$/,
     }));
@@ -211,8 +203,7 @@ describe('contract: an id is minted from an alphabet at a size', () => {
 
   describe('error', () => {
 
-    // bug: generateId does not check its settings, so a size of 0 mints an empty id
-    it.skip('a size of 0 throws naming the setting and its value', () => {
+    it('a size of 0 throws naming the setting and its value', () => {
       assert.throws(
         () => almanac.generateId({ size: 0 }),
         { message: 'resolveIdFormat: id size 0 must be an integer above 0' },

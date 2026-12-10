@@ -335,9 +335,12 @@ describe('compute', () => {
 
     });
 
-    it('failure: an id row with junk params falls back to the defaults', () => {
+    it('failure: an id row with junk params throws naming the setting', () => {
       const row: AttrType = { compute: 'id', size: '12', alphabet: 3 } as unknown as AttrType;
-      assert.match(compute({ id: row }, {}).id, /^[A-Za-z0-9_-]{21}$/);
+      assert.throws(
+        () => compute({ id: row }, {}),
+        { message: 'resolveIdFormat: id alphabet 3 must be a string of 1 to 256 characters' },
+      );
     });
 
     it('failure: a null row is skipped', () => {

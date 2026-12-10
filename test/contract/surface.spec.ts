@@ -141,9 +141,7 @@ describe('contract: the package constants hold these values', () => {
       });
     });
 
-    // bug: CONST.DEFAULT.ID holds a second id format (6 lowercase alphanumerics) that only the
-    // `:id` placeholder uses
-    it.skip('CONST.DEFAULT holds the manifest paths and the root doctype', () => {
+    it('CONST.DEFAULT holds the manifest paths and the root doctype', () => {
       assert.deepStrictEqual(almanac.CONST.DEFAULT, {
         PATH: { ATTRTYPE: './t.attr.toml', DOCTYPE: './t.doc.toml' },
         NODETYPE: 'doc',

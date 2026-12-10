@@ -6,7 +6,7 @@
  */
 
 import * as yaml from 'js-yaml';
-import { customAlphabet, nanoid } from 'nanoid';
+import { customAlphabet } from 'nanoid';
 
 import * as caml from '@wikibonsai/caml';
 import type * as trug from '@wikibonsai/trug-config';
@@ -26,13 +26,6 @@ export const ID_ALPHABET: string = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqr
 export const ID_SIZE: number = 21;
 /** nanoid's customAlphabet mints evenly from at most this many characters */
 const MAX_ALPHABET: number = 256;
-
-/** mint a nanoid from `alphabet` (empty → nanoid's default) at `size` (default ID_SIZE) */
-export function generateId(opts: IdFormat = {}): string {
-  const size: number = opts.size ?? ID_SIZE;
-  const alphabet: string = opts.alphabet ?? '';
-  return (alphabet.length > 0) ? customAlphabet(alphabet, size)() : nanoid(size);
-}
 
 /** one engine's id as written: its value texts (none when blank or absent, several for a list) */
 interface IdTexts {
@@ -95,6 +88,12 @@ export function resolveIdFormat(settings: IdFormat = {}): ResolvedIdFormat {
     alphabet: (alphabet === undefined || alphabet === '') ? ID_ALPHABET : alphabet,
     size: (settings.size === undefined) ? ID_SIZE : settings.size,
   };
+}
+
+/** mint a nanoid in the format `settings` resolve to (resolveIdFormat) */
+export function generateId(settings?: IdFormat): string {
+  const format: ResolvedIdFormat = resolveIdFormat(settings);
+  return customAlphabet(format.alphabet, format.size)();
 }
 
 /**

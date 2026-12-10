@@ -506,11 +506,11 @@ describe('almanac-types', () => {
         rejects: [],
       }));
 
-      it('converts :id placeholder', testRegex({
+      it('converts :id placeholder to the default id format when no id format is given', testRegex({
         str: ':id-',
         kind: 'prefix',
-        matches: ['abc123-'],
-        rejects: [],
+        matches: ['aBcDeFgHiJkLmNoPqRsT1-'],
+        rejects: ['abc123-'],
       }));
 
       it('escapes all dots in pattern', testRegex({

@@ -91,9 +91,7 @@ describe('contract: placeholders fill filenames and bodies, and match as pattern
         },
       }));
 
-      // bug: the `:id` placeholder matches CONST.DEFAULT.ID (6 lowercase alphanumerics), while ids
-      // are minted as 21 upper and lower alphanumerics
-      it.skip('an id matches the default id alphabet at the default size', testRegex({
+      it('an id matches the default id alphabet at the default size', testRegex({
         str: ':id.',
         kind: 'prefix',
         expected: {
@@ -126,9 +124,7 @@ describe('contract: placeholders fill filenames and bodies, and match as pattern
         },
       }));
 
-      // bug: the `:id` alphabet goes into a regex character class unescaped, so `-`, `]`, `\` and
-      // `^` break the pattern
-      it.skip('an id from an alphabet holding - and _ matches those characters', testRegex({
+      it('an id from an alphabet holding - and _ matches those characters', testRegex({
         str: ':id',
         kind: 'prefix',
         idFormat: { alphabet: 'a-_', size: 3 },
@@ -139,9 +135,7 @@ describe('contract: placeholders fill filenames and bodies, and match as pattern
         },
       }));
 
-      // bug: the `:id` alphabet goes into a regex character class unescaped, so `-`, `]`, `\` and
-      // `^` break the pattern
-      it.skip('an id from an alphabet holding ], \\ and ^ matches those characters', testRegex({
+      it('an id from an alphabet holding ], \\ and ^ matches those characters', testRegex({
         str: ':id',
         kind: 'prefix',
         idFormat: { alphabet: ']\\^', size: 3 },
@@ -191,9 +185,7 @@ describe('contract: placeholders fill filenames and bodies, and match as pattern
 
     describe('error', () => {
 
-      // bug: an id setting nanoid cannot mint from (`size = 0`) is not checked, so the `:id`
-      // pattern is built from it instead of throwing
-      it.skip('an id size of 0 throws naming the setting and its value', () => {
+      it('an id size of 0 throws naming the setting and its value', () => {
         assert.throws(
           () => almanac.convertPlaceholderToRegex(':id', 'prefix', { size: 0 }),
           { message: 'resolveIdFormat: id size 0 must be an integer above 0' },

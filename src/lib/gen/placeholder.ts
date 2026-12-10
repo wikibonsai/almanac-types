@@ -2,8 +2,8 @@
 
 import * as twine from '@wikibonsai/twine-utils';
 
-import type { IdFormat, PlaceholderData } from '../types';
-import { CONST } from '../const';
+import { resolveIdFormat } from '../attr/id';
+import type { IdFormat, PlaceholderData, ResolvedIdFormat } from '../types';
 
 
 /** pad a number with a leading zero if < 10 */
@@ -15,17 +15,18 @@ export function padZero(num: number): string {
  * convert a placeholder string to a regex: :id, :zettel, :date, :year, :month, :day, :hour,
  * :minute and :second become patterns, and `kind` anchors it at the start or the end
  *
- * `:id` matches `idFormat.alphabet` (default CONST.DEFAULT.ID.ALPHABET) at `idFormat.size`
- * (default CONST.DEFAULT.ID.SIZE)
+ * `:id` matches the format `idFormat` resolves to (resolveIdFormat: ID_ALPHABET at ID_SIZE when
+ * it sets neither)
  */
 export function convertPlaceholderToRegex(
   str: string,
   kind: 'prefix' | 'suffix',
-  idFormat: IdFormat = {},
+  idFormat?: IdFormat,
 ): RegExp {
-  const idAlphabet: string = idFormat.alphabet ?? CONST.DEFAULT.ID.ALPHABET;
-  const idSize: number = idFormat.size ?? CONST.DEFAULT.ID.SIZE;
-  const idPattern: string = '[' + idAlphabet + ']' + '{' + String(idSize) + '}';
+  const format: ResolvedIdFormat = resolveIdFormat(idFormat);
+  // inside a character class, `\`, `]`, `^` and `-` are the characters that need escaping
+  const idClass: string = format.alphabet.replace(/[\\\]^-]/g, '\\$&');
+  const idPattern: string = '[' + idClass + ']' + '{' + String(format.size) + '}';
   // the text around the tokens matches as written, regex characters included
   const literal: string = twine.escapeRegex(str);
   let replacements: string = literal.replace(/(?::id)/, idPattern)

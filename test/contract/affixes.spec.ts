@@ -99,9 +99,7 @@ describe('contract: affixes go on once and come off again', () => {
       }),
     );
 
-    // bug: the `:id` placeholder matches CONST.DEFAULT.ID (6 lowercase alphanumerics), while ids
-    // are minted as 21 upper and lower alphanumerics
-    it.skip('with no id row settings an id placeholder prefix matches the default format', testAffix({
+    it('with no id row settings an id placeholder prefix matches the default format', testAffix({
       name: 'aBcDeFgHiJkLmNoPqRsT1-dune',
       prefix: ':id-',
       expected: { added: 'aBcDeFgHiJkLmNoPqRsT1-dune', stripped: 'dune' },
@@ -118,6 +116,17 @@ describe('contract: affixes go on once and come off again', () => {
       prefix: 'c++.',
       expected: { added: 'c++.notes', stripped: 'notes' },
     }));
+
+  });
+
+  describe('error', () => {
+
+    it('an id row with an invalid size throws naming the setting and its value', () => {
+      assert.throws(
+        () => almanac.addAffixes('dune', ':id-', undefined, { size: 0 }),
+        { message: 'resolveIdFormat: id size 0 must be an integer above 0' },
+      );
+    });
 
   });
 
@@ -206,6 +215,15 @@ describe('contract: a filename shows which affix it carries', () => {
       }),
     );
 
+    it(
+      'with no id row settings an id placeholder prefix comes off a default format id',
+      testHasAffix({
+        typeOpts: { note: { prefix: ':id-' } },
+        filename: 'aBcDeFgHiJkLmNoPqRsT1-dune',
+        expected: ['dune', 'aBcDeFgHiJkLmNoPqRsT1-dune'],
+      }),
+    );
+
     it('a prefix goes before a suffix; only the prefix comes off', testHasAffix({
       filename: 'bk.dune.ref',
       expected: ['dune.ref', 'bk.dune.ref'],
@@ -227,6 +245,17 @@ describe('contract: a filename shows which affix it carries', () => {
       filename: 'bk.dune',
       expected: ['bk.dune', 'bk.dune'],
     }));
+
+  });
+
+  describe('error', () => {
+
+    it('an id row with an invalid size throws naming the setting and its value', () => {
+      assert.throws(
+        () => almanac.hasAffix({ note: { prefix: ':id-' } }, 'dune', { size: 0 }),
+        { message: 'resolveIdFormat: id size 0 must be an integer above 0' },
+      );
+    });
 
   });
 

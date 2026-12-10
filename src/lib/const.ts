@@ -3,7 +3,7 @@
 import * as kernel from '@wikibonsai/kernel-contract';
 import type * as trug from '@wikibonsai/trug-config';
 
-/** package constants: manifest filenames, default paths, generated-id format, root doctype */
+/** package constants: manifest filenames, default paths, root doctype */
 export namespace CONST {
 
   /** the manifest filename a new vault writes */
@@ -29,21 +29,15 @@ export namespace CONST {
     ],
   };
 
-  /** default manifest paths, generated-id format, and root doctype name */
+  /** default manifest paths and root doctype name */
   export const DEFAULT: {
     PATH: { ATTRTYPE: string, DOCTYPE: string },
-    ID: { ALPHABET: string, SIZE: number },
     NODETYPE: string,
   } = {
     /** the manifest paths, relative to the vault root */
     PATH: {
       ATTRTYPE: `./${FILE.ATTRTYPE}`,
       DOCTYPE : `./${FILE.DOCTYPE}`,
-    },
-    /** the alphabet and length of a generated id */
-    ID: {
-      ALPHABET: 'abcdefghijklmnopqrstuvwxyz0123456789',
-      SIZE    : 6,
     },
     /** the root doctype name: the knowtree root and the resolve() fallback */
     NODETYPE: kernel.TERM.MODEL.DOC.$,

@@ -21,7 +21,7 @@ export interface ComputeContext {
  * (`id = { compute = "id", size = 21 }`); all optional, so a row IS the opts
  */
 export interface ComputeOpts {
-  /** nanoid alphabet (id); empty/absent → nanoid's url-safe default */
+  /** nanoid alphabet (id); absent or empty → ID_ALPHABET (resolveIdFormat) */
   alphabet?: string;
   /** nanoid length (id); absent → ID_SIZE */
   size?: number;
@@ -41,11 +41,8 @@ function computeTimestamp(ctx: ComputeContext): string | undefined {
 }
 
 function computeId(_ctx: ComputeContext, opts?: ComputeOpts): string {
-  // rows come from user toml, so junk params (`size = "12"`) are possible
-  const size: number | undefined = (typeof opts?.size === 'number') ? opts.size : undefined;
-  const alphabet: string | undefined =
-    (typeof opts?.alphabet === 'string') ? opts.alphabet : undefined;
-  return generateId({ alphabet, size });
+  // the row is the id settings; a junk param (`size = "12"`) throws from resolveIdFormat
+  return generateId(opts);
 }
 
 /**

@@ -61,9 +61,9 @@ export interface AttrType {
   target?: string;
   color?: string;
   directional?: boolean;
-  /** nanoid custom alphabet (`compute = "id"`); empty/absent → url-safe default */
+  /** nanoid custom alphabet (`compute = "id"`); absent or empty → ID_ALPHABET */
   alphabet?: string;
-  /** nanoid length (`compute = "id"`); absent → 21 */
+  /** nanoid length (`compute = "id"`); absent → ID_SIZE */
   size?: number;
 }
 

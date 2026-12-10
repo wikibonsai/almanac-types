@@ -100,7 +100,7 @@ Each value is an `AttrType` (the `name` is the map key, so it isn't a field):
 - **`target`**: (optional) constrains which doctype this attr can point to. String, e.g. `author` targets `person`.
 - **`color`**: (optional) display color. Hex string.
 - **`directional`**: (optional) whether the relation is directional. Boolean.
-- **`size`** / **`alphabet`**: (optional) compute params for `compute = "id"`: nanoid length (default 21) and custom alphabet (default url-safe). The pattern generalizes: each compute-function's params are sibling keys on its row.
+- **`size`** / **`alphabet`**: (optional) compute params for `compute = "id"`: nanoid length (default `ID_SIZE`, 21) and custom alphabet (default `ID_ALPHABET`, upper and lower alphanumerics); `resolveIdFormat()` reads them and throws on a setting nanoid cannot mint from. The pattern generalizes: each compute-function's params are sibling keys on its row.
 
 ### Generated names (stem)
 
@@ -232,7 +232,6 @@ Constants for consumers that want almanac's defaults instead of wiring their own
 - `CONST.FILE`: the manifest filename a new vault writes, per type: `ATTRTYPE` (`'t.attr.toml'`) and `DOCTYPE` (`'t.doc.toml'`).
 - `CONST.FILES`: the manifests a vault may hold, in resolution order, each with its `format` and `ext`: `ATTRTYPE` (`t.attr.toml`, `t.attr.yaml`, `t.attr.yml`) and `DOCTYPE` (`t.doc.toml`, `t.doc.yaml`, `t.doc.yml`).
 - `CONST.DEFAULT.PATH`: the manifest paths: `ATTRTYPE` (`'./t.attr.toml'`) and `DOCTYPE` (`'./t.doc.toml'`).
-- `CONST.DEFAULT.ID`: the generated id's `ALPHABET` (lowercase alphanumerics) and `SIZE` (`6`), used for placeholder matching.
 - `CONST.DEFAULT.NODETYPE`: the root doctype name (`'doc'`): the knowtree root and the `resolve()` fallback.
 - `CASES`: the canonical display-list of `Case` values (re-exported from [`@wikibonsai/twine-utils`](https://github.com/wikibonsai/twine-utils)).
 
@@ -723,10 +722,11 @@ The canonical caml timestamp (`YYYY-MM-DD HH:mm:ss ±HH:MM`, local time with utc
 generateId(opts?: IdFormat): string
 ```
 
-Generates a nanoid.
+Generates a nanoid in the format the settings resolve to (see `resolveIdFormat()`).
 
-- `opts`: `alphabet` (custom alphabet; absent means nanoid's url-safe default) and `size` (length; absent means 21).
+- `opts`: `alphabet` (absent or empty means `ID_ALPHABET`) and `size` (absent means `ID_SIZE`); the id attrtype row is accepted as is.
 - returns: the generated id string.
+- throws: what `resolveIdFormat()` throws for a setting nanoid cannot mint from.
 
 #### `openAttrKey()`
 
@@ -779,6 +779,7 @@ Splits a filename into its unaffixed base and the affix that matched.
 - `filename`: the name to test.
 - `idFormat`: the id row's settings a `:id` placeholder matches by.
 - returns: `[unfixed, affixed]`, e.g. `['my-entry', 'e.']` for `'e.my-entry'`.
+- throws: what `resolveIdFormat()` throws for a setting nanoid cannot mint from.
 
 #### `addAffixes()`
 
@@ -793,6 +794,7 @@ Adds affixes to a filename (skipping any already present; placeholder affixes ma
 - `suffix`: the suffix to apply, if any.
 - `idFormat`: the id row's settings a `:id` placeholder matches by.
 - returns: the affixed filename, e.g. `'e.my-entry'`.
+- throws: what `resolveIdFormat()` throws for a setting nanoid cannot mint from.
 
 #### `stripAffixes()`
 
@@ -807,6 +809,7 @@ Strips affixes from a filename using placeholder-aware regexes.
 - `suffix`: the suffix to strip, if any.
 - `idFormat`: the id row's settings a `:id` placeholder matches by.
 - returns: the bare name, e.g. `'my-entry'`.
+- throws: what `resolveIdFormat()` throws for a setting nanoid cannot mint from.
 
 ### Placeholders (API)
 
@@ -831,8 +834,9 @@ Converts a placeholder pattern into a matching regex (`:id`, `:zettel`, and the 
 
 - `str`: the affix pattern, e.g. `':date.'`.
 - `kind`: anchor at the start (`prefix`) or end (`suffix`).
-- `idFormat`: the `:id` pattern's `alphabet` and `size` (defaults: `CONST.DEFAULT.ID.ALPHABET` / `CONST.DEFAULT.ID.SIZE`).
+- `idFormat`: the `:id` pattern's `alphabet` and `size`, resolved through `resolveIdFormat()` (defaults `ID_ALPHABET` / `ID_SIZE`); each alphabet character matches as itself, `-`, `]`, `\` and `^` included.
 - returns: the compiled regex, e.g. `/^\d{4}-\d{2}-\d{2}\./`.
+- throws: what `resolveIdFormat()` throws for a setting nanoid cannot mint from.
 
 #### `fillPlaceholderData()`
 
