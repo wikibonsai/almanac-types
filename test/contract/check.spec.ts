@@ -52,6 +52,23 @@ describe('contract: check reports what is wrong with the manifests', () => {
       }),
     );
 
+    it('an id row carrying every key an attrtype row takes finds nothing', testCheck({
+      attrData: {
+        id: {
+          type: 'string',
+          sync: 'id',
+          compute: 'id',
+          case: 'none',
+          target: 'note',
+          color: '#ffffff',
+          directional: false,
+          alphabet: 'abc',
+          size: 3,
+        },
+      },
+      expected: { errors: [], warnings: [] },
+    }));
+
   });
 
   describe('edge', () => {
@@ -59,6 +76,11 @@ describe('contract: check reports what is wrong with the manifests', () => {
     it('a skipped id row check leaves the id row unread', testCheck({
       attrData: { id: { type: 'string', compute: 'id', size: 0 } },
       opts: { skip: ['id-row'] },
+      expected: { errors: [], warnings: [] },
+    }));
+
+    it('an unknown key on an id row that does not compute an id is not an id setting', testCheck({
+      attrData: { id: { type: 'string', lenght: 4 } as unknown as almanac.AttrType },
       expected: { errors: [], warnings: [] },
     }));
 
@@ -278,6 +300,46 @@ describe('contract: check reports what is wrong with the manifests', () => {
         },
       }),
     );
+
+    it(
+      'an id row with a key an id row does not take is an error naming the key and the keys it takes',
+      testCheck({
+        attrData: {
+          id: { type: 'string', compute: 'id', lenght: 4 } as unknown as almanac.AttrType,
+        },
+        expected: {
+          errors: [
+            {
+              rule: 'id-setting',
+              message: 'id row key "lenght" is not one an id row takes:'
+                     + ' type, sync, compute, case, target, color, directional, alphabet, size',
+            },
+          ],
+          warnings: [],
+        },
+      }),
+    );
+
+    it('each key an id row does not take is its own error, in the row\'s order', testCheck({
+      attrData: {
+        id: { compute: 'id', lenght: 4, alphabett: 'ab' } as unknown as almanac.AttrType,
+      },
+      expected: {
+        errors: [
+          {
+            rule: 'id-setting',
+            message: 'id row key "lenght" is not one an id row takes:'
+                   + ' type, sync, compute, case, target, color, directional, alphabet, size',
+          },
+          {
+            rule: 'id-setting',
+            message: 'id row key "alphabett" is not one an id row takes:'
+                   + ' type, sync, compute, case, target, color, directional, alphabet, size',
+          },
+        ],
+        warnings: [],
+      },
+    }));
 
     it('a doctype prefix holding an invalid filename character', testCheck({
       docData: { types: { index: { prefix: '[' } } },

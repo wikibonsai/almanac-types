@@ -58,9 +58,24 @@ export function validateSyncPairs(attrData: AttrTypeData): CheckResult {
   return result;
 }
 
+/** the keys an attrtype row takes: every AttrType field, which the type holds this map to */
+const ATTRTYPE_KEYS: Record<keyof AttrType, true> = {
+  type: true,
+  sync: true,
+  compute: true,
+  case: true,
+  target: true,
+  color: true,
+  directional: true,
+  alphabet: true,
+  size: true,
+};
+
 /**
  * error on an id row whose `alphabet` or `size` is not an id format: the reason resolveIdFormat
- * throws with (idFormatFault), as a finding the user can fix
+ * throws with (idFormatFault), as a finding the user can fix; and, when the row computes an id,
+ * on each key an attrtype row does not take (`lenght = 4`), since resolveIdFormat reads only the
+ * keys it knows and would mint by the default format in silence
  */
 export function validateIdRow(attrData: AttrTypeData): CheckResult {
   const result: CheckResult = empty();
@@ -69,6 +84,17 @@ export function validateIdRow(attrData: AttrTypeData): CheckResult {
   const fault: string | undefined = idFormatFault(row);
   if (fault !== undefined) {
     result.errors.push({ rule: 'id-setting', message: fault });
+  }
+  if (row.compute === 'id') {
+    const known: string = Object.keys(ATTRTYPE_KEYS).join(', ');
+    for (const key of Object.keys(row)) {
+      if (!Object.prototype.hasOwnProperty.call(ATTRTYPE_KEYS, key)) {
+        result.errors.push({
+          rule: 'id-setting',
+          message: `id row key ${JSON.stringify(key)} is not one an id row takes: ${known}`,
+        });
+      }
+    }
   }
   return result;
 }
