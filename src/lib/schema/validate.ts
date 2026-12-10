@@ -64,10 +64,14 @@ export function validateDocTypeAttrs(docData: DocTypeData, attrData: AttrTypeDat
     const attrs: unknown = opts.attrs;
     if (!attrs || !Array.isArray(attrs)) continue;
     for (const attr of attrs) {
-      if (typeof attr === 'string' && !attrNames.has(attr)) {
+      // a `!name` entry excludes an inherited attr; the attr it names is the one to look up
+      const name: unknown = (typeof attr === 'string' && attr.startsWith('!'))
+                          ? attr.slice(1)
+                          : attr;
+      if (typeof name === 'string' && !attrNames.has(name)) {
         result.warnings.push({
           rule: 'attr-unknown',
-          message: `Doctype "${key}" references attr "${attr}" which is not in attrtype types`,
+          message: `Doctype "${key}" references attr "${name}" which is not in attrtype types`,
         });
       }
     }

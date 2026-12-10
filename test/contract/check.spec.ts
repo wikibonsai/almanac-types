@@ -93,9 +93,7 @@ describe('contract: check reports what is wrong with the manifests', () => {
       expected: { errors: [], warnings: [] },
     }));
 
-    // bug: check looks up a `!author` exclusion as an attr named "!author", so it warns that the
-    // attr is unknown
-    it.skip('an excluded attr that is an attrtype finds nothing', testCheck({
+    it('an excluded attr that is an attrtype finds nothing', testCheck({
       docData: { types: { scifi: { attrs: ['!author', 'topics'] } } },
       attrData: { author: {}, topics: {} },
       expected: { errors: [], warnings: [] },
