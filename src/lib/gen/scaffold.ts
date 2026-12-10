@@ -11,6 +11,7 @@ import type { AttrValue, CamlFormat } from '../attr/dump';
 import { splitAttrs } from '../attr/split';
 import { frontmatterYaml } from '../attr/yaml';
 import { addAffixes } from '../ontology/affix';
+import { filenameCharFaults } from '../ontology/filename';
 import { fillPlaceholderData } from './placeholder';
 import type { DocOpts, IdFormat, PlaceholderData } from '../types';
 
@@ -126,13 +127,20 @@ function splitTemplateAttrs(template: string): TemplateSplit {
  *
  * `name` is the new note's base name, caller-normalized
  *
- * @throws Error when `scaffoldOpts.attrs` gives `id`, or the template frontmatter is malformed
+ * @throws Error when the doctype's prefix, suffix or stem holds a character a filename can't
+ * (filenameCharFaults), `scaffoldOpts.attrs` gives `id`, the template frontmatter is malformed,
+ * or `scaffoldOpts.placeholder.date` is an invalid date
  */
 export function scaffold(
   docOpts: DocOpts,
   name: string,
   scaffoldOpts: ScaffoldOpts = {},
 ): ScaffoldResult {
+  // a doctype whose filename text is not a filename is bad config: no filename is built from it
+  const faults: string[] = filenameCharFaults(docOpts);
+  if (faults.length > 0) {
+    throw new Error(`scaffold: ${faults[0]}`);
+  }
   const placeholder: PlaceholderData = scaffoldOpts.placeholder ?? {};
   const { templateBody, title }: ScaffoldOpts = scaffoldOpts;
   const filename: string = fillPlaceholderData(

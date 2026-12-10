@@ -1,6 +1,7 @@
 import type { DocOpts, DocOptsIndex, IdFormat } from '../types';
 import { CONST } from '../const';
 import { convertPlaceholderToRegex } from '../gen/placeholder';
+import { filenameCharFaults } from './filename';
 
 
 /** what resolve reads beyond the filename: the file's place and attrs, and the id row's settings */
@@ -22,6 +23,9 @@ export interface ResolveOpts {
  * no doctypes or no match gives CONST.DEFAULT.NODETYPE
  *
  * `typeOpts` holds doctypes only, not kinds; `filename` comes without its extension
+ *
+ * @throws Error when a doctype's prefix, suffix or stem holds a character a filename can't
+ * (filenameCharFaults), before any prefix is matched
  */
 export function resolve(
   typeOpts: DocOptsIndex,
@@ -34,6 +38,13 @@ export function resolve(
     return CONST.DEFAULT.NODETYPE;
   }
   const entries: [string, DocOpts][] = Object.entries(typeOpts);
+  // a doctype whose filename text is not a filename is bad config: nothing resolves by it
+  for (const [type, opts] of entries) {
+    const faults: string[] = filenameCharFaults(opts, type);
+    if (faults.length > 0) {
+      throw new Error(`resolve: ${faults[0]}`);
+    }
+  }
   // prefix check (highest precedence): any doctype's prefix beats every attr or path match
   for (const [type, opts] of entries) {
     if (opts.prefix) {

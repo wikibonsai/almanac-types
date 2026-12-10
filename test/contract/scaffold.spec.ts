@@ -307,9 +307,7 @@ describe('contract: scaffold builds a new note from its doctype', () => {
       );
     });
 
-    // bug: scaffold() builds the filename with the invalid character in it (prefix "[" gives
-    // "[dune")
-    it.skip(
+    it(
       'a doctype prefix holding an invalid filename character throws before the filename is built',
       () => {
         assert.throws(
@@ -322,9 +320,7 @@ describe('contract: scaffold builds a new note from its doctype', () => {
       },
     );
 
-    // bug: scaffold() builds the filename with the invalid character in it (prefix "[" gives
-    // "[dune")
-    it.skip('a doctype stem holding an invalid filename character throws', () => {
+    it('a doctype stem holding an invalid filename character throws', () => {
       assert.throws(
         () => almanac.scaffold({ stem: 'log:' }, 'dune'),
         {

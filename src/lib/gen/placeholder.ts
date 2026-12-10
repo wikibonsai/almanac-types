@@ -6,6 +6,10 @@ import { resolveIdFormat } from '../attr/id';
 import type { IdFormat, PlaceholderData, ResolvedIdFormat } from '../types';
 
 
+/** the filename placeholder tokens; the `:` marks a token, so it is not text the filename holds */
+export const PLACEHOLDER_TOKENS: readonly string[] =
+  [':id', ':zettel', ':date', ':year', ':month', ':day', ':hour', ':minute', ':second'];
+
 /** pad a number with a leading zero if < 10 */
 export function padZero(num: number): string {
   return (num < 10) ? '0' + num.toString() : num.toString();

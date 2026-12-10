@@ -249,6 +249,26 @@ describe('contract: a filename resolves to one doctype', () => {
       message: 'resolveIdFormat: id size 0 must be an integer above 0',
     }));
 
+    it(
+      'a doctype prefix holding an invalid filename character throws before any prefix is matched',
+      testResolveError({
+        typeOpts: { note: { prefix: '[' } },
+        filename: 'dune',
+        message: 'resolve: doctype "note": its prefix "[" contains "[",'
+               + ' an invalid filename character',
+      }),
+    );
+
+    it(
+      'a doctype suffix holding an invalid filename character throws, though no suffix is matched',
+      testResolveError({
+        typeOpts: { note: { suffix: ']' } },
+        filename: 'dune',
+        message: 'resolve: doctype "note": its suffix "]" contains "]",'
+               + ' an invalid filename character',
+      }),
+    );
+
   });
 
 });

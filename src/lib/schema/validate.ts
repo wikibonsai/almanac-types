@@ -1,6 +1,7 @@
 /** manifest validation: internal-consistency checks over doctype + attrtype data */
 
 import { ID_ATTR, fitsIdFormat, idFormatFault, resolveIdFormat } from '../attr/id';
+import { filenameCharFaults } from '../ontology/filename';
 import type { DocTypeData, AttrTypeData, AttrType, ResolvedIdFormat } from '../types';
 
 /** one finding: the `rule` it breaks and a readable `message` */
@@ -15,7 +16,10 @@ export interface CheckResult {
   warnings: CheckMessage[];
 }
 
-/** check's options: `skip` lists validators to leave out (`sync-pairs`, `doctype-attrs`) */
+/**
+ * check's options: `skip` lists validators to leave out (`sync-pairs`, `id-row`, `filename-char`,
+ * `doctype-attrs`)
+ */
 export interface CheckOpts {
   skip?: string[];
 }
@@ -65,6 +69,21 @@ export function validateIdRow(attrData: AttrTypeData): CheckResult {
   const fault: string | undefined = idFormatFault(row);
   if (fault !== undefined) {
     result.errors.push({ rule: 'id-setting', message: fault });
+  }
+  return result;
+}
+
+/**
+ * error on each doctype prefix, suffix or stem holding a character a filename can't, naming the
+ * first such character (filenameCharFaults); resolve and scaffold throw on the same text
+ */
+export function validateFilenameChars(docData: DocTypeData): CheckResult {
+  const result: CheckResult = empty();
+  if (!docData.types) return result;
+  for (const [key, opts] of Object.entries(docData.types)) {
+    for (const fault of filenameCharFaults(opts, key)) {
+      result.errors.push({ rule: 'filename-char', message: fault });
+    }
   }
   return result;
 }
@@ -165,8 +184,8 @@ function matchesOne(value: unknown, type: string): boolean {
 }
 
 /**
- * run all applicable sub-validators: sync pairs when `relData` is given, doctype attrs when
- * both are; `opts.skip` leaves either out
+ * run all applicable sub-validators: sync pairs and the id row when `relData` is given, filename
+ * chars when `docData` is, doctype attrs when both are; `opts.skip` leaves any out
  */
 export function check(
   docData?: DocTypeData,
@@ -179,6 +198,10 @@ export function check(
   if (relData) {
     if (!skip.has('sync-pairs'))     results.push(validateSyncPairs(relData));
     if (!skip.has('id-row'))         results.push(validateIdRow(relData));
+  }
+
+  if (docData) {
+    if (!skip.has('filename-char'))  results.push(validateFilenameChars(docData));
   }
 
   if (docData && relData) {

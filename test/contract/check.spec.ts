@@ -222,9 +222,7 @@ describe('contract: check reports what is wrong with the manifests', () => {
       }),
     );
 
-    // bug: check() finds nothing for a doctype whose prefix, suffix or stem holds an invalid
-    // filename character
-    it.skip('a doctype prefix holding an invalid filename character', testCheck({
+    it('a doctype prefix holding an invalid filename character', testCheck({
       docData: { types: { index: { prefix: '[' } } },
       expected: {
         errors: [
@@ -237,9 +235,7 @@ describe('contract: check reports what is wrong with the manifests', () => {
       },
     }));
 
-    // bug: check() finds nothing for a doctype whose prefix, suffix or stem holds an invalid
-    // filename character
-    it.skip('a doctype suffix holding an invalid filename character', testCheck({
+    it('a doctype suffix holding an invalid filename character', testCheck({
       docData: { types: { note: { suffix: '|v1' } } },
       expected: {
         errors: [
@@ -252,9 +248,7 @@ describe('contract: check reports what is wrong with the manifests', () => {
       },
     }));
 
-    // bug: check() finds nothing for a doctype whose prefix, suffix or stem holds an invalid
-    // filename character
-    it.skip('a doctype stem holding an invalid filename character', testCheck({
+    it('a doctype stem holding an invalid filename character', testCheck({
       docData: { types: { daily: { stem: 'log#' } } },
       expected: {
         errors: [
@@ -267,9 +261,7 @@ describe('contract: check reports what is wrong with the manifests', () => {
       },
     }));
 
-    // bug: check() finds nothing for a doctype whose prefix, suffix or stem holds an invalid
-    // filename character
-    it.skip('a colon that opens no placeholder token is an invalid filename character', testCheck({
+    it('a colon that opens no placeholder token is an invalid filename character', testCheck({
       docData: { types: { note: { prefix: 'a:b' } } },
       expected: {
         errors: [
@@ -282,9 +274,7 @@ describe('contract: check reports what is wrong with the manifests', () => {
       },
     }));
 
-    // bug: check() finds nothing for a doctype whose prefix, suffix or stem holds an invalid
-    // filename character
-    it.skip('a field holding several invalid filename characters names the first', testCheck({
+    it('a field holding several invalid filename characters names the first', testCheck({
       docData: { types: { note: { prefix: 'a!b^c' } } },
       expected: {
         errors: [
@@ -298,9 +288,7 @@ describe('contract: check reports what is wrong with the manifests', () => {
       },
     }));
 
-    // bug: check() finds nothing for a doctype whose prefix, suffix or stem holds an invalid
-    // filename character
-    it.skip('a line break in a field is named by its escape', testCheck({
+    it('a line break in a field is named by its escape', testCheck({
       docData: { types: { note: { prefix: 'a\n' + 'b' } } },
       expected: {
         errors: [
@@ -314,9 +302,7 @@ describe('contract: check reports what is wrong with the manifests', () => {
       },
     }));
 
-    // bug: check() finds nothing for a doctype whose prefix, suffix or stem holds an invalid
-    // filename character
-    it.skip('each offending field of a doctype is its own error, in field order', testCheck({
+    it('each offending field of a doctype is its own error, in field order', testCheck({
       docData: { types: { note: { prefix: '[', suffix: ']', stem: 'log:' } } },
       expected: {
         errors: [

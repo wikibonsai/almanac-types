@@ -60,6 +60,8 @@ path = "/daily"
 - **`prefix`**: filename prefix. String, e.g. `"e."`, `"bk."`, or placeholder `":date."`.
 - **`stem`**: filename GENERATOR for nameless creates (daily notes, zettel logs): the base name is `prefix + fill(stem) + suffix`. Literal (`"readme"`) or a placeholder pattern (`":date"`, `":zettel"`). A typed name overrides it. See Affixes / Placeholders.
 
+A `prefix`, `suffix` or `stem` goes into a filename, so it can't hold a character a filename can't: a line break, `!`, `#`, `:`, `^`, `|`, `[` or `]` (the same set [wikirefs](https://github.com/wikibonsai/wikirefs) refuses in a `[[filename]]`). The `:` of a placeholder token (`:date`, `:id`, ...) marks the token, so it is not text. `check()` reports each such field as an error (rule `filename-char`, naming the first invalid character), and `resolve()` and `scaffold()` throw on one before they match or build a filename.
+
 #### DocType Resolution
 
 Doctypes are resolved with the following precedence:
@@ -262,6 +264,7 @@ Resolves a filename to its doctype, by precedence: `prefix` > `attr` (if set) > 
 - `filename`: the note's base name.
 - `resolveOpts`: `uri` is the file's uri and `wsDir` the workspace root it resolves against (both needed for the `path` step); `attrs` is the note's metadata (for the `attr` step), and `attrKey` the metadata key holding the doctype (default `'type'`); `idFormat` is the id row's settings a `:id` prefix matches by (see `resolveIdFormat()`; absent, the default format).
 - returns: the resolved doctype name, or the default type when no match is found.
+- throws: when a doctype's `prefix`, `suffix` or `stem` holds an invalid filename character (see [DocType Properties](#doctype-properties)), before any prefix is matched; the message names the doctype, the field, its text and the character.
 
 ```ts
 const type: string = resolve(typeOpts, 'e.my-entry');
@@ -374,7 +377,7 @@ Generates a new note's skeleton from a doctype's `DocOpts`: content-*generation*
 - `name`: the base name (affixes + placeholders applied to it).
 - `scaffoldOpts`: `placeholder` gives the placeholder data (`id`, `date`) for filename + attr fills; `idFormat` is the id row's settings a `:id` affix matches by, so a name that already carries an id in that format does not gain the affix twice (see `resolveIdFormat()`; absent, the default format); `templateBody` is template content whose opening attr block (YAML frontmatter, CAML attrs, or both) resolves against the schema and leaves the body (see [Attr Resolution](#attr-resolution)); `title` is an explicit title (otherwise derived from the name); `ensureId` forces an `id` line into the block (blank unless `placeholder.id`; the write layer stamps the durable id in place); `camlFormat` serializes the attr block through [caml](https://github.com/wikibonsai/caml)'s `dump` in the vault's style (absent means a simple unaligned hand-format); `attrs` merges caller attrs last (see [Attr Resolution](#attr-resolution)).
 - returns: a `ScaffoldResult` (`filename`, resolved `attrs`, template `body` with the attr block stripped, and assembled `content`).
-- throws: when the template's frontmatter is not valid YAML (the parser's message included) or not a key map, when a template attr holds a YAML map, or when `scaffoldOpts.attrs` gives an `id`.
+- throws: when the doctype's `prefix`, `suffix` or `stem` holds an invalid filename character (see [DocType Properties](#doctype-properties)), before the filename is built; when the template's frontmatter is not valid YAML (the parser's message included) or not a key map, when a template attr holds a YAML map, when `scaffoldOpts.attrs` gives an `id`, or when `placeholder.date` is an invalid date.
 
 ```ts
 const res = scaffold(
@@ -886,6 +889,7 @@ Validates doctype and attrtype data for internal consistency. Returns a `CheckRe
 |-----------|-------|-------------|
 | `sync-pairs` | error | Sync targets must exist and sync back reciprocally |
 | `id-row` | error | The id row's `alphabet` and `size` must be a format nanoid can mint from (rule `id-setting`; the reason `resolveIdFormat()` throws with, as a finding) |
+| `filename-char` | error | A doctype's `prefix`, `suffix` and `stem` hold only filename characters: no line break, `!`, `#`, `:`, `^`, `\|`, `[` or `]`; a placeholder token's `:` is the token marker (one finding per field, naming the first invalid character; the text `resolve()` and `scaffold()` throw on) |
 | `doctype-attrs` | warning | Attrs in doctype definitions should exist in attrtype types |
 
 `check()` runs over the manifests alone; a doc's own attrs are checked by `validateInstanceAttrs()`.
@@ -898,7 +902,7 @@ check(docData?: DocTypeData, relData?: AttrTypeData, opts?: CheckOpts): CheckRes
 
 Runs all applicable sub-validators.
 
-- `docData`: the doctype data (enables the doctype-attr check).
+- `docData`: the doctype data (enables the filename-char check, and with `relData` the doctype-attr check).
 - `relData`: the attrtype data (enables the sync-pair and id-row checks).
 - `opts`: `skip` lists validator names to omit.
 - returns: the merged `CheckResult`.
