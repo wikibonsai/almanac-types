@@ -53,7 +53,10 @@ export function validateSyncPairs(attrData: AttrTypeData): CheckResult {
   return result;
 }
 
-/** warn on each attr a doctype's `attrs` list names that `attrData` does not define */
+/**
+ * warn on each attr a doctype's `attrs` names that `attrData` does not define; a bare string
+ * names one attr, as actualAttrs and scaffold read it
+ */
 export function validateDocTypeAttrs(docData: DocTypeData, attrData: AttrTypeData): CheckResult {
   const result: CheckResult = empty();
   const attrNames: Set<string> = new Set(Object.keys(attrData));
@@ -61,8 +64,9 @@ export function validateDocTypeAttrs(docData: DocTypeData, attrData: AttrTypeDat
   if (!docData.types) return result;
 
   for (const [key, opts] of Object.entries(docData.types)) {
-    const attrs: unknown = opts.attrs;
-    if (!attrs || !Array.isArray(attrs)) continue;
+    const attrs: unknown[] = Array.isArray(opts.attrs)
+                           ? opts.attrs
+                           : ((typeof opts.attrs === 'string') ? [opts.attrs] : []);
     for (const attr of attrs) {
       // a `!name` entry excludes an inherited attr; the attr it names is the one to look up
       const name: unknown = (typeof attr === 'string' && attr.startsWith('!'))

@@ -108,14 +108,27 @@ describe('validate', () => {
       assert.ok(result.warnings[0].message.includes('bogus'));
     });
 
-    it('string attrs (template ref) are skipped', testClean({
+    it('a bare string names one attr that exists', testClean({
       docData: {
         types: {
-          book: { attrs: 't.book' },
+          book: { attrs: 'author' },
         },
       },
-      attrData: {},
+      attrData: { author: {} },
     }));
+
+    it('a bare string names one unknown attr, warned', () => {
+      const docData: DocTypeData = {
+        types: {
+          book: { attrs: 'genre' },
+        },
+      };
+      const attrData: AttrTypeData = {};
+      const result: CheckResult = validateDocTypeAttrs(docData, attrData);
+      assert.strictEqual(result.warnings.length, 1);
+      assert.strictEqual(result.warnings[0].rule, 'attr-unknown');
+      assert.ok(result.warnings[0].message.includes('genre'));
+    });
 
   });
 

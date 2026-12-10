@@ -132,9 +132,7 @@ describe('contract: check reports what is wrong with the manifests', () => {
       },
     }));
 
-    // bug: check skips a doctype whose attrs is a bare string, so an unknown attr named that way
-    // never warns; actualAttrs and scaffold read the same string as one attr name
-    it.skip('a doctype attr given as a bare string that is not an attrtype', testCheck({
+    it('a doctype attr given as a bare string that is not an attrtype', testCheck({
       docData: { types: { mood: { attrs: 'feeling' } } },
       attrData: { author: {} },
       expected: {
