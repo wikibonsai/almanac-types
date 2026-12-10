@@ -87,6 +87,7 @@ export {
   ID_ATTR,
   ID_ALPHABET,
   ID_SIZE,
+  resolveIdFormat,
   generateId,
   checkID,
   injectId,
@@ -141,6 +142,7 @@ export type {
   AttrTypeData,
   PlaceholderData,
   IdFormat,
+  ResolvedIdFormat,
 } from './lib/types';
 
 export {

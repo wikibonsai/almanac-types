@@ -618,8 +618,20 @@ LINE-PRESERVING attr removal: blanks the lines `splitAttrs` puts in the prefix i
 The write side of the durable caudex node id: ensure a file carries ONE id in its attr block, so the node keeps the same id across rescans and sessions. (`loadAttrs` is the matching read side.) An id is the text written in the file: `checkID` reads it as written, so `007`, `2024-01-01` and `true` keep their text where `loadAttrs` would type them.
 
 - `ID_ATTR`: the attr key the durable id persists under (`'id'`).
-- `ID_ALPHABET`: the default nanoid alphabet for generated content/node ids (upper + lower alphanumerics).
-- `ID_SIZE`: the default nanoid length for generated content/node ids (`21`).
+- `ID_ALPHABET`: the id alphabet when the id row sets none (upper + lower alphanumerics).
+- `ID_SIZE`: the id length when the id row sets none (`21`).
+
+#### `resolveIdFormat()`
+
+```ts
+resolveIdFormat(settings?: IdFormat): ResolvedIdFormat
+```
+
+The complete id format (`{ alphabet, size }`) that an id row's settings resolve to. An absent or empty `alphabet` is `ID_ALPHABET`; an absent `size` is `ID_SIZE`. The id attrtype row itself is accepted as the settings.
+
+- `settings`: `alphabet` and `size`, as the id row carries them.
+- returns: the `ResolvedIdFormat`.
+- throws: when a setting is one nanoid cannot mint from, naming the setting and its value: an `alphabet` that is not a string or is over 256 characters (`resolveIdFormat: id alphabet 5 must be a string of 1 to 256 characters`), or a `size` that is not an integer above 0 (`resolveIdFormat: id size "12" must be an integer above 0`).
 
 #### `checkID()`
 

@@ -15,15 +15,17 @@ import * as twine from '@wikibonsai/twine-utils';
 import { loadAttrs } from './load';
 import type { AttrLoadError, AttrLoadPayload } from './load';
 import { frontmatterYaml } from './yaml';
-import type { IdFormat } from '../types';
+import type { IdFormat, ResolvedIdFormat } from '../types';
 
 
 /** the attr key the durable node id persists under */
 export const ID_ATTR: string = 'id';
-/** default nanoid alphabet for consumers' id settings */
+/** the id alphabet when the id row sets none */
 export const ID_ALPHABET: string = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-/** default nanoid size */
+/** the id size when the id row sets none */
 export const ID_SIZE: number = 21;
+/** nanoid's customAlphabet mints evenly from at most this many characters */
+const MAX_ALPHABET: number = 256;
 
 /** mint a nanoid from `alphabet` (empty → nanoid's default) at `size` (default ID_SIZE) */
 export function generateId(opts: IdFormat = {}): string {
@@ -59,6 +61,41 @@ export interface CheckIdResult {
 
 /** why no id is written into a closed frontmatter that yields no attrs; the yaml reason follows */
 const NO_ATTRS: string = 'no id is written, because the frontmatter can\'t be read as attrs';
+
+/**
+ * why an id row's settings are not a format nanoid can mint from, naming the setting and its
+ * value, or undefined when they are; rows come from user toml, so an alphabet that is not text
+ * or is over 256 characters and a size that is not an integer above 0 are possible
+ */
+export function idFormatFault(settings: IdFormat): string | undefined {
+  const alphabet: unknown = settings.alphabet;
+  const size: unknown = settings.size;
+  if (alphabet !== undefined && (typeof alphabet !== 'string' || alphabet.length > MAX_ALPHABET)) {
+    return `id alphabet ${JSON.stringify(alphabet)}`
+         + ` must be a string of 1 to ${MAX_ALPHABET} characters`;
+  }
+  if (size !== undefined && (typeof size !== 'number' || !Number.isInteger(size) || size <= 0)) {
+    return `id size ${JSON.stringify(size)} must be an integer above 0`;
+  }
+  return undefined;
+}
+
+/**
+ * the id format an id row's settings resolve to: an absent or empty `alphabet` is ID_ALPHABET
+ * and an absent `size` is ID_SIZE; a setting nanoid cannot mint from (idFormatFault) throws, so
+ * nothing mints or matches by a junk format
+ */
+export function resolveIdFormat(settings: IdFormat = {}): ResolvedIdFormat {
+  const fault: string | undefined = idFormatFault(settings);
+  if (fault !== undefined) {
+    throw new Error(`resolveIdFormat: ${fault}`);
+  }
+  const alphabet: string | undefined = settings.alphabet;
+  return {
+    alphabet: (alphabet === undefined || alphabet === '') ? ID_ALPHABET : alphabet,
+    size: (settings.size === undefined) ? ID_SIZE : settings.size,
+  };
+}
 
 /**
  * the caml id's value texts as written: caml.scan keeps `007` and `2024-01-01` as text where

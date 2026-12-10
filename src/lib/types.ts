@@ -80,10 +80,19 @@ export interface PlaceholderData {
 
 // ids
 
-/** a generated id's format; each function that takes it sets its own defaults */
+/**
+ * an id's format settings, as the id attrtype row carries them; resolveIdFormat fills what is
+ * absent with ID_ALPHABET and ID_SIZE
+ */
 export interface IdFormat {
-  /** the characters an id draws from */
+  /** the characters an id draws from; empty reads as absent */
   alphabet?: string;
   /** the id's length */
   size?: number;
+}
+
+/** a complete id format, as resolveIdFormat gives it: an id is `size` characters from `alphabet` */
+export interface ResolvedIdFormat {
+  alphabet: string;
+  size: number;
 }

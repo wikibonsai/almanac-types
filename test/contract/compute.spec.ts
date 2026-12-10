@@ -25,6 +25,16 @@ interface ComputeErrorCase {
   message: string;
 }
 
+interface ResolveIdFormatCase {
+  settings?: almanac.IdFormat | almanac.AttrType;
+  expected: almanac.ResolvedIdFormat;
+}
+
+interface ResolveIdFormatErrorCase {
+  settings: almanac.IdFormat;
+  message: string | RegExp;
+}
+
 interface FormatCase {
   tz: string;
   format: string;
@@ -49,6 +59,8 @@ const AT: Date = new Date(Date.UTC(2026, 0, 2, 3, 4, 5, 6));
 
 /** the default id alphabet is upper and lower alphanumerics */
 const ID_21: RegExp = /^[A-Za-z0-9]{21}$/;
+const DEFAULT_ALPHABET: string = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+
 describe('contract: compute gives a value to each attr the registry covers', () => {
 
   const testCompute = (cse: ComputeCase) => (): void => {
@@ -206,6 +218,89 @@ describe('contract: an id is minted from an alphabet at a size', () => {
         { message: 'resolveIdFormat: id size 0 must be an integer above 0' },
       );
     });
+
+  });
+
+});
+
+describe('contract: an id format resolves from the id row, with one default', () => {
+
+  const testResolve = (cse: ResolveIdFormatCase) => (): void => {
+    assert.deepStrictEqual(almanac.resolveIdFormat(cse.settings), cse.expected);
+  };
+
+  describe('happy path', () => {
+
+    it('no settings give the default alphabet at the default size', testResolve({
+      expected: { alphabet: DEFAULT_ALPHABET, size: 21 },
+    }));
+
+    it('an alphabet and a size are taken as given', testResolve({
+      settings: { alphabet: 'abc', size: 4 },
+      expected: { alphabet: 'abc', size: 4 },
+    }));
+
+    it('the id attrtype row is the settings', testResolve({
+      settings: { type: 'string', compute: 'id', alphabet: 'abc', size: 4 },
+      expected: { alphabet: 'abc', size: 4 },
+    }));
+
+  });
+
+  describe('edge', () => {
+
+    it('a size alone takes the default alphabet', testResolve({
+      settings: { size: 8 },
+      expected: { alphabet: DEFAULT_ALPHABET, size: 8 },
+    }));
+
+    it('an alphabet alone takes the default size', testResolve({
+      settings: { alphabet: 'abc' },
+      expected: { alphabet: 'abc', size: 21 },
+    }));
+
+    it('an empty alphabet takes the default alphabet', testResolve({
+      settings: { alphabet: '', size: 8 },
+      expected: { alphabet: DEFAULT_ALPHABET, size: 8 },
+    }));
+
+    it('an alphabet of 256 characters is accepted', testResolve({
+      settings: { alphabet: 'x'.repeat(256) },
+      expected: { alphabet: 'x'.repeat(256), size: 21 },
+    }));
+
+  });
+
+  describe('error', () => {
+
+    const testResolveError = (cse: ResolveIdFormatErrorCase) => (): void => {
+      assert.throws(() => almanac.resolveIdFormat(cse.settings), { message: cse.message });
+    };
+
+    it('an alphabet over 256 characters throws naming the setting', testResolveError({
+      settings: { alphabet: 'x'.repeat(257) },
+      message: /^resolveIdFormat: id alphabet "x{257}" must be a string of 1 to 256 characters$/,
+    }));
+
+    it('an alphabet that is not text throws naming the setting and its value', testResolveError({
+      settings: { alphabet: 5 as unknown as string },
+      message: 'resolveIdFormat: id alphabet 5 must be a string of 1 to 256 characters',
+    }));
+
+    it('a size that is text throws naming the setting and its value', testResolveError({
+      settings: { size: '12' as unknown as number },
+      message: 'resolveIdFormat: id size "12" must be an integer above 0',
+    }));
+
+    it('a size that is not an integer throws naming the setting and its value', testResolveError({
+      settings: { size: 2.5 },
+      message: 'resolveIdFormat: id size 2.5 must be an integer above 0',
+    }));
+
+    it('a negative size throws naming the setting and its value', testResolveError({
+      settings: { size: -1 },
+      message: 'resolveIdFormat: id size -1 must be an integer above 0',
+    }));
 
   });
 

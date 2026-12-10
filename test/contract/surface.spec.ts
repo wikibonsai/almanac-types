@@ -53,6 +53,7 @@ const ID: Record<string, string> = {
   ID_ATTR: 'string',
   ID_ALPHABET: 'string',
   ID_SIZE: 'number',
+  resolveIdFormat: 'function',
   checkID: 'function',
   injectId: 'function',
 };
