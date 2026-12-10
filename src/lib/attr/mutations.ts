@@ -14,7 +14,7 @@ import { yamlGetVal, yamlSetVal, yamlRenameKey, yamlMergeKey } from './yaml';
 // NEVER inject a key: adding keys is the scaffold's job.
 //
 // engine handling: auto-detect from content by default; `opts.engine` narrows
-// every read/write to that single engine (a doc with BOTH yaml frontmatter
+// every read/write to that single engine (a doc holding BOTH yaml frontmatter
 // and caml attrs with `engine: 'caml'` only has its caml touched).
 
 /** options for getVal, setVal, updateVal and renameKey */
@@ -142,14 +142,14 @@ export function renameKey(
 }
 
 /**
- * rename the `oldKey` token onto `newKey`, keeping both values where the text already has
+ * rename the `oldKey` token onto `newKey`, keeping both values where the text already holds
  * `newKey`: caml keeps both attr lines (they load as one list); yaml folds the old value into the
  * existing key as a list in document order, scalars and lists of scalars only, and drops the old
- * key's lines; a `newKey` the text does not have is a plain rename, so one call covers every
+ * key's lines; a `newKey` the text does not hold is a plain rename, so one call covers every
  * rename, and the same key leaves the text as written
  *
  * @throws Error when a yaml value is a mapping, a block scalar, a multi-line scalar or a list
- * with a nested item, naming the key and the shape
+ * holding a nested item, naming the key and the shape
  */
 export function mergeKey(
   oldKey: string,
@@ -166,7 +166,7 @@ export function mergeKey(
 
 /**
  * create-time seeding of write-once attrs (id/ctime/mtime/vtime…): fill each DECLARED, BLANK key,
- * in whichever engine declares it; absent or already-filled keys are skipped
+ * in whichever engine holds it; absent or already-filled keys are skipped
  */
 export function initAttrs(attrs: Record<string, string>, content: string): string {
   let out: string = content;
@@ -178,7 +178,7 @@ export function initAttrs(attrs: Record<string, string>, content: string): strin
 }
 
 /**
- * OVERWRITE each DECLARED key, blank or filled, in whichever engine declares it (save and focus
+ * OVERWRITE each DECLARED key, blank or filled, in whichever engine holds it (save and focus
  * stamps: mtime, vtime…); absent keys are skipped, and null means nothing changed
  */
 export function setAttrs(attrs: Record<string, string>, content: string): string | null {

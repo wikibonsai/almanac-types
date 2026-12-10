@@ -250,7 +250,7 @@ describe('contract: a filename resolves to one doctype', () => {
     }));
 
     it(
-      'a doctype prefix with an invalid filename character throws before any prefix is matched',
+      'a doctype prefix holding an invalid filename character throws before any prefix is matched',
       testResolveError({
         typeOpts: { note: { prefix: '[' } },
         filename: 'dune',
@@ -260,7 +260,7 @@ describe('contract: a filename resolves to one doctype', () => {
     );
 
     it(
-      'a doctype suffix with an invalid filename character throws, though no suffix is matched',
+      'a doctype suffix holding an invalid filename character throws, though no suffix is matched',
       testResolveError({
         typeOpts: { note: { suffix: ']' } },
         filename: 'dune',
@@ -383,7 +383,7 @@ describe('contract: a doctype\'s chain comes from the tree', () => {
       expected: { index: ['index'], book: ['book'], novel: ['book', 'novel'] },
     }));
 
-    it('a parent missing from the map ends the walk', testProject({
+    it('a parent the map does not hold ends the walk', testProject({
       parents: { 'i.book': 'i.ghost' },
       typeOpts: { book: {} },
       expected: { book: ['book'] },

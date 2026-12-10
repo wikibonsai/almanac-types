@@ -132,7 +132,7 @@ describe('contract: the package exports these names', () => {
 
 });
 
-describe('contract: the package constants have these values', () => {
+describe('contract: the package constants hold these values', () => {
 
   describe('happy path', () => {
 
@@ -143,7 +143,7 @@ describe('contract: the package constants have these values', () => {
       });
     });
 
-    it('CONST.DEFAULT has the manifest paths and the root doctype', () => {
+    it('CONST.DEFAULT holds the manifest paths and the root doctype', () => {
       assert.deepStrictEqual(almanac.CONST.DEFAULT, {
         PATH: { ATTRTYPE: './t.attr.toml', DOCTYPE: './t.doc.toml' },
         NODETYPE: 'doc',
@@ -161,7 +161,7 @@ describe('contract: the package constants have these values', () => {
       );
     });
 
-    it('DEFAULT_COMPUTES has the timestamp computes and the id compute', () => {
+    it('DEFAULT_COMPUTES holds the timestamp computes and the id compute', () => {
       assert.deepStrictEqual(
         Object.keys(almanac.DEFAULT_COMPUTES),
         ['created', 'modified', 'viewed', 'published', 'id'],

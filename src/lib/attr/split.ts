@@ -26,7 +26,7 @@ function camlAttrLength(raw: string, at: number): number {
   return 0;
 }
 
-/** the offset just past the line that contains `at` (its line break included) */
+/** the offset just past the line that holds `at` (its line break included) */
 function nextLineStart(raw: string, at: number): number {
   const lineBreak: number = raw.indexOf('\n', at);
   return (lineBreak === -1) ? raw.length : lineBreak + 1;

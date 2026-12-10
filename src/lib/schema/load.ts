@@ -30,9 +30,9 @@ function finalizeDocTypeData(raw: Record<string, unknown>): DocTypeData {
     if (val && typeof val === 'object' && !Array.isArray(val)) {
       const opts: DocOpts = val as DocOpts;
       // `emoji` → `icon` legacy alias (no warning; silently accepted)
-      // The field is the doctype's display symbol, and will eventually take
-      // custom svg icons, not just emoji. `icon` wins when both are present;
-      // a lone `emoji` still populates `icon`.
+      // The field holds the doctype's display symbol; renamed since it will
+      // eventually hold custom svg icons, not just emoji. `icon` wins when
+      // both are present; a lone `emoji` still populates `icon`.
       if (opts.emoji !== undefined && opts.icon === undefined) {
         opts.icon = opts.emoji;
       }

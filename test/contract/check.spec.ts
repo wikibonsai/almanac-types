@@ -253,7 +253,7 @@ describe('contract: check reports what is wrong with the manifests', () => {
     );
 
     it(
-      'an id row whose nanoid alphabet contains characters a filename can\'t is an error naming them',
+      'an id row whose nanoid alphabet holds characters a filename can\'t hold is an error naming them',
       testCheck({
         attrData: { id: { type: 'string', compute: 'id', alphabet: 'a/#|', size: 6 } },
         expected: {
@@ -276,7 +276,7 @@ describe('contract: check reports what is wrong with the manifests', () => {
           errors: [
             {
               rule: 'id-setting',
-              message: 'id alphabet "a" must have at least 2 distinct characters,'
+              message: 'id alphabet "a" must hold at least 2 distinct characters,'
                      + ' or every id is the same',
             },
           ],
@@ -341,7 +341,7 @@ describe('contract: check reports what is wrong with the manifests', () => {
       },
     }));
 
-    it('a doctype prefix with an invalid filename character', testCheck({
+    it('a doctype prefix holding an invalid filename character', testCheck({
       docData: { types: { index: { prefix: '[' } } },
       expected: {
         errors: [
@@ -354,7 +354,7 @@ describe('contract: check reports what is wrong with the manifests', () => {
       },
     }));
 
-    it('a doctype suffix with an invalid filename character', testCheck({
+    it('a doctype suffix holding an invalid filename character', testCheck({
       docData: { types: { note: { suffix: '|v1' } } },
       expected: {
         errors: [
@@ -367,7 +367,7 @@ describe('contract: check reports what is wrong with the manifests', () => {
       },
     }));
 
-    it('a doctype stem with an invalid filename character', testCheck({
+    it('a doctype stem holding an invalid filename character', testCheck({
       docData: { types: { daily: { stem: 'log#' } } },
       expected: {
         errors: [
@@ -393,7 +393,7 @@ describe('contract: check reports what is wrong with the manifests', () => {
       },
     }));
 
-    it('a field with several invalid filename characters names the first', testCheck({
+    it('a field holding several invalid filename characters names the first', testCheck({
       docData: { types: { note: { prefix: 'a!b^c' } } },
       expected: {
         errors: [
@@ -515,7 +515,7 @@ describe('contract: a doc\'s id text is checked against the id row\'s format', (
 
   describe('warn', () => {
 
-    it('an id with a character outside the alphabet warns', testInstance({
+    it('an id holding a character outside the alphabet warns', testInstance({
       schema: ['id'],
       attrData: ID_ROW,
       noteAttrs: { id: 'abd' },

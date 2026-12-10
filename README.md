@@ -60,7 +60,7 @@ path = "/daily"
 - **`prefix`**: filename prefix. String, e.g. `"e."`, `"bk."`, or placeholder `":date."`.
 - **`stem`**: filename GENERATOR for nameless creates (daily notes, zettel logs): the base name is `prefix + fill(stem) + suffix`. Literal (`"readme"`) or a placeholder pattern (`":date"`, `":zettel"`). A typed name overrides it. See Affixes / Placeholders.
 
-A `prefix`, `suffix` or `stem` goes into a filename, so it can't contain a character a filename can't: a line break, `!`, `#`, `:`, `^`, `|`, `[` or `]` (the same set [wikirefs](https://github.com/wikibonsai/wikirefs) refuses in a `[[filename]]`). The `:` of a placeholder token (`:date`, `:id`, ...) marks the token, so it is not text. `check()` reports each such field as an error (rule `filename-char`, naming the first invalid character), and `resolve()` and `scaffold()` throw on one before they match or build a filename.
+A `prefix`, `suffix` or `stem` goes into a filename, so it can't hold a character a filename can't: a line break, `!`, `#`, `:`, `^`, `|`, `[` or `]` (the same set [wikirefs](https://github.com/wikibonsai/wikirefs) refuses in a `[[filename]]`). The `:` of a placeholder token (`:date`, `:id`, ...) marks the token, so it is not text. `check()` reports each such field as an error (rule `filename-char`, naming the first invalid character), and `resolve()` and `scaffold()` throw on one before they match or build a filename.
 
 #### DocType Resolution
 
@@ -138,7 +138,7 @@ A generated note's attrs resolve across four layers and the result always carrie
 
 1. **Inherited schema**: the doctype's ancestors in the type projection (`actualAttrs` with a `project()` chain): root-most first, first occurrence wins position, no duplicates, `!attr` anywhere in the chain excludes that attr globally.
 2. **Own schema**: the doctype's `attrs` list appends after the inherited set (`actualAttrs` output = layers 1+2, passed as `docOpts.attrs`).
-3. **Template attr block**: a template may OPEN with an attr block (YAML frontmatter, CAML attrs, or both) as `splitAttrs` cuts it, so a CAML list attr keeps its items. Its attrs read in order, the frontmatter's first, and each value keeps its text (a YAML `2026-12-05` stays that string). A YAML sequence, or a CAML attr with several values, reads as a list. They resolve against the schema: template-only keys append (template order), a **non-blank** template value overrides the scaffold default, a blank one is a no-op (the auto-filled `title` survives), and a key present in both syntaxes takes its CAML value. `id` is scaffold-owned (a template id value is ignored) and the block is stripped from the body. A frontmatter that is not valid YAML or not a key map, or a YAML attr that is a map, throws.
+3. **Template attr block**: a template may OPEN with an attr block (YAML frontmatter, CAML attrs, or both) as `splitAttrs` cuts it, so a CAML list attr keeps its items. Its attrs read in order, the frontmatter's first, and each value keeps its text (a YAML `2026-12-05` stays that string). A YAML sequence, or a CAML attr with several values, reads as a list. They resolve against the schema: template-only keys append (template order), a **non-blank** template value overrides the scaffold default, a blank one is a no-op (the auto-filled `title` survives), and a key held in both syntaxes takes its CAML value. `id` is scaffold-owned (a template id value is ignored) and the block is stripped from the body. A frontmatter that is not valid YAML or not a key map, or a YAML attr that holds a map, throws.
 4. **Given attrs**: `scaffoldOpts.attrs` (ordered `[key, value]` pairs) merge last: a given value wins, new keys append in input order, and a repeated key becomes a list. A given `id` throws, since the write layer stamps it.
 
 Value precedence, lowest to highest: scaffold defaults (blank keys, auto `title`, `placeholder.id`), then non-blank template values, then given attrs. Attr lines past the first body line are body, not schema.
@@ -150,7 +150,7 @@ Value precedence, lowest to highest: scaffold defaults (blank keys, auto `title`
 %% wb:unbound consumers
 %% wb:role blue = stateless compute
 flowchart TB
-    vocab["<b>vocab</b><br/>the fields of a doctype and an attrtype<br/>owns: the types, the default manifests<hr/><i>src/lib/types.ts, src/lib/const.ts, src/default/defaults.ts</i>"]
+    vocab["<b>vocab</b><br/>what a doctype and an attrtype hold<br/>owns: the types, the default manifests<hr/><i>src/lib/types.ts, src/lib/const.ts, src/default/defaults.ts</i>"]
 
     subgraph work[" "]
         schema["<b>schema</b><br/>parses and validates manifests<br/>owns: the rule names<hr/><i>src/lib/schema/load.ts, src/lib/schema/validate.ts</i>"]
@@ -232,7 +232,7 @@ const attrData: AttrTypeData = loadAttrTypesFromString(tomlText, '.toml');
 Constants for consumers that want almanac's defaults instead of wiring their own:
 
 - `CONST.FILE`: the manifest filename a new vault writes, per type: `ATTRTYPE` (`'t.attr.toml'`) and `DOCTYPE` (`'t.doc.toml'`).
-- `CONST.FILES`: the manifests a vault may contain, in resolution order, each with its `format` and `ext`: `ATTRTYPE` (`t.attr.toml`, `t.attr.yaml`, `t.attr.yml`) and `DOCTYPE` (`t.doc.toml`, `t.doc.yaml`, `t.doc.yml`).
+- `CONST.FILES`: the manifests a vault may hold, in resolution order, each with its `format` and `ext`: `ATTRTYPE` (`t.attr.toml`, `t.attr.yaml`, `t.attr.yml`) and `DOCTYPE` (`t.doc.toml`, `t.doc.yaml`, `t.doc.yml`).
 - `CONST.DEFAULT.PATH`: the manifest paths: `ATTRTYPE` (`'./t.attr.toml'`) and `DOCTYPE` (`'./t.doc.toml'`).
 - `CONST.DEFAULT.NODETYPE`: the root doctype name (`'doc'`): the knowtree root and the `resolve()` fallback.
 - `CASES`: the canonical display-list of `Case` values (re-exported from [`@wikibonsai/twine-utils`](https://github.com/wikibonsai/twine-utils)).
@@ -262,9 +262,9 @@ Resolves a filename to its doctype, by precedence: `prefix` > `attr` (if set) > 
 
 - `typeOpts`: the doctype map (`docData.types`).
 - `filename`: the note's base name.
-- `resolveOpts`: `uri` is the file's uri and `wsDir` the workspace root it resolves against (both needed for the `path` step); `attrs` is the note's metadata (for the `attr` step), and `attrKey` the metadata key that names the doctype (default `'type'`); `idFormat` is the id row's settings a `:id` prefix matches by (see `resolveIdFormat()`; absent, the default format).
+- `resolveOpts`: `uri` is the file's uri and `wsDir` the workspace root it resolves against (both needed for the `path` step); `attrs` is the note's metadata (for the `attr` step), and `attrKey` the metadata key holding the doctype (default `'type'`); `idFormat` is the id row's settings a `:id` prefix matches by (see `resolveIdFormat()`; absent, the default format).
 - returns: the resolved doctype name, or the default type when no match is found.
-- throws: when a doctype's `prefix`, `suffix` or `stem` contains an invalid filename character (see [DocType Properties](#doctype-properties)), before any prefix is matched; the message names the doctype, the field, its text and the character.
+- throws: when a doctype's `prefix`, `suffix` or `stem` holds an invalid filename character (see [DocType Properties](#doctype-properties)), before any prefix is matched; the message names the doctype, the field, its text and the character.
 
 ```ts
 const type: string = resolve(typeOpts, 'e.my-entry');
@@ -377,7 +377,7 @@ Generates a new note's skeleton from a doctype's `DocOpts`: content-*generation*
 - `name`: the base name (affixes + placeholders applied to it).
 - `scaffoldOpts`: `placeholder` gives the placeholder data (`id`, `date`) for filename + attr fills; `idFormat` is the id row's settings a `:id` affix matches by, so a name that already carries an id in that format does not gain the affix twice (see `resolveIdFormat()`; absent, the default format); `templateBody` is template content whose opening attr block (YAML frontmatter, CAML attrs, or both) resolves against the schema and leaves the body (see [Attr Resolution](#attr-resolution)); `title` is an explicit title (otherwise derived from the name); `ensureId` forces an `id` line into the block (blank unless `placeholder.id`; the write layer stamps the durable id in place); `camlFormat` serializes the attr block through [caml](https://github.com/wikibonsai/caml)'s `dump` in the vault's style (absent means a simple unaligned hand-format); `attrs` merges caller attrs last (see [Attr Resolution](#attr-resolution)).
 - returns: a `ScaffoldResult` (`filename`, resolved `attrs`, template `body` with the attr block stripped, and assembled `content`).
-- throws: when the doctype's `prefix`, `suffix` or `stem` contains an invalid filename character (see [DocType Properties](#doctype-properties)), before the filename is built; when the template's frontmatter is not valid YAML (the parser's message included) or not a key map, when a template attr is a YAML map, when `scaffoldOpts.attrs` gives an `id`, or when `placeholder.date` is an invalid date.
+- throws: when the doctype's `prefix`, `suffix` or `stem` holds an invalid filename character (see [DocType Properties](#doctype-properties)), before the filename is built; when the template's frontmatter is not valid YAML (the parser's message included) or not a key map, when a template attr holds a YAML map, when `scaffoldOpts.attrs` gives an `id`, or when `placeholder.date` is an invalid date.
 
 ```ts
 const res = scaffold(
@@ -407,7 +407,7 @@ The attr block as a whole, over BOTH attr engines: `loadAttrs` reads it into dat
 loadAttrs(content: string): AttrLoadPayload
 ```
 
-Loads a doc's attrs from BOTH engines, the way caml's `load` does for CAML alone: `data` carries the attrs and `content` the rest of the text. `data` merges the two engines, and CAML wins a key present in both. `content` is the text with its CAML attrs removed wherever caml's `load` removes them, and a closed YAML frontmatter block removed with the line breaks below it. The raw `caml` and `yaml` planes serve a caller that needs one syntax, such as a writer that sets a key in the syntax that declares it. A load never throws: a malformed CAML or YAML block degrades THAT plane to empty, so vaults with broken blocks stay readable, and the failure is kept as data in `errors` (one `{ engine, message }` per failed engine, the parser's original message preserved, so a YAML failure names the line inside the block where it fails) so the caller can report it. `errors` is empty when both planes load clean. A closed frontmatter block comes off `content` even when its YAML fails to parse. A frontmatter block is what [twine](https://github.com/wikibonsai/twine-utils)'s `getFrontmatter()` reads: a fence is a line of `---` alone (`----` or `---x` is not one), line 1 opens the block and the next fence line closes it. An opening fence that no line closes is note text: the note loads no yaml attrs and `errors` carries a `yaml` entry telling the writer that line 1 opens a yaml block that never closes. Only a top-level YAML map yields attrs. A closed block whose YAML is a list loads no yaml attrs and `errors` carries a `yaml` entry saying the frontmatter is a list, not `key: value` attrs. A closed block whose YAML is one scalar (`---\nTitle\n---`) is markdown, a horizontal rule over a setext heading, so the note is all body and nothing is reported. An edit that must keep the attrs byte for byte cuts the text with `splitAttrs` instead.
+Loads a doc's attrs from BOTH engines, the way caml's `load` does for CAML alone: `data` holds the attrs and `content` the rest of the text. `data` merges the two engines, and CAML wins a key held in both. `content` is the text with its CAML attrs removed wherever caml's `load` removes them, and a closed YAML frontmatter block removed with the line breaks below it. The raw `caml` and `yaml` planes serve a caller that needs one syntax, such as a writer that sets a key in the syntax that holds it. A load never throws: a malformed CAML or YAML block degrades THAT plane to empty, so vaults with broken blocks stay readable, and the failure is kept as data in `errors` (one `{ engine, message }` per failed engine, the parser's original message preserved, so a YAML failure names the line inside the block where it fails) so the caller can report it. `errors` is empty when both planes load clean. A closed frontmatter block comes off `content` even when its YAML fails to parse. A frontmatter block is what [twine](https://github.com/wikibonsai/twine-utils)'s `getFrontmatter()` reads: a fence is a line holding `---` alone (`----` or `---x` is not one), line 1 opens the block and the next fence line closes it. An opening fence that no line closes is note text: the note loads no yaml attrs and `errors` carries a `yaml` entry telling the writer that line 1 opens a yaml block that never closes. Only a top-level YAML map yields attrs. A closed block whose YAML is a list loads no yaml attrs and `errors` carries a `yaml` entry saying the frontmatter is a list, not `key: value` attrs. A closed block whose YAML is one scalar (`---\nTitle\n---`) is markdown, a horizontal rule over a setext heading, so the note is all body and nothing is reported. An edit that must keep the attrs byte for byte cuts the text with `splitAttrs` instead.
 
 - `content`: the document text.
 - returns: an `AttrLoadPayload` (`{ data, content, caml, yaml, errors }`); `data` and the planes are key-to-value records, `errors` an `AttrLoadError[]`.
@@ -449,7 +449,7 @@ dumpAttrs(attrs);
 
 Engine-transparent attr mutation: one verb set over BOTH attr engines, CAML `: key :: value` attr lines and YAML `---` frontmatter. Write verbs are content-LAST (`(key, ..., content)`: the operation's own args lead, the document string trails; reads stay content-first). All verbs are format-preserving and NEVER inject a key: a doc's declared attrs are the write surface (adding keys is the scaffold/schema layer's job).
 
-Engine handling: **auto-detect from the content by default; `opts.engine` narrows to a single target.** A doc with both yaml frontmatter and caml attrs with `{ engine: 'caml' }` only has its caml touched.
+Engine handling: **auto-detect from the content by default; `opts.engine` narrows to a single target.** A doc holding both yaml frontmatter and caml attrs with `{ engine: 'caml' }` only has its caml touched.
 
 ```ts
 interface MutateOpts {
@@ -542,14 +542,14 @@ renameKey('type', 'kind', bothDoc);               // renames caml AND yaml
 mergeKey(oldKey: string, newKey: string, content: string, opts?: MutateOpts): string
 ```
 
-Renames the key token onto a key the text may already have, keeping both values (a rename that lands on an existing key would otherwise write a duplicate yaml key, which makes the whole block unreadable). CAML keeps both attr lines, since caml loads repeated keys as one list. YAML folds the old key's value into the existing key as a list, items in document order, and drops the old key's lines: a scalar and a scalar make a block list (`  - item` per line), a scalar joins an existing block or flow list in that list's syntax, and two lists join in the existing key's syntax. Every other line stays as written. A `newKey` the text does not have is a plain rename (`renameKey`), so one call covers every rename. With `engine`, only that engine; otherwise BOTH engines present.
+Renames the key token onto a key the text may already hold, keeping both values (a rename that lands on an existing key would otherwise write a duplicate yaml key, which makes the whole block unreadable). CAML keeps both attr lines, since caml loads repeated keys as one list. YAML folds the old key's value into the existing key as a list, items in document order, and drops the old key's lines: a scalar and a scalar make a block list (`  - item` per line), a scalar joins an existing block or flow list in that list's syntax, and two lists join in the existing key's syntax. Every other line stays as written. A `newKey` the text does not hold is a plain rename (`renameKey`), so one call covers every rename. With `engine`, only that engine; otherwise BOTH engines present.
 
 - `oldKey`: the key to rename.
 - `newKey`: the key to rename onto, existing or not.
 - `content`: the document text.
 - `opts`: engine narrowing.
 - returns: the content (unchanged when `oldKey` is absent, or when `oldKey` and `newKey` are the same key).
-- throws: when a yaml value is a mapping, a block scalar, a multi-line scalar or a list with a nested item, naming the key and the shape (`mergeKey: yaml "kind" is a mapping, not a scalar or a list of scalars`).
+- throws: when a yaml value is a mapping, a block scalar, a multi-line scalar or a list holding a nested item, naming the key and the shape (`mergeKey: yaml "kind" holds a mapping, not a scalar or a list of scalars`).
 
 ```ts
 mergeKey('type', 'kind', '---\nkind: a\ntype: b\n---\n');     // '---\nkind:\n  - a\n  - b\n---\n'
@@ -594,7 +594,7 @@ setAttrs({ mtime: '2026-01-01' }, 'body');                       // null (never 
 splitAttrs(raw: string): { prefix: string; body: string }
 ```
 
-Splits raw content into the attr `prefix` that opens it and the `body` below, such as the outline that tree operations may rewrite. The prefix is the YAML frontmatter, then the leading CAML attr block, and the blank lines among and after them. Each CAML attr is matched whole with [caml](https://github.com/wikibonsai/caml)'s own patterns (`RGX.MLINE.SINGLE`, then `RGX.CAML`), so a list attr's items and a block scalar's lines stay with their key. The first line that opens no attr starts the body, and an attr further down stays in the body. `prefix + body === raw` is always true. An attrs-only file is ALL prefix, so the first child-add cannot clobber the title.
+Splits raw content into the attr `prefix` that opens it and the `body` below, such as the outline that tree operations may rewrite. The prefix holds the YAML frontmatter, then the leading CAML attr block, and the blank lines among and after them. Each CAML attr is matched whole with [caml](https://github.com/wikibonsai/caml)'s own patterns (`RGX.MLINE.SINGLE`, then `RGX.CAML`), so a list attr's items and a block scalar's lines stay with their key. The first line that opens no attr starts the body, and an attr further down stays in the body. `prefix + body === raw` always holds. An attrs-only file is ALL prefix, so the first child-add cannot clobber the title.
 
 ```ts
 splitAttrs(': tags ::\n  - a\n  - b\n\n- [[x]]\n');
@@ -635,7 +635,7 @@ The complete id format (`{ alphabet, size }`) that an id row's settings resolve 
 
 - `settings`: `alphabet` and `size`, as the id row carries them.
 - returns: the `ResolvedIdFormat`.
-- throws: when a setting is not an id format, naming the setting and its value: an `alphabet` that is not a string or is over 256 characters (`resolveIdFormat: id alphabet 5 must be a string of 1 to 256 characters`), contains a character a filename can't, the path separators `/` and `\` included (`resolveIdFormat: id alphabet "a/#|" contains "/", "#", "|", invalid filename characters`), or has fewer than 2 distinct characters (`resolveIdFormat: id alphabet "a" must have at least 2 distinct characters, or every id is the same`); or a `size` that is not an integer above 0 (`resolveIdFormat: id size "12" must be an integer above 0`) or is over 128 (`resolveIdFormat: id size 300 must be at most 128, so an id and a name fit in one filename`).
+- throws: when a setting is not an id format, naming the setting and its value: an `alphabet` that is not a string or is over 256 characters (`resolveIdFormat: id alphabet 5 must be a string of 1 to 256 characters`), holds a character a filename can't hold, the path separators `/` and `\` included (`resolveIdFormat: id alphabet "a/#|" contains "/", "#", "|", invalid filename characters`), or holds fewer than 2 distinct characters (`resolveIdFormat: id alphabet "a" must hold at least 2 distinct characters, or every id is the same`); or a `size` that is not an integer above 0 (`resolveIdFormat: id size "12" must be an integer above 0`) or is over 128 (`resolveIdFormat: id size 300 must be at most 128, so an id and a name fit in one filename`).
 
 #### `fitsIdFormat()`
 
@@ -651,7 +651,7 @@ Whether an id's text fits a format: exactly `size` characters, each from `alphab
 checkID(content: string, engine: AttrEngine, genId: () => string): CheckIdResult
 ```
 
-Ensures content carries one durable id in its attr block. An existing id is echoed back untouched and as written (`changed: false`; a yaml `"007"` reads without its quotes); otherwise `genId()` mints one and `injectId` writes it. Pure: `genId` is injected so the caller controls generation. If both engines declare an id and they CONFLICT, that shadow identity surfaces as DATA on `error` (caml-first value on `id`, never thrown). An id with several values (a list, or two caml id lines) is left alone too and surfaces on `error` with its first value on `id`, as does a yaml id that resolves only through an explicit tag (`!!int 007`), which reads from its typed value. A note that needs an id while its closed frontmatter can't be read as attrs, because it does not parse or because it is a YAML list, is refused: `content` comes back unchanged, `id` is empty, and `error` says no id is written because the frontmatter can't be read as attrs, with the reason (the parser's message, or that the frontmatter is a list, not `key: value` attrs), since a line written into such a block is not read back as an attr (a caml id beside such a block is read as usual, and nothing is written). A closed block whose YAML is one scalar is markdown, not frontmatter, so the note counts as one with no attr block and `engine` decides which block is created above it.
+Ensures content carries one durable id in its attr block. An existing id is echoed back untouched and as written (`changed: false`; a yaml `"007"` reads without its quotes); otherwise `genId()` mints one and `injectId` writes it. Pure: `genId` is injected so the caller controls generation. If both engines declare an id and they CONFLICT, that shadow identity surfaces as DATA on `error` (caml-first value on `id`, never thrown). An id that holds several values (a list, or two caml id lines) is left alone too and surfaces on `error` with its first value on `id`, as does a yaml id that resolves only through an explicit tag (`!!int 007`), which reads from its typed value. A note that needs an id while its closed frontmatter can't be read as attrs, because it does not parse or because it is a YAML list, is refused: `content` comes back unchanged, `id` is empty, and `error` says no id is written because the frontmatter can't be read as attrs, with the reason (the parser's message, or that the frontmatter is a list, not `key: value` attrs), since a line written into such a block is not read back as an attr (a caml id beside such a block is read as usual, and nothing is written). A closed block whose YAML is one scalar is markdown, not frontmatter, so the note counts as one with no attr block and `engine` decides which block is created above it.
 
 - `content`: the document text.
 - `engine`: the attr engine to CREATE a block in when the note has none (`'caml'` | `'yaml'`).
@@ -698,7 +698,7 @@ compute({ id: { type: 'string', compute: 'id', size: 8 } }, {});
 
 #### `DEFAULT_COMPUTES`
 
-The built-in compute registry, compute name to `ComputeFn` (`(ctx, opts?) => string | undefined`): `created` / `modified` / `viewed` / `published`, which share one timestamp fn, plus `id` (nanoid). `open` is not registered: its attr takes a value the note already carries, and `openAttrKey()` names that attr. Register your own computes by passing an extended map to `compute()`:
+The built-in compute registry, compute name to `ComputeFn` (`(ctx, opts?) => string | undefined`): `created` / `modified` / `viewed` / `published`, which share one timestamp fn, plus `id` (nanoid). `open` is not registered: its attr holds a value the note already carries, and `openAttrKey()` names that attr. Register your own computes by passing an extended map to `compute()`:
 
 ```ts
 const computes: Record<string, ComputeFn> = { ...DEFAULT_COMPUTES, shout: () => 'HI' };
@@ -889,7 +889,7 @@ Validates doctype and attrtype data for internal consistency. Returns a `CheckRe
 |-----------|-------|-------------|
 | `sync-pairs` | error | Sync targets must exist and sync back reciprocally |
 | `id-row` | error | The id row's `alphabet` and `size` must be an id format (rule `id-setting`; the reason `resolveIdFormat()` throws with, as a finding), and an id row that computes an id carries only keys an attrtype row takes (`type`, `sync`, `compute`, `case`, `target`, `color`, `directional`, `alphabet`, `size`): one `id-row-key` error per other key, naming it (`id row key "lenght" is not one an id row takes: ...`) |
-| `filename-char` | error | A doctype's `prefix`, `suffix` and `stem` contain only filename characters: no line break, `!`, `#`, `:`, `^`, `\|`, `[` or `]`; a placeholder token's `:` is the token marker (one finding per field, naming the first invalid character; the text `resolve()` and `scaffold()` throw on) |
+| `filename-char` | error | A doctype's `prefix`, `suffix` and `stem` hold only filename characters: no line break, `!`, `#`, `:`, `^`, `\|`, `[` or `]`; a placeholder token's `:` is the token marker (one finding per field, naming the first invalid character; the text `resolve()` and `scaffold()` throw on) |
 | `doctype-attrs` | warning | Attrs in doctype definitions should exist in attrtype types |
 
 `check()` runs over the manifests alone; a doc's own attrs are checked by `validateInstanceAttrs()`.

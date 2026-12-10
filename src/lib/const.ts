@@ -17,7 +17,7 @@ export namespace CONST {
     DOCTYPE : 't.doc.toml',
   };
 
-  /** the manifests a vault may contain, in resolution order */
+  /** the manifests a vault may hold, in resolution order */
   export const FILES: {
     ATTRTYPE: readonly trug.ConfigFile[],
     DOCTYPE: readonly trug.ConfigFile[],

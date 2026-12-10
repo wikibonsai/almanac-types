@@ -58,7 +58,7 @@ export function validateSyncPairs(attrData: AttrTypeData): CheckResult {
   return result;
 }
 
-/** the keys an attrtype row takes: every AttrType field, which the map's type pins it to */
+/** the keys an attrtype row takes: every AttrType field, which the type holds this map to */
 const ATTRTYPE_KEYS: Record<keyof AttrType, true> = {
   type: true,
   sync: true,
@@ -100,7 +100,7 @@ export function validateIdRow(attrData: AttrTypeData): CheckResult {
 }
 
 /**
- * error on each doctype prefix, suffix or stem with a character a filename can't, naming the
+ * error on each doctype prefix, suffix or stem holding a character a filename can't, naming the
  * first such character (filenameCharFaults); resolve and scaffold throw on the same text
  */
 export function validateFilenameChars(docData: DocTypeData): CheckResult {

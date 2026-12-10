@@ -48,7 +48,7 @@ export function stripFrontmatter(content: string): string {
 }
 
 /**
- * the yaml inside a closed frontmatter block, as a parser reads it: the block's lines without the
+ * the yaml a closed frontmatter block holds, as a parser reads it: the block's lines without the
  * line break that ends the last one, so a parse error names the line inside the block where it
  * fails (js-yaml counts a final line break as one more line)
  */
@@ -137,7 +137,7 @@ export function yamlSetVal(
 
 /** the error for a value a merge cannot fold into a list of scalars */
 function mergeShapeError(key: string, shape: string): Error {
-  return new Error(`mergeKey: yaml "${key}" is a ${shape}, not a scalar or a list of scalars`);
+  return new Error(`mergeKey: yaml "${key}" holds a ${shape}, not a scalar or a list of scalars`);
 }
 
 /** split a flow list's inner text on the commas outside quotes, each item as written */
@@ -159,7 +159,7 @@ function splitFlowItems(key: string, inner: string): string[] {
       continue;
     }
     if (ch === '"' || ch === '\'') { quote = ch; item += ch; continue; }
-    if (ch === '[' || ch === '{') { throw mergeShapeError(key, 'list with a nested item'); }
+    if (ch === '[' || ch === '{') { throw mergeShapeError(key, 'nested list item'); }
     if (ch === ',') {
       if (item.trim() !== '') { items.push(item.trim()); }
       item = '';
@@ -201,13 +201,12 @@ function readMergeEntry(text: string, key: string, keyLine: RegExpExecArray): Ya
     for (const line of below) {
       const item: RegExpMatchArray | null = line.match(/^([ \t]*)-(?:[ \t]+(.*))?$/);
       if (item === null) {
-        const shape: string = (items.length === 0) ? 'mapping' : 'list with a multi-line item';
-        throw mergeShapeError(key, shape);
+        throw mergeShapeError(key, (items.length === 0) ? 'mapping' : 'multi-line list item');
       }
       const itemText: string = item[2] ?? '';
       const quoted: boolean = itemText.startsWith('"') || itemText.startsWith('\'');
       if (/^[-[{]/.test(itemText) || (!quoted && (/: /.test(itemText) || itemText.endsWith(':')))) {
-        throw mergeShapeError(key, 'list with a nested item');
+        throw mergeShapeError(key, 'nested list item');
       }
       if (items.length === 0) { indent = item[1]; }
       items.push(itemText);
@@ -229,12 +228,12 @@ function writeMergedValue(
 }
 
 /**
- * rename a top level frontmatter key onto a key the block already has, keeping both values: the
+ * rename a top level frontmatter key onto a key the block already holds, keeping both values: the
  * old value folds into the existing key as a list in document order and the old key's lines go; a
  * new key the block lacks is a plain rename; every other line stays as written
  *
  * @throws Error when either value is a mapping, a block scalar, a multi-line scalar or a list
- * with a nested item
+ * holding a nested item
  */
 export function yamlMergeKey(oldKey: string, newKey: string, content: string): string {
   const fm: twine.FrontmatterMatch = twine.getFrontmatter(content);

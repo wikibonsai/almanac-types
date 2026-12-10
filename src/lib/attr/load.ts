@@ -15,7 +15,7 @@ export interface AttrLoadError {
 
 /** loadAttrs' result; the raw `caml`/`yaml` planes are for callers that need one syntax */
 export interface AttrLoadPayload {
-  /** both engines' attrs; CAML wins a key present in both */
+  /** both engines' attrs; CAML wins a key held in both */
   data: Record<string, unknown>;
   /** the text without its attrs */
   content: string;
