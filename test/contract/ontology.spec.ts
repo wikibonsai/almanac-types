@@ -8,9 +8,31 @@ interface ResolveCase {
   typeOpts: almanac.DocOptsIndex;
   filename: string;
   uri?: string;
+  /** the workspace folder; '/vault' when the case leaves it out */
+  wsDir?: string;
   attrs?: Record<string, unknown>;
   attrKey?: string;
+  idFormat?: almanac.IdFormat;
   expected: string;
+}
+
+interface ProjectCase {
+  parents: Record<string, string>;
+  typeOpts: almanac.DocOptsIndex;
+  expected: Record<string, string[]>;
+}
+
+interface ActualAttrsCase {
+  typeOpts: almanac.DocOptsIndex;
+  name: string;
+  opts?: almanac.ActualAttrsOpts;
+  expected: string[];
+}
+
+interface CreatableCase {
+  state: kernel.Of<typeof kernel.TERM.CONCEPT.NODE.STATE>;
+  doctype?: almanac.DocOpts;
+  expected: boolean;
 }
 
 interface EffectiveAttrsCase {
@@ -25,11 +47,15 @@ interface MotifCase {
     kind?: kernel.Of<typeof kernel.TERM.CONCEPT.NODE.KIND>;
     type?: string;
   };
+  /** the doctypes; TYPES when the case leaves them out */
+  docTypeOpts?: almanac.DocOptsIndex;
   expected: MotifFacts;
 }
 
 interface RefMotifCase {
   reftype: string;
+  /** the attrtypes; a colored author and an uncolored cites when the case leaves them out */
+  attrTypeOpts?: almanac.AttrTypeData;
   expected: MotifFacts;
 }
 
@@ -55,7 +81,7 @@ describe('contract: a filename resolves to one doctype', () => {
     assert.strictEqual(
       almanac.resolve(cse.typeOpts, cse.filename, {
         uri: cse.uri,
-        wsDir: '/vault',
+        wsDir: ('wsDir' in cse) ? cse.wsDir : '/vault',
         attrs: cse.attrs,
         attrKey: cse.attrKey,
       }),
@@ -63,7 +89,7 @@ describe('contract: a filename resolves to one doctype', () => {
     );
   };
 
-  describe('success', () => {
+  describe('happy path', () => {
 
     it('by prefix', testResolve({
       typeOpts: TYPES,
@@ -75,6 +101,15 @@ describe('contract: a filename resolves to one doctype', () => {
       typeOpts: TYPES,
       filename: '2024-01-15.log',
       expected: 'daily',
+    }));
+
+    // bug: resolve builds the `:id` pattern without the id row's format, so a name that carries an
+    // id in that format falls back to doc
+    it.skip('by an id placeholder prefix in the id row\'s format', testResolve({
+      typeOpts: { note: { prefix: ':id-' } },
+      filename: 'cab-dune',
+      idFormat: { alphabet: 'abc', size: 3 },
+      expected: 'note',
     }));
 
     it('by attr', testResolve({
@@ -146,6 +181,56 @@ describe('contract: a filename resolves to one doctype', () => {
       expected: 'doc',
     }));
 
+    it('a workspace folder with a trailing slash still matches the path', testResolve({
+      typeOpts: TYPES,
+      filename: 'dune',
+      uri: '/vault/books/dune.md',
+      wsDir: '/vault/',
+      expected: 'book',
+    }));
+
+    it('without a workspace folder, the path is not read', testResolve({
+      typeOpts: TYPES,
+      filename: 'dune',
+      uri: '/vault/books/dune.md',
+      wsDir: undefined,
+      expected: 'doc',
+    }));
+
+    // bug: convertPlaceholderToRegex escapes only `.`, so the prefix `c++.` throws "Invalid regular
+    // expression"
+    it.skip('a prefix with regex characters resolves by its own text', testResolve({
+      typeOpts: { cpp: { prefix: 'c++.' } },
+      filename: 'c++.notes',
+      expected: 'cpp',
+    }));
+
+    // bug: convertPlaceholderToRegex escapes only `.`, so the prefix `(x) ` matches as a regex
+    // group
+    it.skip('a prefix with a parenthesis pair does not match as a group', testResolve({
+      typeOpts: { todo: { prefix: '(x) ' } },
+      filename: 'x note',
+      expected: 'doc',
+    }));
+
+    it(
+      'an id placeholder prefix does not match a default format id when the id row sets another size',
+      testResolve({
+        typeOpts: { note: { prefix: ':id-' } },
+        filename: 'aBcDeFgHiJkLmNoPqRsT1-dune',
+        idFormat: { alphabet: 'abc', size: 3 },
+        expected: 'doc',
+      }),
+    );
+
+    // bug: the `:id` placeholder matches CONST.DEFAULT.ID (6 lowercase alphanumerics), while ids
+    // are minted as 21 upper and lower alphanumerics
+    it.skip('with no id row settings an id placeholder prefix matches the default format', testResolve({
+      typeOpts: { note: { prefix: ':id-' } },
+      filename: 'aBcDeFgHiJkLmNoPqRsT1-dune',
+      expected: 'note',
+    }));
+
   });
 
 });
@@ -162,20 +247,28 @@ describe('contract: a doctype inherits attrs along the tree', () => {
     assert.deepStrictEqual(actual, cse.expected);
   };
 
-  describe('success', () => {
+  describe('happy path', () => {
 
-    it('the root first, then each ancestor, then its own, with exclusions gone', testEffectiveAttrs({
-      parents: { 'i.garden': '', 'i.book': 'i.garden', 'i.genre': 'i.book', 'i.scifi': 'i.genre' },
-      typeOpts: TYPES,
-      expected: {
-        doc: ['title', 'id'],
-        index: ['title', 'id'],
-        book: ['title', 'id', 'author'],
-        scifi: ['title', 'id', 'topics'],
-        daily: ['title', 'id'],
-        mood: ['title', 'id', 'feeling'],
-      },
-    }));
+    it(
+      'the root first, then each ancestor, then its own, with exclusions gone',
+      testEffectiveAttrs({
+        parents: {
+          'i.garden': '',
+          'i.book': 'i.garden',
+          'i.genre': 'i.book',
+          'i.scifi': 'i.genre',
+        },
+        typeOpts: TYPES,
+        expected: {
+          doc: ['title', 'id'],
+          index: ['title', 'id'],
+          book: ['title', 'id', 'author'],
+          scifi: ['title', 'id', 'topics'],
+          daily: ['title', 'id'],
+          mood: ['title', 'id', 'feeling'],
+        },
+      }),
+    );
 
     it('the furthest ancestor comes before the nearer one', testEffectiveAttrs({
       parents: { 'i.work': '', 'i.book': 'i.work', 'i.novel': 'i.book' },
@@ -216,6 +309,119 @@ describe('contract: a doctype inherits attrs along the tree', () => {
 
 });
 
+describe('contract: a doctype\'s chain comes from the tree', () => {
+
+  const testProject = (cse: ProjectCase) => (): void => {
+    assert.deepStrictEqual(almanac.project(cse.parents, cse.typeOpts), cse.expected);
+  };
+
+  describe('happy path', () => {
+
+    it('each doctype\'s index node walks up to the root, doctypes only', testProject({
+      parents: { 'i.garden': '', 'i.book': 'i.garden', 'shelf': 'i.book', 'i.novel': 'shelf' },
+      typeOpts: { book: {}, novel: {} },
+      expected: { book: ['book'], novel: ['book', 'novel'] },
+    }));
+
+    it('a pin names the doctype\'s node', testProject({
+      parents: { 'root': '', 'books': 'root', 'scifi-node': 'books' },
+      typeOpts: { book: { pin: 'books' }, scifi: { pin: 'scifi-node' } },
+      expected: { book: ['book'], scifi: ['book', 'scifi'] },
+    }));
+
+  });
+
+  describe('edge', () => {
+
+    it('with no index node, the bare doctype name is its node', testProject({
+      parents: { 'garden': '', 'book': 'garden', 'novel': 'book' },
+      typeOpts: { book: {}, novel: {} },
+      expected: { book: ['book'], novel: ['book', 'novel'] },
+    }));
+
+    it('the index doctype\'s prefix marks the index nodes', testProject({
+      parents: { 'idx-book': '', 'idx-novel': 'idx-book' },
+      typeOpts: { index: { prefix: 'idx-' }, book: {}, novel: {} },
+      expected: { index: ['index'], book: ['book'], novel: ['book', 'novel'] },
+    }));
+
+    it('a parent the map does not hold ends the walk', testProject({
+      parents: { 'i.book': 'i.ghost' },
+      typeOpts: { book: {} },
+      expected: { book: ['book'] },
+    }));
+
+  });
+
+});
+
+describe('contract: a doctype\'s attrs fold down its chain', () => {
+
+  const testActualAttrs = (cse: ActualAttrsCase) => (): void => {
+    assert.deepStrictEqual(almanac.actualAttrs(cse.typeOpts, cse.name, cse.opts), cse.expected);
+  };
+
+  describe('happy path', () => {
+
+    it('with no chain, the root\'s attrs then the doctype\'s, each once', testActualAttrs({
+      typeOpts: { doc: { attrs: ['title'] }, book: { attrs: ['author', 'title'] } },
+      name: 'book',
+      expected: ['title', 'author'],
+    }));
+
+    it('a chain without the root gains the root first', testActualAttrs({
+      typeOpts: { doc: { attrs: ['title'] }, a: { attrs: ['x'] }, b: { attrs: ['y'] } },
+      name: 'b',
+      opts: { chain: ['a', 'b'] },
+      expected: ['title', 'x', 'y'],
+    }));
+
+  });
+
+  describe('edge', () => {
+
+    it('a root of the caller\'s own', testActualAttrs({
+      typeOpts: { base: { attrs: ['x'] }, book: { attrs: ['y'] } },
+      name: 'book',
+      opts: { root: 'base' },
+      expected: ['x', 'y'],
+    }));
+
+    it('the root itself has only its own attrs', testActualAttrs({
+      typeOpts: { doc: { attrs: ['title'] } },
+      name: 'doc',
+      expected: ['title'],
+    }));
+
+    it('an empty chain is the root and the doctype', testActualAttrs({
+      typeOpts: { doc: { attrs: ['title'] }, b: { attrs: ['y'] } },
+      name: 'b',
+      opts: { chain: [] },
+      expected: ['title', 'y'],
+    }));
+
+    it('a bare string is one attr', testActualAttrs({
+      typeOpts: { doc: { attrs: 'title' }, mood: { attrs: 'feeling' } },
+      name: 'mood',
+      expected: ['title', 'feeling'],
+    }));
+
+    it('an exclusion drops an attr the root gives', testActualAttrs({
+      typeOpts: { doc: { attrs: ['title', 'id'] }, draft: { attrs: ['!id'] } },
+      name: 'draft',
+      expected: ['title'],
+    }));
+
+    it('an unknown doctype has the root\'s attrs', testActualAttrs({
+      typeOpts: { doc: { attrs: ['title'] } },
+      name: 'nope',
+      expected: ['title'],
+    }));
+
+  });
+
+});
+
 describe('contract: a node looks the same wherever it is drawn', () => {
 
   const factsOf = (motif: almanac.Motif): MotifFacts => ({
@@ -226,15 +432,17 @@ describe('contract: a node looks the same wherever it is drawn', () => {
   });
 
   const testMotif = (cse: MotifCase) => (): void => {
-    assert.deepStrictEqual(factsOf(almanac.resolveMotif(cse.node, TYPES)), cse.expected);
+    const motif: almanac.Motif = almanac.resolveMotif(cse.node, cse.docTypeOpts ?? TYPES);
+    assert.deepStrictEqual(factsOf(motif), cse.expected);
   };
 
   const testRefMotif = (cse: RefMotifCase) => (): void => {
-    const attrTypes: almanac.AttrTypeData = { author: { color: '#7A55CC' }, cites: {} };
+    const attrTypes: almanac.AttrTypeData = cse.attrTypeOpts
+                                         ?? { author: { color: '#7A55CC' }, cites: {} };
     assert.deepStrictEqual(factsOf(almanac.resolveRefMotif(cse.reftype, attrTypes)), cse.expected);
   };
 
-  describe('success', () => {
+  describe('happy path', () => {
 
     it('a live doc carries its doctype\'s color and icon', testMotif({
       node: { state: 'live', kind: 'doc', type: 'book' },
@@ -258,7 +466,12 @@ describe('contract: a node looks the same wherever it is drawn', () => {
 
     it('a reftype carries its color and never an icon', testRefMotif({
       reftype: 'author',
-      expected: { classes: ['wb-reftype--author'], color: '#7A55CC', icon: undefined, muted: false },
+      expected: {
+        classes: ['wb-reftype--author'],
+        color: '#7A55CC',
+        icon: undefined,
+        muted: false,
+      },
     }));
 
   });
@@ -270,6 +483,27 @@ describe('contract: a node looks the same wherever it is drawn', () => {
       expected: { classes: ['wb-type--doc'], color: '#31AF31', icon: undefined, muted: false },
     }));
 
+    it('a void node is drawn by its type', testMotif({
+      node: { state: 'void', type: 'book' },
+      expected: {
+        classes: ['wb-type--doc', 'wb-type--book'],
+        color: '#4477CC',
+        icon: { emoji: '📚' },
+        muted: false,
+      },
+    }));
+
+    it('with no doctypes, a typed node has its classes and no color or icon', testMotif({
+      node: { state: 'live', type: 'book' },
+      docTypeOpts: {},
+      expected: {
+        classes: ['wb-type--doc', 'wb-type--book'],
+        color: undefined,
+        icon: undefined,
+        muted: false,
+      },
+    }));
+
     it('a reftype without a color has only its class', testRefMotif({
       reftype: 'cites',
       expected: { classes: ['wb-reftype--cites'], color: undefined, icon: undefined, muted: false },
@@ -278,6 +512,54 @@ describe('contract: a node looks the same wherever it is drawn', () => {
     it('an unknown reftype has only its class', testRefMotif({
       reftype: 'nope',
       expected: { classes: ['wb-reftype--nope'], color: undefined, icon: undefined, muted: false },
+    }));
+
+    it('with no attrtypes, a reftype has only its class', testRefMotif({
+      reftype: 'author',
+      attrTypeOpts: {},
+      expected: {
+        classes: ['wb-reftype--author'],
+        color: undefined,
+        icon: undefined,
+        muted: false,
+      },
+    }));
+
+  });
+
+});
+
+describe('contract: a wikiref target is creatable when no doc backs it', () => {
+
+  const testCreatable = (cse: CreatableCase) => (): void => {
+    assert.strictEqual(almanac.isCreatable(cse.state, cse.doctype), cse.expected);
+  };
+
+  describe('happy path', () => {
+
+    it('a zombie is creatable', testCreatable({
+      state: 'zombie',
+      expected: true,
+    }));
+
+    it('a void is creatable', testCreatable({
+      state: 'void',
+      expected: true,
+    }));
+
+    it('a live target is not creatable', testCreatable({
+      state: 'live',
+      expected: false,
+    }));
+
+  });
+
+  describe('edge', () => {
+
+    it('the doctype plays no part', testCreatable({
+      state: 'live',
+      doctype: { prefix: 'bk.' },
+      expected: false,
     }));
 
   });

@@ -89,38 +89,84 @@ describe('contract: the package exports these names', () => {
     assert.deepStrictEqual(found, expected);
   };
 
-  it('load', testGroup(LOAD));
+  describe('happy path', () => {
 
-  it('defaults', testGroup(DEFAULTS));
+    it('the load group', testGroup(LOAD));
 
-  it('default manifests', testGroup(MANIFESTS));
+    it('the defaults group', testGroup(DEFAULTS));
 
-  it('resolve and ontology', testGroup(ONTOLOGY));
+    it('the default manifests group', testGroup(MANIFESTS));
 
-  it('motif', testGroup(MOTIF));
+    it('the resolve and ontology group', testGroup(ONTOLOGY));
 
-  it('templates and scaffold', testGroup(SCAFFOLD));
+    it('the motif group', testGroup(MOTIF));
 
-  it('attr load and dump', testGroup(ATTR_LOAD_DUMP));
+    it('the templates and scaffold group', testGroup(SCAFFOLD));
 
-  it('mutate', testGroup(MUTATE));
+    it('the attr load and dump group', testGroup(ATTR_LOAD_DUMP));
 
-  it('durable id', testGroup(ID));
+    it('the mutate group', testGroup(MUTATE));
 
-  it('compute', testGroup(COMPUTE));
+    it('the durable id group', testGroup(ID));
 
-  it('affixes', testGroup(AFFIXES));
+    it('the compute group', testGroup(COMPUTE));
 
-  it('placeholders', testGroup(PLACEHOLDERS));
+    it('the affixes group', testGroup(AFFIXES));
 
-  it('check', testGroup(CHECK));
+    it('the placeholders group', testGroup(PLACEHOLDERS));
 
-  it('nothing else', () => {
-    const listed: string[] = Object.keys({
-      ...LOAD, ...DEFAULTS, ...MANIFESTS, ...ONTOLOGY, ...MOTIF, ...SCAFFOLD, ...ATTR_LOAD_DUMP,
-      ...MUTATE, ...ID, ...COMPUTE, ...AFFIXES, ...PLACEHOLDERS, ...CHECK,
+    it('the check group', testGroup(CHECK));
+
+    it('no name outside the readme groups', () => {
+      const listed: string[] = Object.keys({
+        ...LOAD, ...DEFAULTS, ...MANIFESTS, ...ONTOLOGY, ...MOTIF, ...SCAFFOLD, ...ATTR_LOAD_DUMP,
+        ...MUTATE, ...ID, ...COMPUTE, ...AFFIXES, ...PLACEHOLDERS, ...CHECK,
+      });
+      assert.deepStrictEqual(Object.keys(actual).sort(), listed.sort());
     });
-    assert.deepStrictEqual(Object.keys(actual).sort(), listed.sort());
+
+  });
+
+});
+
+describe('contract: the package constants hold these values', () => {
+
+  describe('happy path', () => {
+
+    it('CONST.FILE names the manifests a new vault writes', () => {
+      assert.deepStrictEqual(almanac.CONST.FILE, {
+        ATTRTYPE: 't.attr.toml',
+        DOCTYPE: 't.doc.toml',
+      });
+    });
+
+    // bug: CONST.DEFAULT.ID holds a second id format (6 lowercase alphanumerics) that only the
+    // `:id` placeholder uses
+    it.skip('CONST.DEFAULT holds the manifest paths and the root doctype', () => {
+      assert.deepStrictEqual(almanac.CONST.DEFAULT, {
+        PATH: { ATTRTYPE: './t.attr.toml', DOCTYPE: './t.doc.toml' },
+        NODETYPE: 'doc',
+      });
+    });
+
+    it('the durable id persists under id, minted from 21 upper and lower alphanumerics', () => {
+      assert.deepStrictEqual(
+        { attr: almanac.ID_ATTR, alphabet: almanac.ID_ALPHABET, size: almanac.ID_SIZE },
+        {
+          attr: 'id',
+          alphabet: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
+          size: 21,
+        },
+      );
+    });
+
+    it('DEFAULT_COMPUTES holds the timestamp computes and the id compute', () => {
+      assert.deepStrictEqual(
+        Object.keys(almanac.DEFAULT_COMPUTES),
+        ['created', 'modified', 'viewed', 'published', 'id'],
+      );
+    });
+
   });
 
 });

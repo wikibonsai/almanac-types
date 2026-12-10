@@ -73,21 +73,21 @@ describe('contract: a doctype manifest loads the same from toml and yaml', () =>
     assert.deepStrictEqual(JSON.parse(JSON.stringify(data)), cse.expected);
   };
 
-  describe('success', () => {
+  describe('happy path', () => {
 
-    it('toml', testDocTypes({
+    it('a toml manifest', testDocTypes({
       content: DOC_TOML,
       ext: '.toml',
       expected: DOC_DATA,
     }));
 
-    it('yaml', testDocTypes({
+    it('a yaml manifest', testDocTypes({
       content: DOC_YAML,
       ext: '.yaml',
       expected: DOC_DATA,
     }));
 
-    it('yml', testDocTypes({
+    it('a yaml manifest with the yml extension', testDocTypes({
       content: DOC_YAML,
       ext: '.yml',
       expected: DOC_DATA,
@@ -128,10 +128,41 @@ describe('contract: a doctype manifest loads the same from toml and yaml', () =>
       expected: { resAttr: false },
     }));
 
+    it('a yaml list is the empty manifest', testDocTypes({
+      content: '- entry\n'
+             + '- book\n',
+      ext: '.yaml',
+      expected: { resAttr: false },
+    }));
+
     it('an unknown extension is the empty manifest', testDocTypes({
       content: DOC_TOML,
       ext: '.json',
       expected: { resAttr: false },
+    }));
+
+    it('a top level key that is not a table is not a doctype', testDocTypes({
+      content: 'version = 1\n'
+             + '\n'
+             + '[entry]\n'
+             + 'prefix = "e."\n',
+      ext: '.toml',
+      expected: { resAttr: false, types: { entry: { prefix: 'e.' } } },
+    }));
+
+    it('a lone emoji fills the icon', testDocTypes({
+      content: '[entry]\n'
+             + 'emoji = "🏷"\n',
+      ext: '.toml',
+      expected: { resAttr: false, types: { entry: { emoji: '🏷', icon: '🏷' } } },
+    }));
+
+    it('an icon goes before an emoji', testDocTypes({
+      content: '[entry]\n'
+             + 'emoji = "🏷"\n'
+             + 'icon  = "📚"\n',
+      ext: '.toml',
+      expected: { resAttr: false, types: { entry: { emoji: '🏷', icon: '📚' } } },
     }));
 
   });
@@ -145,21 +176,21 @@ describe('contract: an attrtype manifest loads the same from toml and yaml', () 
     assert.deepStrictEqual(JSON.parse(JSON.stringify(data)), cse.expected);
   };
 
-  describe('success', () => {
+  describe('happy path', () => {
 
-    it('toml', testAttrTypes({
+    it('a toml manifest', testAttrTypes({
       content: ATTR_TOML,
       ext: '.toml',
       expected: ATTR_DATA,
     }));
 
-    it('yaml', testAttrTypes({
+    it('a yaml manifest', testAttrTypes({
       content: ATTR_YAML,
       ext: '.yaml',
       expected: ATTR_DATA,
     }));
 
-    it('yml', testAttrTypes({
+    it('a yaml manifest with the yml extension', testAttrTypes({
       content: ATTR_YAML,
       ext: '.yml',
       expected: ATTR_DATA,
@@ -177,6 +208,21 @@ describe('contract: an attrtype manifest loads the same from toml and yaml', () 
 
     it('empty yaml is the empty map', testAttrTypes({
       content: '',
+      ext: '.yaml',
+      expected: {},
+    }));
+
+    // bug: loadAttrTypesFromString returns yaml that is not a map (a string, a list) as attrtypes
+    it.skip('text that is not a map is the empty map', testAttrTypes({
+      content: 'just text',
+      ext: '.yaml',
+      expected: {},
+    }));
+
+    // bug: loadAttrTypesFromString returns yaml that is not a map (a string, a list) as attrtypes
+    it.skip('a yaml list is the empty map', testAttrTypes({
+      content: '- antonym\n'
+             + '- author\n',
       ext: '.yaml',
       expected: {},
     }));
@@ -199,28 +245,28 @@ describe('contract: a malformed manifest throws the parser\'s own message', () =
 
   describe('error', () => {
 
-    it('doctypes, toml', testMalformed({
+    it('a doctype manifest in toml', testMalformed({
       load: almanac.loadDocTypesFromString,
       content: '[entry\n',
       ext: '.toml',
       message: /Unexpected character, expected whitespace/,
     }));
 
-    it('doctypes, yaml', testMalformed({
+    it('a doctype manifest in yaml', testMalformed({
       load: almanac.loadDocTypesFromString,
       content: 'entry: [unclosed',
       ext: '.yaml',
       message: /unexpected end of the stream/,
     }));
 
-    it('attrtypes, toml', testMalformed({
+    it('an attrtype manifest in toml', testMalformed({
       load: almanac.loadAttrTypesFromString,
       content: '[entry\n',
       ext: '.toml',
       message: /Unexpected character, expected whitespace/,
     }));
 
-    it('attrtypes, yaml', testMalformed({
+    it('an attrtype manifest in yaml', testMalformed({
       load: almanac.loadAttrTypesFromString,
       content: 'entry: [unclosed',
       ext: '.yaml',
@@ -233,41 +279,45 @@ describe('contract: a malformed manifest throws the parser\'s own message', () =
 
 describe('contract: the default manifests come raw and parsed', () => {
 
-  it('the parsed doctypes are the raw text, loaded', () => {
-    assert.deepStrictEqual(
-      almanac.DEFAULT_DOCTYPES,
-      almanac.loadDocTypesFromString(almanac.DEFAULT_DOC_TOML, '.toml'),
-    );
-  });
+  describe('happy path', () => {
 
-  it('the parsed attrtypes are the raw text, loaded', () => {
-    assert.deepStrictEqual(
-      almanac.DEFAULT_ATTRTYPES,
-      almanac.loadAttrTypesFromString(almanac.DEFAULT_ATTR_TOML, '.toml'),
-    );
-  });
+    it('the parsed doctypes are the raw text, loaded', () => {
+      assert.deepStrictEqual(
+        almanac.DEFAULT_DOCTYPES,
+        almanac.loadDocTypesFromString(almanac.DEFAULT_DOC_TOML, '.toml'),
+      );
+    });
 
-  it('the defaults agree with each other: no errors and no warnings', () => {
-    assert.deepStrictEqual(
-      almanac.check(almanac.DEFAULT_DOCTYPES, almanac.DEFAULT_ATTRTYPES),
-      { errors: [], warnings: [] },
-    );
-  });
+    it('the parsed attrtypes are the raw text, loaded', () => {
+      assert.deepStrictEqual(
+        almanac.DEFAULT_ATTRTYPES,
+        almanac.loadAttrTypesFromString(almanac.DEFAULT_ATTR_TOML, '.toml'),
+      );
+    });
 
-  it('a vault may name its doctype manifest in any of these ways, in this order', () => {
-    assert.deepStrictEqual(almanac.CONST.FILES.DOCTYPE, [
-      { name: 't.doc.toml', format: 'toml', ext: '.toml' },
-      { name: 't.doc.yaml', format: 'yaml', ext: '.yaml' },
-      { name: 't.doc.yml', format: 'yaml', ext: '.yml' },
-    ]);
-  });
+    it('the defaults agree with each other: no errors and no warnings', () => {
+      assert.deepStrictEqual(
+        almanac.check(almanac.DEFAULT_DOCTYPES, almanac.DEFAULT_ATTRTYPES),
+        { errors: [], warnings: [] },
+      );
+    });
 
-  it('a vault may name its attrtype manifest in any of these ways, in this order', () => {
-    assert.deepStrictEqual(almanac.CONST.FILES.ATTRTYPE, [
-      { name: 't.attr.toml', format: 'toml', ext: '.toml' },
-      { name: 't.attr.yaml', format: 'yaml', ext: '.yaml' },
-      { name: 't.attr.yml', format: 'yaml', ext: '.yml' },
-    ]);
+    it('a vault may name its doctype manifest in any of these ways, in this order', () => {
+      assert.deepStrictEqual(almanac.CONST.FILES.DOCTYPE, [
+        { name: 't.doc.toml', format: 'toml', ext: '.toml' },
+        { name: 't.doc.yaml', format: 'yaml', ext: '.yaml' },
+        { name: 't.doc.yml', format: 'yaml', ext: '.yml' },
+      ]);
+    });
+
+    it('a vault may name its attrtype manifest in any of these ways, in this order', () => {
+      assert.deepStrictEqual(almanac.CONST.FILES.ATTRTYPE, [
+        { name: 't.attr.toml', format: 'toml', ext: '.toml' },
+        { name: 't.attr.yaml', format: 'yaml', ext: '.yaml' },
+        { name: 't.attr.yml', format: 'yaml', ext: '.yml' },
+      ]);
+    });
+
   });
 
 });

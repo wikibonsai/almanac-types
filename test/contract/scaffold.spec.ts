@@ -17,6 +17,13 @@ interface TemplateErrorCase {
   message: string | RegExp;
 }
 
+interface TemplatePathCase {
+  path: string;
+  templateDir?: string;
+  templatePrefix?: string;
+  expected: boolean;
+}
+
 const NOW: Date = new Date(2026, 8, 3, 9, 30, 15);
 
 const testScaffold = (cse: ScaffoldCase) => (): void => {
@@ -33,7 +40,7 @@ const testScaffold = (cse: ScaffoldCase) => (): void => {
 
 describe('contract: scaffold builds a new note from its doctype', () => {
 
-  describe('success', () => {
+  describe('happy path', () => {
 
     it('the schema, the template and the vault\'s caml style make one attrbox', testScaffold({
       docOpts: { path: '/books/', prefix: 'bk.', attrs: ['title', 'author'] },
@@ -145,17 +152,6 @@ describe('contract: scaffold builds a new note from its doctype', () => {
 
   });
 
-  describe('error', () => {
-
-    it('a given id throws', () => {
-      assert.throws(
-        () => almanac.scaffold({}, 'my-note', { attrs: [['id', 'abc']] }),
-        { message: 'scaffold: "id" is stamped at write time and can\'t be given' },
-      );
-    });
-
-  });
-
   describe('edge', () => {
 
     it('a blank template value keeps the scaffold\'s own', testScaffold({
@@ -225,6 +221,103 @@ describe('contract: scaffold builds a new note from its doctype', () => {
       expected: { filename: 'my-note', attrs: {}, body: '', content: '' },
     }));
 
+    it('a placeholder prefix fills from the placeholder date', testScaffold({
+      docOpts: { prefix: ':date.' },
+      name: 'log',
+      placeholder: { date: NOW },
+      expected: { filename: '2026-09-03.log', attrs: {}, body: '', content: '' },
+    }));
+
+    it('a suffix goes on the end of the name', testScaffold({
+      docOpts: { suffix: '.ref' },
+      name: 'dune',
+      expected: { filename: 'dune.ref', attrs: {}, body: '', content: '' },
+    }));
+
+    // bug: convertPlaceholderToRegex escapes only `.`, so the prefix `c++.` throws "Invalid regular
+    // expression"
+    it.skip('a prefix with regex characters goes on as its own text', testScaffold({
+      docOpts: { prefix: 'c++.' },
+      name: 'notes',
+      expected: { filename: 'c++.notes', attrs: {}, body: '', content: '' },
+    }));
+
+    it('a schema given as a bare string is one key', testScaffold({
+      docOpts: { attrs: 'title' },
+      name: 'my-note',
+      expected: {
+        filename: 'my-note',
+        attrs: { title: 'my note' },
+        body: '',
+        content: ': title :: my note\n'
+               + '\n',
+      },
+    }));
+
+    it('with no title in the schema, an ensured id goes first and stays blank', testScaffold({
+      docOpts: { attrs: ['author'] },
+      name: 'my-note',
+      opts: { ensureId: true },
+      expected: {
+        filename: 'my-note',
+        attrs: { id: '', author: '' },
+        body: '',
+        content: ': id ::\n'
+               + ': author ::\n'
+               + '\n',
+      },
+    }));
+
+  });
+
+  describe('error', () => {
+
+    it('a given id throws', () => {
+      assert.throws(
+        () => almanac.scaffold({}, 'my-note', { attrs: [['id', 'abc']] }),
+        { message: 'scaffold: "id" is stamped at write time and can\'t be given' },
+      );
+    });
+
+    // bug: scaffold fills an invalid placeholder date into the filename as NaN instead of throwing
+    it.skip('an invalid placeholder date throws', () => {
+      assert.throws(
+        () => almanac.scaffold(
+          { stem: ':zettel' },
+          ':zettel',
+          { placeholder: { date: new Date(NaN) } },
+        ),
+        /^Error: fillPlaceholderData: invalid date$/,
+      );
+    });
+
+    // bug: scaffold() builds the filename with the invalid character in it (prefix "[" gives
+    // "[dune")
+    it.skip(
+      'a doctype prefix holding an invalid filename character throws before the filename is built',
+      () => {
+        assert.throws(
+          () => almanac.scaffold({ prefix: '[' }, 'dune'),
+          {
+            message: 'scaffold: the doctype\'s prefix "[" contains "[",'
+                   + ' an invalid filename character',
+          },
+        );
+      },
+    );
+
+    // bug: scaffold() builds the filename with the invalid character in it (prefix "[" gives
+    // "[dune")
+    it.skip('a doctype stem holding an invalid filename character throws', () => {
+      assert.throws(
+        () => almanac.scaffold({ stem: 'log:' }, 'dune'),
+        {
+          message: 'scaffold: the doctype\'s stem "log:" contains ":",'
+                 + ' an invalid filename character',
+        },
+      );
+    });
+
   });
 
 });
@@ -238,7 +331,7 @@ describe('contract: a template opens with caml or yaml attrs that merge into the
     );
   };
 
-  describe('success', () => {
+  describe('happy path', () => {
 
     it('a caml attr block, then a body', testScaffold({
       docOpts: {},
@@ -413,39 +506,6 @@ describe('contract: a template opens with caml or yaml attrs that merge into the
 
   });
 
-  describe('error', () => {
-
-    it('malformed yaml frontmatter throws with the parser\'s message', testTemplateError({
-      template: '---\n'
-              + 'tags: [a, b\n'
-              + '---\n'
-              + '\n'
-              + 'body\n',
-      message: /^scaffold: the template frontmatter is not valid YAML: YAMLException: unexpected end of the stream within a flow collection/,
-    }));
-
-    it('frontmatter that is not a key map throws', testTemplateError({
-      template: '---\n'
-              + '- a\n'
-              + '- b\n'
-              + '---\n'
-              + '\n'
-              + 'body\n',
-      message: 'scaffold: the template frontmatter is not a key map',
-    }));
-
-    it('a yaml attr that holds a map throws', testTemplateError({
-      template: '---\n'
-              + 'meta:\n'
-              + '  x: 1\n'
-              + '---\n'
-              + '\n'
-              + 'body\n',
-      message: 'scaffold: the template attr "meta" is not a value or a list of values',
-    }));
-
-  });
-
   describe('edge', () => {
 
     it('a body alone', testScaffold({
@@ -453,6 +513,31 @@ describe('contract: a template opens with caml or yaml attrs that merge into the
       name: 'my-note',
       template: '# Heading\n',
       expected: { filename: 'my-note', attrs: {}, body: '# Heading\n', content: '# Heading\n' },
+    }));
+
+    // bug: a closed block whose yaml is one scalar (`---\nTitle\n---`) is taken as frontmatter,
+    // though it is markdown: a rule over a setext heading
+    it.skip('a template whose frontmatter is a scalar is markdown, so it is all body', testScaffold({
+      docOpts: { attrs: ['title'] },
+      name: 'my-note',
+      template: '---\n'
+              + 'Title\n'
+              + '---\n'
+              + 'body\n',
+      expected: {
+        filename: 'my-note',
+        attrs: { title: 'my note' },
+        body: '---\n'
+            + 'Title\n'
+            + '---\n'
+            + 'body\n',
+        content: ': title :: my note\n'
+               + '\n'
+               + '---\n'
+               + 'Title\n'
+               + '---\n'
+               + 'body\n',
+      },
     }));
 
     it('an empty template', testScaffold({
@@ -513,37 +598,136 @@ describe('contract: a template opens with caml or yaml attrs that merge into the
 
   });
 
+  describe('error', () => {
+
+    it('malformed yaml frontmatter throws with the parser\'s message', testTemplateError({
+      template: '---\n'
+              + 'tags: [a, b\n'
+              + '---\n'
+              + '\n'
+              + 'body\n',
+      message: /^scaffold: the template frontmatter is not valid YAML: YAMLException: unexpected end of the stream within a flow collection/,
+    }));
+
+    it('frontmatter that is not a key map throws', testTemplateError({
+      template: '---\n'
+              + '- a\n'
+              + '- b\n'
+              + '---\n'
+              + '\n'
+              + 'body\n',
+      message: 'scaffold: the template frontmatter is not a key map',
+    }));
+
+    it('a yaml attr that holds a map throws', testTemplateError({
+      template: '---\n'
+              + 'meta:\n'
+              + '  x: 1\n'
+              + '---\n'
+              + '\n'
+              + 'body\n',
+      message: 'scaffold: the template attr "meta" is not a value or a list of values',
+    }));
+
+  });
+
 });
 
 describe('contract: a new note goes from doctype to stamped text', () => {
 
-  it('interaction: inherit, scaffold, stamp the id and the times', () => {
-    const typeOpts: almanac.DocOptsIndex = {
-      doc: { attrs: ['title', 'ctime'] },
-      book: { prefix: 'bk.', attrs: ['author'] },
-    };
-    const chain: string[] = almanac.project({ 'i.book': '' }, typeOpts)['book'];
-    const attrs: string[] = almanac.actualAttrs(typeOpts, 'book', { chain });
-    const note: almanac.ScaffoldResult = almanac.scaffold(
-      { ...typeOpts.book, attrs }, 'dune', { templateBody: 'body\n', ensureId: true },
+  describe('happy path', () => {
+
+    it('interaction: inherit, scaffold, stamp the id and the times', () => {
+      const typeOpts: almanac.DocOptsIndex = {
+        doc: { attrs: ['title', 'ctime'] },
+        book: { prefix: 'bk.', attrs: ['author'] },
+      };
+      const chain: string[] = almanac.project({ 'i.book': '' }, typeOpts)['book'];
+      const attrs: string[] = almanac.actualAttrs(typeOpts, 'book', { chain });
+      const note: almanac.ScaffoldResult = almanac.scaffold(
+        { ...typeOpts.book, attrs }, 'dune', { templateBody: 'body\n', ensureId: true },
+      );
+      const withId: almanac.CheckIdResult = almanac.checkID(note.content, 'caml', () => 'abc123');
+      const times: Record<string, string> = almanac.compute(
+        { ctime: { compute: 'created' } },
+        { date: NOW },
+      );
+      assert.deepStrictEqual(
+        { filename: note.filename, text: almanac.initAttrs(times, withId.content) },
+        {
+          filename: 'bk.dune',
+          text: ': title :: dune\n'
+              + ': id :: abc123\n'
+              + `: ctime :: ${almanac.formatTimestamp(NOW)}\n`
+              + ': author ::\n'
+              + '\n'
+              + 'body\n',
+        },
+      );
+    });
+
+  });
+
+});
+
+describe('contract: a template file is told apart from a live note', () => {
+
+  const testTemplatePath = (cse: TemplatePathCase) => (): void => {
+    assert.strictEqual(
+      almanac.isTemplate(cse.path, cse.templateDir ?? '/template/', cse.templatePrefix ?? 't.'),
+      cse.expected,
     );
-    const withId: almanac.CheckIdResult = almanac.checkID(note.content, 'caml', () => 'abc123');
-    const times: Record<string, string> = almanac.compute(
-      { ctime: { compute: 'created' } },
-      { date: NOW },
-    );
-    assert.deepStrictEqual(
-      { filename: note.filename, text: almanac.initAttrs(times, withId.content) },
-      {
-        filename: 'bk.dune',
-        text: ': title :: dune\n'
-            + ': id :: abc123\n'
-            + `: ctime :: ${almanac.formatTimestamp(NOW)}\n`
-            + ': author ::\n'
-            + '\n'
-            + 'body\n',
-      },
-    );
+  };
+
+  describe('happy path', () => {
+
+    it('a prefixed md file in the template folder is a template', testTemplatePath({
+      path: '/vault/template/t.book.md',
+      expected: true,
+    }));
+
+    it('a prefixed md file outside the template folder is not', testTemplatePath({
+      path: '/vault/books/t.book.md',
+      expected: false,
+    }));
+
+  });
+
+  describe('edge', () => {
+
+    it('a file in the folder without the prefix is not', testTemplatePath({
+      path: '/vault/template/README.md',
+      expected: false,
+    }));
+
+    it('a file that is not markdown is not', testTemplatePath({
+      path: '/vault/template/t.book.txt',
+      expected: false,
+    }));
+
+    it('a folder whose name only starts with the template folder\'s is not it', testTemplatePath({
+      path: '/vault/templates/t.book.md',
+      expected: false,
+    }));
+
+    it('the folder may be set without slashes', testTemplatePath({
+      path: '/vault/template/t.book.md',
+      templateDir: 'template',
+      expected: true,
+    }));
+
+    it('with the root as the folder, the prefix alone decides', testTemplatePath({
+      path: '/vault/t.book.md',
+      templateDir: '/',
+      expected: true,
+    }));
+
+    it('with no prefix, the folder alone decides', testTemplatePath({
+      path: '/vault/template/book.md',
+      templatePrefix: '',
+      expected: true,
+    }));
+
   });
 
 });
