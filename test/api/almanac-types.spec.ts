@@ -127,7 +127,7 @@ describe('almanac-types', () => {
                     + '\n'
                     + '[tagged]\n'
                     + 'attr = "type"\n';
-      const data: DocTypeData = loadDocTypesFromString(content, '.toml');
+      const data: DocTypeData = loadDocTypesFromString('.toml', content);
       assert.strictEqual(data.resAttr, true);
     });
 
@@ -138,7 +138,7 @@ describe('almanac-types', () => {
     describe('toml', () => {
 
       const testIcon = (cse: IconCase) => (): void => {
-        const data: DocTypeData = loadDocTypesFromString(cse.content, '.toml');
+        const data: DocTypeData = loadDocTypesFromString('.toml', cse.content);
         assert.strictEqual(data.types!.entry?.icon, cse.expected);
       };
 
@@ -150,7 +150,7 @@ describe('almanac-types', () => {
                       + '[journal]\n'
                       + 'prefix = ":date."\n'
                       + 'path = "/journal"\n';
-        const data: DocTypeData = loadDocTypesFromString(content, '.toml');
+        const data: DocTypeData = loadDocTypesFromString('.toml', content);
         assert.ok(data.types);
         assert.strictEqual(data.types!.entry?.prefix, 'e.');
         assert.strictEqual(data.types!.entry?.color, '#FF0000');
@@ -163,7 +163,7 @@ describe('almanac-types', () => {
         const content: string = '[entry]\n'
                       + 'prefix = "e."\n'
                       + 'attr = true\n';
-        const data: DocTypeData = loadDocTypesFromString(content, '.toml');
+        const data: DocTypeData = loadDocTypesFromString('.toml', content);
         assert.strictEqual(data.resAttr, true);
       });
 
@@ -174,7 +174,7 @@ describe('almanac-types', () => {
                       + '[book.scifi]\n'
                       + 'path = "/books/scifi"\n'
                       + 'attr = true\n';
-        const data: DocTypeData = loadDocTypesFromString(content, '.toml');
+        const data: DocTypeData = loadDocTypesFromString('.toml', content);
         assert.strictEqual(data.resAttr, true);
       });
 
@@ -208,7 +208,7 @@ describe('almanac-types', () => {
                       + 'journal:\n'
                       + '  prefix: ":date."\n'
                       + '  path: "/journal"\n';
-        const data: DocTypeData = loadDocTypesFromString(content, '.yaml');
+        const data: DocTypeData = loadDocTypesFromString('.yaml', content);
         assert.ok(data.types);
         assert.strictEqual(data.types!.entry?.prefix, 'e.');
         assert.strictEqual(data.types!.journal?.path, '/journal');
@@ -226,7 +226,7 @@ describe('almanac-types', () => {
         const content: string = 'hypernym = { sync = "hyponym" }\n'
                       + 'author = {}\n'
                       + 'id = { compute = "id" }\n';
-        const data: AttrTypeData = loadAttrTypesFromString(content, '.toml');
+        const data: AttrTypeData = loadAttrTypesFromString('.toml', content);
         assert.strictEqual(Object.keys(data).length, 3);
         assert.strictEqual(data.hypernym.sync, 'hyponym');
         assert.ok('author' in data);
@@ -235,13 +235,13 @@ describe('almanac-types', () => {
 
       it('parses the compute function-name binding', () => {
         const content: string = 'ctime = { compute = "created" }\n';
-        const data: AttrTypeData = loadAttrTypesFromString(content, '.toml');
+        const data: AttrTypeData = loadAttrTypesFromString('.toml', content);
         assert.strictEqual(data.ctime.compute, 'created');
       });
 
       it('parses folded-in overrides (target / color / directional)', () => {
         const content: string = 'hypernym = { target = "entry", color = "#FF0000", directional = true }\n';
-        const data: AttrTypeData = loadAttrTypesFromString(content, '.toml');
+        const data: AttrTypeData = loadAttrTypesFromString('.toml', content);
         assert.strictEqual(data.hypernym.target, 'entry');
         assert.strictEqual(data.hypernym.color, '#FF0000');
         assert.strictEqual(data.hypernym.directional, true);
@@ -255,7 +255,7 @@ describe('almanac-types', () => {
         const content: string = 'hypernym:\n'
                       + '  sync: hyponym\n'
                       + 'see-also: {}\n';
-        const data: AttrTypeData = loadAttrTypesFromString(content, '.yaml');
+        const data: AttrTypeData = loadAttrTypesFromString('.yaml', content);
         assert.strictEqual(Object.keys(data).length, 2);
         assert.strictEqual(data.hypernym.sync, 'hyponym');
         assert.ok('see-also' in data);

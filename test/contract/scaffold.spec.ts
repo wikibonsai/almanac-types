@@ -657,7 +657,7 @@ describe('contract: a new note goes from doctype to stamped text', () => {
       const note: almanac.ScaffoldResult = almanac.scaffold(
         { ...typeOpts.book, attrs }, 'dune', { templateBody: 'body\n', ensureId: true },
       );
-      const withId: almanac.CheckIdResult = almanac.checkID(note.content, 'caml', () => 'abc123');
+      const withId: almanac.CheckIdResult = almanac.checkID('caml', () => 'abc123', note.content);
       const times: Record<string, string> = almanac.compute(
         { ctime: { compute: 'created' } },
         { date: NOW },

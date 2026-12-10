@@ -63,11 +63,11 @@ function finalizeDocTypeData(raw: Record<string, unknown>): DocTypeData {
  *
  * @throws TomlError or YAMLException when `content` does not parse
  */
-export function loadDocTypesFromString(content: string, ext: string): DocTypeData {
-  return parseDocTypeString(content, ext);
+export function loadDocTypesFromString(ext: string, content: string): DocTypeData {
+  return parseDocTypeString(ext, content);
 }
 
-function parseDocTypeString(content: string, ext: string): DocTypeData {
+function parseDocTypeString(ext: string, content: string): DocTypeData {
   if (ext === '.toml') {
     const data: any = toml.parse(content);
     if (data !== undefined && data !== null) {
@@ -91,11 +91,11 @@ function parseDocTypeString(content: string, ext: string): DocTypeData {
  *
  * @throws TomlError or YAMLException when `content` does not parse
  */
-export function loadAttrTypesFromString(content: string, ext: string): AttrTypeData {
-  return parseAttrTypeString(content, ext);
+export function loadAttrTypesFromString(ext: string, content: string): AttrTypeData {
+  return parseAttrTypeString(ext, content);
 }
 
-function parseAttrTypeString(content: string, ext: string): AttrTypeData {
+function parseAttrTypeString(ext: string, content: string): AttrTypeData {
   if (ext === '.toml') {
     const data: any = toml.parse(content);
     if (data !== undefined && data !== null) { return data as AttrTypeData; }

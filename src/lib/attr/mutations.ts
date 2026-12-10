@@ -34,7 +34,7 @@ function camlValToString(value: null | boolean | number | bigint | Date | string
 }
 
 /** read a caml key's value as string(s); undefined when absent or blank (`: key ::`) */
-function camlGetVal(content: string, key: string): string | string[] | undefined {
+function camlGetVal(key: string, content: string): string | string[] | undefined {
   const value: ReturnType<typeof caml.getVal> = caml.getVal(key, content);
   // caml loads a blank value as null
   if ((value === undefined) || (value === null)) { return undefined; }
@@ -55,14 +55,14 @@ function camlSetVal(key: string, value: string, content: string, ifEmpty?: boole
  * in neither (caml counts a valueless `: key ::` as undefined)
  */
 export function getVal(
-  content: string,
   key: string,
+  content: string,
   opts?: MutateOpts,
 ): string | string[] | undefined {
-  if (opts?.engine === 'caml') { return camlGetVal(content, key); }
-  if (opts?.engine === 'yaml') { return yamlGetVal(content, key); }
-  const fromCaml: string | string[] | undefined = camlGetVal(content, key);
-  return (fromCaml !== undefined) ? fromCaml : yamlGetVal(content, key);
+  if (opts?.engine === 'caml') { return camlGetVal(key, content); }
+  if (opts?.engine === 'yaml') { return yamlGetVal(key, content); }
+  const fromCaml: string | string[] | undefined = camlGetVal(key, content);
+  return (fromCaml !== undefined) ? fromCaml : yamlGetVal(key, content);
 }
 
 /**
@@ -95,7 +95,7 @@ function updateOneEngine(
   content: string,
   engine: trug.AttrEngine,
 ): string | null {
-  const current: string | string[] | undefined = getVal(content, key, { engine });
+  const current: string | string[] | undefined = getVal(key, content, { engine });
   if (!Array.isArray(current) && current === value) { return null; } // already equal
   // setVal is null for an absent key; a blank one reads as undefined yet still fills
   const updated: string | null = setVal(key, value, content, { engine });

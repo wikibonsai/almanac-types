@@ -69,7 +69,7 @@ describe('mutations', () => {
   describe('getVal', () => {
 
     const testGetVal = (cse: GetValCase) => (): void => {
-      assert.strictEqual(getVal(cse.content, cse.key, cse.opts), cse.expected);
+      assert.strictEqual(getVal(cse.key, cse.content, cse.opts), cse.expected);
     };
 
     describe('caml', () => {

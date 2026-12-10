@@ -210,9 +210,9 @@ function yamlIdTexts(content: string, loaded: AttrLoadPayload): IdTexts {
  * `error`, since a line written into such a block is not read back as an attr
  */
 export function checkID(
-  content: string,
   engine: trug.AttrEngine,
   genId: () => string,
+  content: string,
 ): CheckIdResult {
   const loaded: AttrLoadPayload = loadAttrs(content);
   const camlTexts: string[] = camlIdTexts(content);
@@ -241,7 +241,7 @@ export function checkID(
       };
     }
     const id: string = genId();
-    return { content: injectId(content, id, engine), id, changed: true };
+    return { content: injectId(id, engine, content), id, changed: true };
   }
   const shown: string = texts.map((text: string): string => `"${text}"`).join(', ');
   const error: string | undefined = (texts.length > 1)
@@ -259,7 +259,7 @@ export function checkID(
  * @throws Error when the leading frontmatter can't be read as attrs (its yaml does not parse, or
  * it is a yaml list), since a line written into such a block is not read back as an attr
  */
-export function injectId(content: string, id: string, engine: trug.AttrEngine): string {
+export function injectId(id: string, engine: trug.AttrEngine, content: string): string {
   // a function replacer writes the id literally (`$&` and friends are not expanded)
   const writeId = (_line: string, keyToken: string): string => `${keyToken} ${id}`;
   // caml blank `: id ::` (incl. prefix-less + pretty key-padding) -> fill in place

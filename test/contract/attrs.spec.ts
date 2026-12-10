@@ -459,7 +459,7 @@ describe('contract: an attr map dumps as the block a note opens with', () => {
 describe('contract: a read takes the first engine that declares the key', () => {
 
   const testGetVal = (cse: GetValCase) => (): void => {
-    assert.deepStrictEqual(almanac.getVal(cse.content, cse.key, cse.opts), cse.expected);
+    assert.deepStrictEqual(almanac.getVal(cse.key, cse.content, cse.opts), cse.expected);
   };
 
   describe('happy path', () => {
@@ -1551,7 +1551,7 @@ describe('contract: merging a key onto an existing key keeps both values', () =>
 describe('contract: a note carries one durable id', () => {
 
   const testId = (cse: IdCase) => (): void => {
-    assert.deepStrictEqual(almanac.checkID(cse.content, cse.engine, () => 'new'), cse.expected);
+    assert.deepStrictEqual(almanac.checkID(cse.engine, () => 'new', cse.content), cse.expected);
   };
 
   describe('happy path', () => {
@@ -1944,7 +1944,7 @@ describe('contract: a note carries one durable id', () => {
                               + 'key: [unclosed\n'
                               + '---\n'
                               + 'body\n';
-        const result: almanac.CheckIdResult = almanac.checkID(content, 'caml', () => 'new');
+        const result: almanac.CheckIdResult = almanac.checkID('caml', () => 'new', content);
         const { error, ...rest } = result;
         assert.deepStrictEqual(rest, { content, id: '', changed: false });
         assert.ok(error !== undefined);
@@ -1964,7 +1964,7 @@ describe('contract: a note carries one durable id', () => {
                               + ': id ::\n'
                               + '\n'
                               + 'body\n';
-        const result: almanac.CheckIdResult = almanac.checkID(content, 'caml', () => 'new');
+        const result: almanac.CheckIdResult = almanac.checkID('caml', () => 'new', content);
         const { error, ...rest } = result;
         assert.deepStrictEqual(rest, { content, id: '', changed: false });
         assert.ok(error !== undefined);
@@ -2058,7 +2058,7 @@ describe('contract: a note carries one durable id', () => {
                               + 'id: !!int 007\n'
                               + '---\n'
                               + 'body\n';
-        const result: almanac.CheckIdResult = almanac.checkID(content, 'caml', () => 'new');
+        const result: almanac.CheckIdResult = almanac.checkID('caml', () => 'new', content);
         const { error, ...rest } = result;
         assert.deepStrictEqual(rest, { content, id: '7', changed: false });
         assert.ok(error !== undefined);
@@ -2073,7 +2073,7 @@ describe('contract: a note carries one durable id', () => {
                               + 'id: !!timestamp 2024-01-01\n'
                               + '---\n'
                               + 'body\n';
-        const result: almanac.CheckIdResult = almanac.checkID(content, 'caml', () => 'new');
+        const result: almanac.CheckIdResult = almanac.checkID('caml', () => 'new', content);
         const { error, ...rest } = result;
         assert.deepStrictEqual(rest, { content, id: '2024-01-01T00:00:00.000Z', changed: false });
         assert.ok(error !== undefined);
@@ -2109,11 +2109,11 @@ describe('contract: a note carries one durable id', () => {
 describe('contract: an id is written into the block the note uses', () => {
 
   const testInject = (cse: InjectCase) => (): void => {
-    assert.strictEqual(almanac.injectId(cse.content, cse.id ?? 'new', cse.engine), cse.expected);
+    assert.strictEqual(almanac.injectId(cse.id ?? 'new', cse.engine, cse.content), cse.expected);
   };
 
   const testInjectError = (cse: InjectErrorCase) => (): void => {
-    assert.throws(() => almanac.injectId(cse.content, 'new', cse.engine), { message: cse.message });
+    assert.throws(() => almanac.injectId('new', cse.engine, cse.content), { message: cse.message });
   };
 
   describe('happy path', () => {

@@ -15,7 +15,7 @@ interface AttrTypesCase {
 }
 
 interface MalformedCase {
-  load: (content: string, ext: string) => unknown;
+  load: (ext: string, content: string) => unknown;
   content: string;
   ext: string;
   message: RegExp;
@@ -69,7 +69,7 @@ describe('contract: a doctype manifest loads the same from toml and yaml', () =>
 
   const testDocTypes = (cse: DocTypesCase) => (): void => {
     // toml tables carry no prototype, so compare them as plain data
-    const data: almanac.DocTypeData = almanac.loadDocTypesFromString(cse.content, cse.ext);
+    const data: almanac.DocTypeData = almanac.loadDocTypesFromString(cse.ext, cse.content);
     assert.deepStrictEqual(JSON.parse(JSON.stringify(data)), cse.expected);
   };
 
@@ -172,7 +172,7 @@ describe('contract: a doctype manifest loads the same from toml and yaml', () =>
 describe('contract: an attrtype manifest loads the same from toml and yaml', () => {
 
   const testAttrTypes = (cse: AttrTypesCase) => (): void => {
-    const data: almanac.AttrTypeData = almanac.loadAttrTypesFromString(cse.content, cse.ext);
+    const data: almanac.AttrTypeData = almanac.loadAttrTypesFromString(cse.ext, cse.content);
     assert.deepStrictEqual(JSON.parse(JSON.stringify(data)), cse.expected);
   };
 
@@ -238,7 +238,7 @@ describe('contract: an attrtype manifest loads the same from toml and yaml', () 
 describe('contract: a malformed manifest throws the parser\'s own message', () => {
 
   const testMalformed = (cse: MalformedCase) => (): void => {
-    assert.throws(() => cse.load(cse.content, cse.ext), cse.message);
+    assert.throws(() => cse.load(cse.ext, cse.content), cse.message);
   };
 
   describe('error', () => {
@@ -282,14 +282,14 @@ describe('contract: the default manifests come raw and parsed', () => {
     it('the parsed doctypes are the raw text, loaded', () => {
       assert.deepStrictEqual(
         almanac.DEFAULT_DOCTYPES,
-        almanac.loadDocTypesFromString(almanac.DEFAULT_DOC_TOML, '.toml'),
+        almanac.loadDocTypesFromString('.toml', almanac.DEFAULT_DOC_TOML),
       );
     });
 
     it('the parsed attrtypes are the raw text, loaded', () => {
       assert.deepStrictEqual(
         almanac.DEFAULT_ATTRTYPES,
-        almanac.loadAttrTypesFromString(almanac.DEFAULT_ATTR_TOML, '.toml'),
+        almanac.loadAttrTypesFromString('.toml', almanac.DEFAULT_ATTR_TOML),
       );
     });
 

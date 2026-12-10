@@ -18,7 +18,7 @@ describe('load', () => {
   describe('loadDocTypesFromString', () => {
 
     const testDocTypes = (cse: DocTypesCase) => (): void => {
-      assert.deepStrictEqual(loadDocTypesFromString(cse.content, '.yaml'), cse.expected);
+      assert.deepStrictEqual(loadDocTypesFromString('.yaml', cse.content), cse.expected);
     };
 
     it('yaml that parses to null', testDocTypes({
@@ -43,7 +43,7 @@ describe('load', () => {
   describe('loadAttrTypesFromString', () => {
 
     const testAttrTypes = (cse: AttrTypesCase) => (): void => {
-      assert.deepStrictEqual(loadAttrTypesFromString(cse.content, '.yaml'), cse.expected);
+      assert.deepStrictEqual(loadAttrTypesFromString('.yaml', cse.content), cse.expected);
     };
 
     it('yaml that parses to null', testAttrTypes({

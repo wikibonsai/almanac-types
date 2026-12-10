@@ -91,7 +91,7 @@ function valueEnd(frontmatter: string, lineEnd: number): number {
  * read a frontmatter key's value; '' for a declared-but-blank `key:`;
  * undefined when absent or no frontmatter; double-quoted scalars unquote
  */
-export function yamlGetVal(content: string, key: string): string | undefined {
+export function yamlGetVal(key: string, content: string): string | undefined {
   const fm: twine.FrontmatterMatch = twine.getFrontmatter(content);
   if (fm.fence !== 'closed') { return undefined; }
   const match: RegExpMatchArray | null = fm.text.match(yamlKeyLineRegex(key));

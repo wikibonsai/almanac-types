@@ -185,17 +185,17 @@ Parse doctype and attrtype definitions from TOML or YAML manifest strings. Parsi
 #### `loadDocTypesFromString()`
 
 ```ts
-loadDocTypesFromString(content: string, ext: string): DocTypeData
+loadDocTypesFromString(ext: string, content: string): DocTypeData
 ```
 
 Parses a doctype manifest string directly. No filesystem dependency; safe for browser/bundled environments.
 
-- `content`: the manifest text.
 - `ext`: which syntax to parse (`'.toml'`, `'.yaml'`, or `'.yml'`).
+- `content`: the manifest text.
 - returns: a `DocTypeData`, where `resAttr` says whether any doctype sets `attr` (i.e. whether metadata participates in resolution) and `types` is a `DocOptsIndex` of doctypes and their [properties](#doctype-properties).
 
 ```ts
-const docData: DocTypeData = loadDocTypesFromString(tomlText, '.toml');
+const docData: DocTypeData = loadDocTypesFromString('.toml', tomlText);
 // docData = {
 //   resAttr: false,
 //   types: {
@@ -208,17 +208,17 @@ const docData: DocTypeData = loadDocTypesFromString(tomlText, '.toml');
 #### `loadAttrTypesFromString()`
 
 ```ts
-loadAttrTypesFromString(content: string, ext: string): AttrTypeData
+loadAttrTypesFromString(ext: string, content: string): AttrTypeData
 ```
 
 Parses an attrtype manifest string directly. No filesystem dependency; safe for browser/bundled environments.
 
-- `content`: the manifest text.
 - `ext`: which syntax to parse (`'.toml'`, `'.yaml'`, or `'.yml'`).
+- `content`: the manifest text.
 - returns: an `AttrTypeData` map of attr name to its `AttrType` [properties](#attrtype-properties).
 
 ```ts
-const attrData: AttrTypeData = loadAttrTypesFromString(tomlText, '.toml');
+const attrData: AttrTypeData = loadAttrTypesFromString('.toml', tomlText);
 // attrData = {
 //   antonym:  { sync: 'antonym' },
 //   hypernym: { sync: 'hyponym', target: 'entry', color: '#FF0000' },
@@ -461,20 +461,20 @@ interface MutateOpts {
 #### `getVal()`
 
 ```ts
-getVal(content: string, key: string, opts?: MutateOpts): string | string[] | undefined
+getVal(key: string, content: string, opts?: MutateOpts): string | string[] | undefined
 ```
 
 Reads a key's value: with `engine`, only that engine; otherwise caml first, yaml fallback (first defined wins). A yaml key is a top level key; a nested key of the same name is not read.
 
-- `content`: the document text.
 - `key`: the attr key to read.
+- `content`: the document text.
 - `opts`: engine narrowing.
 - returns: the value (string or list), or `undefined` when declared in neither engine (caml counts a valueless `: key ::` as undefined; yaml returns `''` for a blank `key:`).
 
 ```ts
-getVal(': type :: entry\n\nbody', 'type');            // 'entry'
-getVal('---\ntype: entry\n---\nbody', 'type');        // 'entry' (yaml fallback)
-getVal(bothDoc, 'type', { engine: 'yaml' });          // reads ONLY the frontmatter
+getVal('type', ': type :: entry\n\nbody');            // 'entry'
+getVal('type', '---\ntype: entry\n---\nbody');        // 'entry' (yaml fallback)
+getVal('type', bothDoc, { engine: 'yaml' });          // reads ONLY the frontmatter
 ```
 
 #### `setVal()`
@@ -648,27 +648,27 @@ Whether an id's text fits a format: exactly `size` characters, each from `alphab
 #### `checkID()`
 
 ```ts
-checkID(content: string, engine: AttrEngine, genId: () => string): CheckIdResult
+checkID(engine: AttrEngine, genId: () => string, content: string): CheckIdResult
 ```
 
 Ensures content carries one durable id in its attr block. An existing id is echoed back untouched and as written (`changed: false`; a yaml `"007"` reads without its quotes); otherwise `genId()` mints one and `injectId` writes it. Pure: `genId` is injected so the caller controls generation. If both engines declare an id and they CONFLICT, that shadow identity surfaces as DATA on `error` (caml-first value on `id`, never thrown). An id that holds several values (a list, or two caml id lines) is left alone too and surfaces on `error` with its first value on `id`, as does a yaml id that resolves only through an explicit tag (`!!int 007`), which reads from its typed value. A note that needs an id while its closed frontmatter can't be read as attrs, because it does not parse or because it is a YAML list, is refused: `content` comes back unchanged, `id` is empty, and `error` says no id is written because the frontmatter can't be read as attrs, with the reason (the parser's message, or that the frontmatter is a list, not `key: value` attrs), since a line written into such a block is not read back as an attr (a caml id beside such a block is read as usual, and nothing is written). A closed block whose YAML is one scalar is markdown, not frontmatter, so the note counts as one with no attr block and `engine` decides which block is created above it.
 
-- `content`: the document text.
 - `engine`: the attr engine to CREATE a block in when the note has none (`'caml'` | `'yaml'`).
 - `genId`: the id generator the caller supplies.
+- `content`: the document text.
 - returns: a `CheckIdResult` (`{ content, id, changed, error? }`).
 
 #### `injectId()`
 
 ```ts
-injectId(content: string, id: string, engine: AttrEngine): string
+injectId(id: string, engine: AttrEngine, content: string): string
 ```
 
 Injects an id attr, FORMAT-PRESERVING: fills a blank id in whatever block the note ACTUALLY uses (a caml `: id ::` or a top level yaml `id:` in the leading frontmatter), independent of `engine`, so a stale engine never leaks the other syntax. Only when the note has NO attr block at all does `engine` decide which one to create. A closed block whose YAML is one scalar is markdown, not frontmatter, so it counts as no attr block. A leading frontmatter that can't be read as attrs, because its YAML does not parse or because it is a YAML list, throws (`injectId: no id is written, because the frontmatter can't be read as attrs: <reason>`), since a line written into such a block is not read back as an attr; `checkID` refuses such a note as data before it reaches `injectId`.
 
-- `content`: the document text.
 - `id`: the id value to write.
 - `engine`: which engine to create a block in when the note has none.
+- `content`: the document text.
 - returns: the content with the id written.
 
 ### Compute

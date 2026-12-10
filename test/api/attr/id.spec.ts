@@ -23,7 +23,7 @@ interface CheckIdCase {
 describe('checkID', () => {
 
   const testCheckId = (cse: CheckIdCase) => (): void => {
-    const res: CheckIdResult = checkID(cse.content, cse.engine, () => cse.newId);
+    const res: CheckIdResult = checkID(cse.engine, () => cse.newId, cse.content);
     const facts: CheckIdFacts = { ...res, readBack: readId(res.content) };
     for (const [fact, value] of Object.entries(cse.expected)) {
       assert.strictEqual(facts[fact as keyof CheckIdFacts], value);
@@ -42,9 +42,9 @@ describe('checkID', () => {
   }));
 
   it('is idempotent (no change, keeps existing id) when one is present', () => {
-    const res = checkID(': id :: existing\n'
+    const res = checkID('caml', () => 'should-not-be-used', ': id :: existing\n'
                       + '\n'
-                      + '# Note', 'caml', () => 'should-not-be-used');
+                      + '# Note');
     assert.strictEqual(res.changed, false);
     assert.strictEqual(res.id, 'existing');
     assert.ok(res.content.includes(': id :: existing'));
@@ -97,7 +97,7 @@ describe('checkID', () => {
                           + 'id::\n'
                           + '\n'
                           + 'body';
-    const res = checkID(content, 'caml', () => 'fresh2');
+    const res = checkID('caml', () => 'fresh2', content);
     assert.ok(res.content.includes('id:: fresh2'));
   });
 
@@ -127,7 +127,7 @@ describe('checkID', () => {
                           + '---\n'
                           + '\n'
                           + 'body';
-    const res = checkID(content, 'caml', () => 'yid');
+    const res = checkID('caml', () => 'yid', content);
     assert.strictEqual(res.content, '---\n'
                                   + 'title: untitled\n'
                                   + 'id: yid\n'
@@ -145,7 +145,7 @@ describe('checkID', () => {
                           + ': id :: caml-id\n'
                           + '\n'
                           + 'body';
-    const res = checkID(content, 'caml', () => 'new');
+    const res = checkID('caml', () => 'new', content);
     assert.match(res.error ?? '', /conflicting id/);
     assert.strictEqual(res.changed, false);
     assert.strictEqual(res.id, 'caml-id');   // caml-first value the node resolves to
