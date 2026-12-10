@@ -606,7 +606,7 @@ The write side of the durable caudex node id: ensure a file carries ONE id in it
 checkID(content: string, engine: AttrEngine, genId: () => string): CheckIdResult
 ```
 
-Ensures content carries one durable id in its attr block. An existing id is echoed back untouched (`changed: false`); otherwise `genId()` mints one and `injectId` writes it. Pure: `genId` is injected so the caller controls generation. If both engines declare an id and they CONFLICT, that shadow identity surfaces as DATA on `error` (caml-first value on `id`, never thrown).
+Ensures content carries one durable id in its attr block. An existing id is echoed back untouched and as written (`changed: false`; a yaml `"007"` reads without its quotes); otherwise `genId()` mints one and `injectId` writes it. Pure: `genId` is injected so the caller controls generation. If both engines declare an id and they CONFLICT, that shadow identity surfaces as DATA on `error` (caml-first value on `id`, never thrown). An id that holds several values (a list, or two caml id lines) is left alone too and surfaces on `error` with its first value on `id`, as does a yaml id that resolves only through an explicit tag (`!!int 007`), which reads from its typed value. A note that needs an id while its closed frontmatter can't be read as attrs, because it does not parse or because it is a YAML list, is refused: `content` comes back unchanged, `id` is empty, and `error` says no id is written because the frontmatter can't be read as attrs, with the reason (the parser's message, or that the frontmatter is a list, not `key: value` attrs), since a line written into such a block is not read back as an attr (a caml id beside such a block is read as usual, and nothing is written). A closed block whose YAML is one scalar is markdown, not frontmatter, so the note counts as one with no attr block and `engine` decides which block is created above it.
 
 - `content`: the document text.
 - `engine`: the attr engine to CREATE a block in when the note has none (`'caml'` | `'yaml'`).
@@ -619,7 +619,7 @@ Ensures content carries one durable id in its attr block. An existing id is echo
 injectId(content: string, id: string, engine: AttrEngine): string
 ```
 
-Injects an id attr, FORMAT-PRESERVING: fills a blank id in whatever block the note ACTUALLY uses (a caml `: id ::` or a yaml `id:` in the leading frontmatter), independent of `engine`, so a stale engine never leaks the other syntax. Only when the note has NO attr block at all does `engine` decide which one to create.
+Injects an id attr, FORMAT-PRESERVING: fills a blank id in whatever block the note ACTUALLY uses (a caml `: id ::` or a top level yaml `id:` in the leading frontmatter), independent of `engine`, so a stale engine never leaks the other syntax. Only when the note has NO attr block at all does `engine` decide which one to create. A closed block whose YAML is one scalar is markdown, not frontmatter, so it counts as no attr block. A leading frontmatter that can't be read as attrs, because its YAML does not parse or because it is a YAML list, throws (`injectId: no id is written, because the frontmatter can't be read as attrs: <reason>`), since a line written into such a block is not read back as an attr; `checkID` refuses such a note as data before it reaches `injectId`.
 
 - `content`: the document text.
 - `id`: the id value to write.

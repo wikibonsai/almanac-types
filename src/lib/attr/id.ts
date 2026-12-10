@@ -42,12 +42,23 @@ interface IdTexts {
 /** checkID's result: the (possibly rewritten) content, the durable id, and whether it changed */
 export interface CheckIdResult {
   content: string;
-  /** the durable id; on a conflict, the caml-first value the node already resolves to */
+  /**
+   * the durable id as written; on a conflict or a list, the caml-first or first value; empty when
+   * the note has none and a frontmatter that can't be read as attrs keeps one from being written
+   */
   id: string;
   changed: boolean;
-  /** set (errors-as-data, NEVER thrown) when the file carries CONFLICTING ids across engines */
+  /**
+   * set (errors-as-data, NEVER thrown) when the file's id is not one text: CONFLICTING ids across
+   * engines, several values in one id attr, or a yaml id read from its typed value; or when the
+   * note needs an id and its frontmatter can't be read as attrs (it does not parse, or it is a
+   * yaml list), so none is written
+   */
   error?: string;
 }
+
+/** why no id is written into a closed frontmatter that yields no attrs; the yaml reason follows */
+const NO_ATTRS: string = 'no id is written, because the frontmatter can\'t be read as attrs';
 
 /**
  * the caml id's value texts as written: caml.scan keeps `007` and `2024-01-01` as text where
@@ -110,6 +121,10 @@ function yamlIdTexts(content: string, loaded: AttrLoadPayload): IdTexts {
  * ensure content carries ONE durable id: a present id comes back untouched, as written (`007`
  * stays `007`), else `genId` mints one and injectId writes it; conflicting caml and yaml ids and
  * an id that holds several values surface on `error`, never thrown
+ *
+ * a note that needs an id while its (closed) frontmatter can't be read as attrs, because it does
+ * not parse or because it is a yaml list, is refused: nothing is written and the reason rides
+ * `error`, since a line written into such a block is not read back as an attr
  */
 export function checkID(
   content: string,
@@ -131,6 +146,17 @@ export function checkID(
   }
   const texts: string[] = (camlId !== undefined) ? camlTexts : yamlRead.texts;   // caml-first
   if (texts.length === 0) {
+    // an unclosed fence is text, not a block, so only a closed block's load failure refuses
+    const yamlError: AttrLoadError | undefined =
+      loaded.errors.find((e: AttrLoadError): boolean => e.engine === 'yaml');
+    if (yamlError !== undefined && twine.getFrontmatter(content).fence === 'closed') {
+      return {
+        content,
+        id: '',
+        changed: false,
+        error: `${NO_ATTRS}: ${yamlError.message}`,
+      };
+    }
     const id: string = genId();
     return { content: injectId(content, id, engine), id, changed: true };
   }
@@ -146,6 +172,9 @@ export function checkID(
 /**
  * write `id` into content: fill a blank caml `: id ::`, else fill or add `id:` in a leading
  * frontmatter, else prepend a new attr block in `engine`'s syntax
+ *
+ * @throws Error when the leading frontmatter can't be read as attrs (its yaml does not parse, or
+ * it is a yaml list), since a line written into such a block is not read back as an attr
  */
 export function injectId(content: string, id: string, engine: trug.AttrEngine): string {
   // a function replacer writes the id literally (`$&` and friends are not expanded)
@@ -160,6 +189,12 @@ export function injectId(content: string, id: string, engine: trug.AttrEngine): 
   // a closed leading frontmatter -> fill a blank `id:`, else insert one below the opening fence
   const fm: twine.FrontmatterMatch = twine.getFrontmatter(content);
   if (fm.fence === 'closed') {
+    // a closed block loadAttrs reads no attrs from (a list, or yaml that does not parse) refuses
+    const yamlError: AttrLoadError | undefined =
+      loadAttrs(content).errors.find((e: AttrLoadError): boolean => e.engine === 'yaml');
+    if (yamlError !== undefined) {
+      throw new Error(`injectId: ${NO_ATTRS}: ${yamlError.message}`);
+    }
     // only a top level `id:`; an indented one belongs to a nested map
     const yamlBlank: RegExp = new RegExp(`^(${ID_ATTR}[ \\t]*:)[ \\t]*$`, 'm');
     const textEnd: number = fm.start + fm.text.length;

@@ -1574,9 +1574,7 @@ describe('contract: a note carries one durable id', () => {
 
   describe('error', () => {
 
-    // bug: checkID writes `id: <new>` below the opening fence of a frontmatter that does not parse,
-    // a line nothing reads back
-    it.skip(
+    it(
       'a frontmatter that does not parse refuses the write; the parser\'s reason rides error',
       () => {
         const content: string = '---\n'
@@ -1594,9 +1592,7 @@ describe('contract: a note carries one durable id', () => {
       },
     );
 
-    // bug: checkID fills a blank caml id beside a frontmatter that does not parse, where it should
-    // refuse the note as data
-    it.skip(
+    it(
       'a blank caml id beside a frontmatter that does not parse is refused too',
       () => {
         const content: string = '---\n'
@@ -1613,9 +1609,7 @@ describe('contract: a note carries one durable id', () => {
       },
     );
 
-    // bug: checkID writes `id: <new>` below the opening fence of a list block, which then no longer
-    // parses
-    it.skip('a frontmatter that is a list refuses the write; the error names the list', testId({
+    it('a frontmatter that is a list refuses the write; the error names the list', testId({
       content: '---\n'
              + '- a\n'
              + '- b\n'
@@ -1965,9 +1959,7 @@ describe('contract: an id is written into the block the note uses', () => {
 
   describe('error', () => {
 
-    // bug: injectId writes `id: <id>` below the opening fence of a list block, which then no longer
-    // parses
-    it.skip('a frontmatter that is a list throws; nothing is written', testInjectError({
+    it('a frontmatter that is a list throws; nothing is written', testInjectError({
       content: '---\n'
              + '- a\n'
              + '- b\n'
@@ -1977,9 +1969,7 @@ describe('contract: an id is written into the block the note uses', () => {
       message: /^injectId: no id is written, because the frontmatter can't be read as attrs: the frontmatter is a list, not `key: value` attrs$/,
     }));
 
-    // bug: injectId writes `id: <id>` below the opening fence of a block whose yaml does not parse,
-    // so the id is never read back
-    it.skip(
+    it(
       'a frontmatter that does not parse throws; the parser\'s reason rides the message',
       testInjectError({
         content: '---\n'
@@ -1991,9 +1981,7 @@ describe('contract: an id is written into the block the note uses', () => {
       }),
     );
 
-    // bug: injectId fills the blank `id:` line in place inside a block whose yaml does not parse,
-    // so the id is never read back
-    it.skip(
+    it(
       'a blank yaml id inside a frontmatter that does not parse is not filled; the write throws',
       testInjectError({
         content: '---\n'
