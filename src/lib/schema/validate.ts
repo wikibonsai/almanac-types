@@ -90,7 +90,7 @@ export function validateIdRow(attrData: AttrTypeData): CheckResult {
     for (const key of Object.keys(row)) {
       if (!Object.prototype.hasOwnProperty.call(ATTRTYPE_KEYS, key)) {
         result.errors.push({
-          rule: 'id-setting',
+          rule: 'id-row-key',
           message: `id row key ${JSON.stringify(key)} is not one an id row takes: ${known}`,
         });
       }

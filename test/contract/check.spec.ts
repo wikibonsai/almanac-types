@@ -310,7 +310,7 @@ describe('contract: check reports what is wrong with the manifests', () => {
         expected: {
           errors: [
             {
-              rule: 'id-setting',
+              rule: 'id-row-key',
               message: 'id row key "lenght" is not one an id row takes:'
                      + ' type, sync, compute, case, target, color, directional, alphabet, size',
             },
@@ -327,12 +327,12 @@ describe('contract: check reports what is wrong with the manifests', () => {
       expected: {
         errors: [
           {
-            rule: 'id-setting',
+            rule: 'id-row-key',
             message: 'id row key "lenght" is not one an id row takes:'
                    + ' type, sync, compute, case, target, color, directional, alphabet, size',
           },
           {
-            rule: 'id-setting',
+            rule: 'id-row-key',
             message: 'id row key "alphabett" is not one an id row takes:'
                    + ' type, sync, compute, case, target, color, directional, alphabet, size',
           },

@@ -102,7 +102,7 @@ Each value is an `AttrType` (the `name` is the map key, so it isn't a field):
 - **`target`**: (optional) constrains which doctype this attr can point to. String, e.g. `author` targets `person`.
 - **`color`**: (optional) display color. Hex string.
 - **`directional`**: (optional) whether the relation is directional. Boolean.
-- **`size`** / **`alphabet`**: (optional) compute params for `compute = "id"`: nanoid length (default `ID_SIZE`, 21; an integer from 1 to 128, so an id and a name fit in one filename) and custom alphabet (default `ID_ALPHABET`, upper and lower alphanumerics; 1 to 256 filename characters with no path separator, at least 2 of them distinct, since an id lands in a filename under a `:id` affix); `resolveIdFormat()` reads them and throws on a setting outside these bounds; a key the id row does not take (`lenght = 4`) is an `id-setting` error from `check()`, since the format would otherwise silently fall back to the defaults. The pattern generalizes: each compute-function's params are sibling keys on its row.
+- **`size`** / **`alphabet`**: (optional) compute params for `compute = "id"`: nanoid length (default `ID_SIZE`, 21; an integer from 1 to 128, so an id and a name fit in one filename) and custom alphabet (default `ID_ALPHABET`, upper and lower alphanumerics; 1 to 256 filename characters with no path separator, at least 2 of them distinct, since an id lands in a filename under a `:id` affix); `resolveIdFormat()` reads them and throws on a setting outside these bounds; a key the id row does not take (`lenght = 4`) is an `id-row-key` error from `check()`, since the format would otherwise silently fall back to the defaults. The pattern generalizes: each compute-function's params are sibling keys on its row.
 
 ### Generated names (stem)
 
@@ -888,7 +888,7 @@ Validates doctype and attrtype data for internal consistency. Returns a `CheckRe
 | Skip name | Level | Description |
 |-----------|-------|-------------|
 | `sync-pairs` | error | Sync targets must exist and sync back reciprocally |
-| `id-row` | error | The id row's `alphabet` and `size` must be an id format (rule `id-setting`; the reason `resolveIdFormat()` throws with, as a finding), and an id row that computes an id carries only keys an attrtype row takes (`type`, `sync`, `compute`, `case`, `target`, `color`, `directional`, `alphabet`, `size`): one `id-setting` error per other key, naming it (`id row key "lenght" is not one an id row takes: ...`) |
+| `id-row` | error | The id row's `alphabet` and `size` must be an id format (rule `id-setting`; the reason `resolveIdFormat()` throws with, as a finding), and an id row that computes an id carries only keys an attrtype row takes (`type`, `sync`, `compute`, `case`, `target`, `color`, `directional`, `alphabet`, `size`): one `id-row-key` error per other key, naming it (`id row key "lenght" is not one an id row takes: ...`) |
 | `filename-char` | error | A doctype's `prefix`, `suffix` and `stem` hold only filename characters: no line break, `!`, `#`, `:`, `^`, `\|`, `[` or `]`; a placeholder token's `:` is the token marker (one finding per field, naming the first invalid character; the text `resolve()` and `scaffold()` throw on) |
 | `doctype-attrs` | warning | Attrs in doctype definitions should exist in attrtype types |
 
