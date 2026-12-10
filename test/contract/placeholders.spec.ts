@@ -304,9 +304,7 @@ describe('contract: placeholders fill filenames and bodies, and match as pattern
         expected: '# $& $1\n',
       }));
 
-      // bug: the title fills first, so a date token inside the title fills too ("Plan B:second try"
-      // becomes "Plan B05 try")
-      it.skip('a title holding a placeholder token goes in as written', testFillBody({
+      it('a title holding a placeholder token goes in as written', testFillBody({
         body: '# :title\n',
         title: 'Plan B:second try',
         expected: '# Plan B:second try\n',

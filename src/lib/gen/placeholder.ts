@@ -79,13 +79,14 @@ export function fillPlaceholderBody(body: string, title: string, date: Date = ne
   const hh: string = padZero(date.getHours());
   const min: string = padZero(date.getMinutes());
   const ss: string = padZero(date.getSeconds());
-  return body.replace(/:title(?![A-Za-z])/g, (): string => title)
-             .replace(/:zettel(?![A-Za-z])/g, `${yyyy}${mm}${dd}${hh}${min}${ss}`)
+  // the title fills last, so a token inside the title stays as written
+  return body.replace(/:zettel(?![A-Za-z])/g, `${yyyy}${mm}${dd}${hh}${min}${ss}`)
              .replace(/:second(?![A-Za-z])/g, ss)
              .replace(/:minute(?![A-Za-z])/g, min)
              .replace(/:month(?![A-Za-z])/g, mm)
              .replace(/:hour(?![A-Za-z])/g, hh)
              .replace(/:date(?![A-Za-z])/g, `${yyyy}-${mm}-${dd}`)
              .replace(/:day(?![A-Za-z])/g, dd)
-             .replace(/:year(?![A-Za-z])/g, yyyy);
+             .replace(/:year(?![A-Za-z])/g, yyyy)
+             .replace(/:title(?![A-Za-z])/g, (): string => title);
 }
