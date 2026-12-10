@@ -594,7 +594,7 @@ LINE-PRESERVING attr removal: blanks the lines `splitAttrs` puts in the prefix i
 
 ### Durable id
 
-The write side of the durable caudex node id: ensure a file carries ONE id in its attr block, so the node keeps the same id across rescans and sessions. (`loadAttrs` is the matching read side.)
+The write side of the durable caudex node id: ensure a file carries ONE id in its attr block, so the node keeps the same id across rescans and sessions. (`loadAttrs` is the matching read side.) An id is the text written in the file: `checkID` reads it as written, so `007`, `2024-01-01` and `true` keep their text where `loadAttrs` would type them.
 
 - `ID_ATTR`: the attr key the durable id persists under (`'id'`).
 - `ID_ALPHABET`: the default nanoid alphabet for generated content/node ids (upper + lower alphanumerics).

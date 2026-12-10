@@ -1346,9 +1346,7 @@ describe('contract: a note carries one durable id', () => {
       },
     }));
 
-    // bug: checkID takes only an id that loads as a string, so an id that loads as a number, a
-    // date, a boolean or a list reads as absent and a second id line is written on every run
-    it.skip('a caml id that reads as a number is kept; no second id is written', testId({
+    it('a caml id that reads as a number is kept; no second id is written', testId({
       content: ': id :: 123\n'
              + '\n'
              + 'body\n',
@@ -1362,9 +1360,7 @@ describe('contract: a note carries one durable id', () => {
       },
     }));
 
-    // bug: checkID takes only an id that loads as a string, so an id that loads as a number, a
-    // date, a boolean or a list reads as absent and a second id line is written on every run
-    it.skip('a yaml id that reads as a number is kept; no second id is written', testId({
+    it('a yaml id that reads as a number is kept; no second id is written', testId({
       content: '---\n'
              + 'id: 123\n'
              + '---\n'
@@ -1380,9 +1376,7 @@ describe('contract: a note carries one durable id', () => {
       },
     }));
 
-    // bug: checkID takes only an id that loads as a string, so an id that loads as a number, a
-    // date, a boolean or a list reads as absent and a second id line is written on every run
-    it.skip('a caml id with leading zeros keeps its text', testId({
+    it('a caml id with leading zeros keeps its text', testId({
       content: ': id :: 007\n'
              + '\n'
              + 'body\n',
@@ -1396,9 +1390,7 @@ describe('contract: a note carries one durable id', () => {
       },
     }));
 
-    // bug: checkID takes only an id that loads as a string, so an id that loads as a number, a
-    // date, a boolean or a list reads as absent and a second id line is written on every run
-    it.skip('a yaml id with leading zeros keeps its text', testId({
+    it('a yaml id with leading zeros keeps its text', testId({
       content: '---\n'
              + 'id: 007\n'
              + '---\n'
@@ -1414,9 +1406,7 @@ describe('contract: a note carries one durable id', () => {
       },
     }));
 
-    // bug: checkID takes only an id that loads as a string, so an id that loads as a number, a
-    // date, a boolean or a list reads as absent and a second id line is written on every run
-    it.skip('a caml id that reads as a float keeps its text', testId({
+    it('a caml id that reads as a float keeps its text', testId({
       content: ': id :: 1e3\n'
              + '\n'
              + 'body\n',
@@ -1430,9 +1420,7 @@ describe('contract: a note carries one durable id', () => {
       },
     }));
 
-    // bug: checkID takes only an id that loads as a string, so an id that loads as a number, a
-    // date, a boolean or a list reads as absent and a second id line is written on every run
-    it.skip('a yaml id that reads as a float keeps its text', testId({
+    it('a yaml id that reads as a float keeps its text', testId({
       content: '---\n'
              + 'id: 1e3\n'
              + '---\n'
@@ -1448,9 +1436,7 @@ describe('contract: a note carries one durable id', () => {
       },
     }));
 
-    // bug: checkID takes only an id that loads as a string, so an id that loads as a number, a
-    // date, a boolean or a list reads as absent and a second id line is written on every run
-    it.skip('a caml id that reads as a date keeps its text; no second id is written', testId({
+    it('a caml id that reads as a date keeps its text; no second id is written', testId({
       content: ': id :: 2024-01-01\n'
              + '\n'
              + 'body\n',
@@ -1464,9 +1450,7 @@ describe('contract: a note carries one durable id', () => {
       },
     }));
 
-    // bug: checkID takes only an id that loads as a string, so an id that loads as a number, a
-    // date, a boolean or a list reads as absent and a second id line is written on every run
-    it.skip('a yaml id that reads as a date keeps its text; no second id is written', testId({
+    it('a yaml id that reads as a date keeps its text; no second id is written', testId({
       content: '---\n'
              + 'id: 2024-01-01\n'
              + '---\n'
@@ -1482,9 +1466,7 @@ describe('contract: a note carries one durable id', () => {
       },
     }));
 
-    // bug: checkID takes only an id that loads as a string, so an id that loads as a number, a
-    // date, a boolean or a list reads as absent and a second id line is written on every run
-    it.skip('a caml id that reads as a boolean keeps its text; no second id is written', testId({
+    it('a caml id that reads as a boolean keeps its text; no second id is written', testId({
       content: ': id :: true\n'
              + '\n'
              + 'body\n',
@@ -1498,9 +1480,7 @@ describe('contract: a note carries one durable id', () => {
       },
     }));
 
-    // bug: checkID takes only an id that loads as a string, so an id that loads as a number, a
-    // date, a boolean or a list reads as absent and a second id line is written on every run
-    it.skip('a yaml id that reads as a boolean keeps its text; no second id is written', testId({
+    it('a yaml id that reads as a boolean keeps its text; no second id is written', testId({
       content: '---\n'
              + 'id: true\n'
              + '---\n'
@@ -1655,9 +1635,7 @@ describe('contract: a note carries one durable id', () => {
       },
     }));
 
-    // bug: checkID takes only an id that loads as a string, so an id that loads as a number, a
-    // date, a boolean or a list reads as absent and a second id line is written on every run
-    it.skip(
+    it(
       'a caml id that holds a list is left alone and comes back as data, with its first value',
       testId({
         content: ': id :: a, b\n'
@@ -1675,9 +1653,7 @@ describe('contract: a note carries one durable id', () => {
       }),
     );
 
-    // bug: checkID takes only an id that loads as a string, so an id that loads as a number, a
-    // date, a boolean or a list reads as absent and a second id line is written on every run
-    it.skip('two caml id lines are several values and come back as data, with the first', testId({
+    it('two caml id lines are several values and come back as data, with the first', testId({
       content: ': id :: a\n'
              + ': id :: b\n'
              + '\n'
@@ -1694,9 +1670,7 @@ describe('contract: a note carries one durable id', () => {
       },
     }));
 
-    // bug: checkID takes only an id that loads as a string, so an id that loads as a number, a
-    // date, a boolean or a list reads as absent and a second id line is written on every run
-    it.skip(
+    it(
       'a yaml id that holds a list is left alone and comes back as data, with its first value',
       testId({
         content: '---\n'
@@ -1720,9 +1694,7 @@ describe('contract: a note carries one durable id', () => {
       }),
     );
 
-    // bug: checkID takes only an id that loads as a string, so an id that loads as a number, a
-    // date, a boolean or a list reads as absent and a second id line is written on every run
-    it.skip(
+    it(
       'a yaml id typed by an explicit tag is left alone and comes back as data from its typed value',
       () => {
         const content: string = '---\n'
@@ -1737,9 +1709,7 @@ describe('contract: a note carries one durable id', () => {
       },
     );
 
-    // bug: checkID takes only an id that loads as a string, so an id that loads as a number, a
-    // date, a boolean or a list reads as absent and a second id line is written on every run
-    it.skip(
+    it(
       'a yaml id typed by an explicit timestamp tag comes back as data from its typed value',
       () => {
         const content: string = '---\n'

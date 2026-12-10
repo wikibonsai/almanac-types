@@ -1,16 +1,20 @@
 /**
  * durable id: the attr key and default format it persists under, minting one, and the write
  * side that ensures a file's content carries its node id in an attr, so the node keeps the
- * same id across rescans and sessions; the read side is loadAttrs
+ * same id across rescans and sessions; an id is the text written in the file, so checkID reads
+ * it as written where loadAttrs (the typed read side) would type it
  */
 
+import * as yaml from 'js-yaml';
 import { customAlphabet, nanoid } from 'nanoid';
 
+import * as caml from '@wikibonsai/caml';
 import type * as trug from '@wikibonsai/trug-config';
 import * as twine from '@wikibonsai/twine-utils';
 
 import { loadAttrs } from './load';
-import type { AttrLoadPayload } from './load';
+import type { AttrLoadError, AttrLoadPayload } from './load';
+import { frontmatterYaml } from './yaml';
 import type { IdFormat } from '../types';
 
 
@@ -28,9 +32,11 @@ export function generateId(opts: IdFormat = {}): string {
   return (alphabet.length > 0) ? customAlphabet(alphabet, size)() : nanoid(size);
 }
 
-/** a non-empty string id, else undefined (a valueless `: id ::` or blank `id:` counts as absent) */
-function asId(raw: unknown): string | undefined {
-  return (typeof raw === 'string' && raw.length > 0) ? raw : undefined;
+/** one engine's id as written: its value texts (none when blank or absent, several for a list) */
+interface IdTexts {
+  texts: string[];
+  /** set when the texts come from the typed value, with the reason the text read failed */
+  error?: string;
 }
 
 /** checkID's result: the (possibly rewritten) content, the durable id, and whether it changed */
@@ -44,8 +50,66 @@ export interface CheckIdResult {
 }
 
 /**
- * ensure content carries ONE durable id: a present id comes back untouched, else `genId` mints
- * one and injectId writes it; conflicting caml and yaml ids surface on `error`, never thrown
+ * the caml id's value texts as written: caml.scan keeps `007` and `2024-01-01` as text where
+ * caml.load types them; a blank `: id ::` has none, a list or a second id line several
+ */
+function camlIdTexts(content: string): string[] {
+  return caml.scan(content)
+             .filter((attr: caml.CamlScanResult): boolean => attr.key.text === ID_ATTR)
+             .sort((a: caml.CamlScanResult, b: caml.CamlScanResult): number =>
+                     a.key.start - b.key.start
+                   )
+             .flatMap((attr: caml.CamlScanResult): string[] =>
+                        attr.vals.map((val: caml.CamlScanResVal): string => val.val.text)
+                      )
+             .filter((text: string): boolean => text.length > 0);
+}
+
+/** a yaml value's texts: a scalar is one, a list its items, a map its json; null is none */
+function yamlValueTexts(value: unknown): string[] {
+  if (value === null || value === undefined) { return []; }
+  const items: unknown[] = Array.isArray(value) ? value : [value];
+  return items.map((item: unknown): string =>
+                     (typeof item === 'string') ? item : JSON.stringify(item)
+                   )
+              .filter((text: string): boolean => text.length > 0);
+}
+
+/**
+ * the frontmatter id's value texts as written, read in yaml's failsafe schema so `007` and `true`
+ * keep their text; none when blank, absent, or the block can't be read as attrs (loadAttrs reports
+ * that)
+ *
+ * a frontmatter that resolves only through an explicit tag (`!!int 007`) has no text reading, so
+ * the typed value loadAttrs read stands in and the parser's reason rides `error`
+ */
+function yamlIdTexts(content: string, loaded: AttrLoadPayload): IdTexts {
+  const fm: twine.FrontmatterMatch = twine.getFrontmatter(content);
+  const broken: boolean = loaded.errors.some((e: AttrLoadError): boolean => e.engine === 'yaml');
+  if (fm.fence !== 'closed' || broken) { return { texts: [] }; }
+  let data: unknown;
+  try {
+    data = yaml.load(frontmatterYaml(fm), { schema: yaml.FAILSAFE_SCHEMA });
+  } catch (e: unknown) {
+    // the typed id stands in for its text: a string is that text already, so only another type
+    // (`!!int 007`) rides `error` with the parser's reason, as the text it stands for may differ
+    const typed: unknown = loaded.yaml[ID_ATTR];
+    const texts: string[] = yamlValueTexts((typed instanceof Date) ? typed.toISOString() : typed);
+    if (typeof typed === 'string' || texts.length === 0) { return { texts }; }
+    const shown: string = texts.map((text: string): string => `"${text}"`).join(', ');
+    return {
+      texts,
+      error: `the yaml id ${shown} comes from its typed value, not its text: ${twine.errMsg(e)}`,
+    };
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) { return { texts: [] }; }
+  return { texts: yamlValueTexts((data as Record<string, unknown>)[ID_ATTR]) };
+}
+
+/**
+ * ensure content carries ONE durable id: a present id comes back untouched, as written (`007`
+ * stays `007`), else `genId` mints one and injectId writes it; conflicting caml and yaml ids and
+ * an id that holds several values surface on `error`, never thrown
  */
 export function checkID(
   content: string,
@@ -53,8 +117,10 @@ export function checkID(
   genId: () => string,
 ): CheckIdResult {
   const loaded: AttrLoadPayload = loadAttrs(content);
-  const camlId: string | undefined = asId(loaded.caml[ID_ATTR]);
-  const yamlId: string | undefined = asId(loaded.yaml[ID_ATTR]);
+  const camlTexts: string[] = camlIdTexts(content);
+  const yamlRead: IdTexts = yamlIdTexts(content, loaded);
+  const camlId: string | undefined = camlTexts[0];
+  const yamlId: string | undefined = yamlRead.texts[0];
   if (camlId !== undefined && yamlId !== undefined && camlId !== yamlId) {
     return {
       content,
@@ -63,12 +129,18 @@ export function checkID(
       error: `conflicting id fields in one file — caml "${camlId}" vs yaml "${yamlId}"`,
     };
   }
-  const existing: string | undefined = camlId ?? yamlId;   // caml-first; equal when both present
-  if (existing !== undefined) {
-    return { content, id: existing, changed: false };
+  const texts: string[] = (camlId !== undefined) ? camlTexts : yamlRead.texts;   // caml-first
+  if (texts.length === 0) {
+    const id: string = genId();
+    return { content: injectId(content, id, engine), id, changed: true };
   }
-  const id: string = genId();
-  return { content: injectId(content, id, engine), id, changed: true };
+  const shown: string = texts.map((text: string): string => `"${text}"`).join(', ');
+  const error: string | undefined = (texts.length > 1)
+                                  ? `the id attr holds several values (${shown}), not one id`
+                                  : yamlRead.error;
+  return (error === undefined)
+       ? { content, id: texts[0], changed: false }
+       : { content, id: texts[0], changed: false, error };
 }
 
 /**
