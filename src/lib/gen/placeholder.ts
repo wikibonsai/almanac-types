@@ -42,9 +42,14 @@ export function convertPlaceholderToRegex(
 /**
  * fill :id, :zettel, :date, :year, :month, :day, :hour, :minute and :second in `str` from `data`
  * (date default now); `:zettel` = the 14-digit zettelkasten timestamp `YYYYMMDDHHmmss`
+ *
+ * @throws Error when `data.date` is an invalid date
  */
 export function fillPlaceholderData(str: string, data: PlaceholderData = {}): string {
   const now: Date = data.date || new Date();
+  if (isNaN(now.getTime())) {
+    throw new Error('fillPlaceholderData: invalid date');
+  }
   const id: string = data.id || '';
   const year: number = now.getFullYear();
   const month: number = now.getMonth() + 1;
@@ -71,8 +76,13 @@ export function fillPlaceholderData(str: string, data: PlaceholderData = {}): st
  *
  * headings and repeated tokens all fill (filenames use fillPlaceholderData, which replaces only
  * the first occurrence)
+ *
+ * @throws Error when `date` is an invalid date
  */
 export function fillPlaceholderBody(body: string, title: string, date: Date = new Date()): string {
+  if (isNaN(date.getTime())) {
+    throw new Error('fillPlaceholderBody: invalid date');
+  }
   const yyyy: string = String(date.getFullYear());
   const mm: string = padZero(date.getMonth() + 1);
   const dd: string = padZero(date.getDate());

@@ -279,8 +279,7 @@ describe('contract: scaffold builds a new note from its doctype', () => {
       );
     });
 
-    // bug: scaffold fills an invalid placeholder date into the filename as NaN instead of throwing
-    it.skip('an invalid placeholder date throws', () => {
+    it('an invalid placeholder date throws', () => {
       assert.throws(
         () => almanac.scaffold(
           { stem: ':zettel' },

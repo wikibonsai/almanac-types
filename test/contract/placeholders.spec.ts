@@ -248,8 +248,7 @@ describe('contract: placeholders fill filenames and bodies, and match as pattern
 
     describe('error', () => {
 
-      // bug: an invalid date is not checked, so it fills NaN into the text instead of throwing
-      it.skip('an invalid date throws', () => {
+      it('an invalid date throws', () => {
         assert.throws(
           () => almanac.fillPlaceholderData(':zettel', { date: new Date(NaN) }),
           /^Error: fillPlaceholderData: invalid date$/,
@@ -314,8 +313,7 @@ describe('contract: placeholders fill filenames and bodies, and match as pattern
 
     describe('error', () => {
 
-      // bug: an invalid date is not checked, so it fills NaN into the text instead of throwing
-      it.skip('an invalid date throws', () => {
+      it('an invalid date throws', () => {
         assert.throws(
           () => almanac.fillPlaceholderBody(':date\n', 'Dune', new Date(NaN)),
           /^Error: fillPlaceholderBody: invalid date$/,

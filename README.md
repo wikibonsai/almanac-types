@@ -680,7 +680,7 @@ formatDateTime(date: Date, format: string): string
 
 Formats a Date per a token string (all LOCAL time, zero-padded): `YYYY` `MM` `DD` `HH` `mm` `ss` `SSS`, plus `Z`/`ZZ` for the tz offset; other characters pass through as literals. Covers the numeric forms the caml/YAML timestamp reader round-trips (ISO 8601 / RFC 3339 / YAML 1.1).
 
-- `date`: the instant to format.
+- `date`: the instant to format. An invalid date throws.
 - `format`: the token string, e.g. `"YYYY-MM-DD HH:mm:ss"`.
 - returns: the formatted string, e.g. `'2020-01-05 09:03:07'`.
 
@@ -692,7 +692,7 @@ formatTimestamp(d?: Date): string
 
 The canonical caml timestamp (`YYYY-MM-DD HH:mm:ss ±HH:MM`, local time with utc offset): what the computed timestamp attrs (ctime/mtime/vtime) stamp.
 
-- `d`: the instant to format (defaults to now).
+- `d`: the instant to format (defaults to now). An invalid date throws.
 - returns: the formatted timestamp, e.g. `'2026-09-03 10:04:05 -04:00'`.
 
 #### `generateId()`
@@ -818,7 +818,7 @@ fillPlaceholderData(str: string, data?: PlaceholderData): string
 Fills a pattern's placeholder tokens from data (first occurrence; the filename-side fill).
 
 - `str`: the pattern, e.g. `':date.daily'`.
-- `data`: a `PlaceholderData` (`id`, `date`).
+- `data`: a `PlaceholderData` (`id`, `date`). An invalid `date` throws.
 - returns: the filled string, e.g. `'2024-01-15.daily'`.
 
 #### `fillPlaceholderBody()`
@@ -831,7 +831,7 @@ Body-side fill: `:title` plus the date vocab, **globally** (headings and repeate
 
 - `body`: the body text.
 - `title`: the note title `:title` fills with.
-- `date`: the instant the date vocab fills with (defaults to now).
+- `date`: the instant the date vocab fills with (defaults to now). An invalid date throws.
 - returns: the filled body.
 
 ```ts

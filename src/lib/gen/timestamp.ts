@@ -9,8 +9,13 @@ import { padZero } from './placeholder';
  *
  * `"YYYY-MM-DDTHH:mm:ssZ"` → `2020-01-05T09:03:07+05:00`; numeric forms only: they round-trip
  * through the caml/yaml timestamp reader (ISO 8601 / RFC 3339 / YAML 1.1)
+ *
+ * @throws Error when `date` is an invalid date
  */
 export function formatDateTime(date: Date, format: string): string {
+  if (isNaN(date.getTime())) {
+    throw new Error('formatDateTime: invalid date');
+  }
   const offMin: number = -date.getTimezoneOffset();  // minutes EAST of utc
   const offSign: string = (offMin >= 0) ? '+' : '-';
   const offAbs: number = Math.abs(offMin);

@@ -278,8 +278,7 @@ describe('contract: a date formats in local time', () => {
 
     describe('error', () => {
 
-      // bug: an invalid date is not checked, so it fills NaN into the text instead of throwing
-      it.skip('an invalid date throws', () => {
+      it('an invalid date throws', () => {
         assert.throws(
           () => almanac.formatDateTime(new Date(NaN), 'YYYY-MM-DD'),
           /^Error: formatDateTime: invalid date$/,
@@ -312,8 +311,7 @@ describe('contract: a date formats in local time', () => {
 
     describe('error', () => {
 
-      // bug: an invalid date is not checked, so it fills NaN into the text instead of throwing
-      it.skip('an invalid date throws', () => {
+      it('an invalid date throws', () => {
         assert.throws(
           () => almanac.formatTimestamp(new Date(NaN)),
           /^Error: formatDateTime: invalid date$/,
