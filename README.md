@@ -405,7 +405,7 @@ The attr block as a whole, over BOTH attr engines: `loadAttrs` reads it into dat
 loadAttrs(content: string): AttrLoadPayload
 ```
 
-Loads a doc's attrs from BOTH engines, the way caml's `load` does for CAML alone: `data` holds the attrs and `content` the rest of the text. `data` merges the two engines, and CAML wins a key held in both. `content` is the text with its CAML attrs removed wherever caml's `load` removes them, and a closed YAML frontmatter block removed with the line breaks below it. The raw `caml` and `yaml` planes serve a caller that needs one syntax, such as a writer that sets a key in the syntax that holds it. A load never throws: a malformed CAML or YAML block degrades THAT plane to empty, so vaults with broken blocks stay readable, and the failure is kept as data in `errors` (one `{ engine, message }` per failed engine, the parser's original message preserved) so the caller can report it. `errors` is empty when both planes load clean. A closed frontmatter block comes off `content` even when its YAML fails to parse. Only a top-level YAML map yields attrs (bare lists and scalars are not attr data). An edit that must keep the attrs byte for byte cuts the text with `splitAttrs` instead.
+Loads a doc's attrs from BOTH engines, the way caml's `load` does for CAML alone: `data` holds the attrs and `content` the rest of the text. `data` merges the two engines, and CAML wins a key held in both. `content` is the text with its CAML attrs removed wherever caml's `load` removes them, and a closed YAML frontmatter block removed with the line breaks below it. The raw `caml` and `yaml` planes serve a caller that needs one syntax, such as a writer that sets a key in the syntax that holds it. A load never throws: a malformed CAML or YAML block degrades THAT plane to empty, so vaults with broken blocks stay readable, and the failure is kept as data in `errors` (one `{ engine, message }` per failed engine, the parser's original message preserved, so a YAML failure names the line inside the block where it fails) so the caller can report it. `errors` is empty when both planes load clean. A closed frontmatter block comes off `content` even when its YAML fails to parse. A frontmatter block is what [twine](https://github.com/wikibonsai/twine-utils)'s `getFrontmatter()` reads: a fence is a line holding `---` alone (`----` or `---x` is not one), line 1 opens the block and the next fence line closes it. An opening fence that no line closes is note text: the note loads no yaml attrs and `errors` carries a `yaml` entry telling the writer that line 1 opens a yaml block that never closes. Only a top-level YAML map yields attrs. A closed block whose YAML is a list loads no yaml attrs and `errors` carries a `yaml` entry saying the frontmatter is a list, not `key: value` attrs. A closed block whose YAML is one scalar (`---\nTitle\n---`) is markdown, a horizontal rule over a setext heading, so the note is all body and nothing is reported. An edit that must keep the attrs byte for byte cuts the text with `splitAttrs` instead.
 
 - `content`: the document text.
 - returns: an `AttrLoadPayload` (`{ data, content, caml, yaml, errors }`); `data` and the planes are key-to-value records, `errors` an `AttrLoadError[]`.
@@ -462,7 +462,7 @@ interface MutateOpts {
 getVal(content: string, key: string, opts?: MutateOpts): string | string[] | undefined
 ```
 
-Reads a key's value: with `engine`, only that engine; otherwise caml first, yaml fallback (first defined wins).
+Reads a key's value: with `engine`, only that engine; otherwise caml first, yaml fallback (first defined wins). A yaml key is a top level key; a nested key of the same name is not read.
 
 - `content`: the document text.
 - `key`: the attr key to read.
@@ -481,7 +481,7 @@ getVal(bothDoc, 'type', { engine: 'yaml' });          // reads ONLY the frontmat
 setVal(key: string, value: string, content: string, opts?: MutateOpts): string | null
 ```
 
-Writes a DECLARED key's value; `ifEmpty` = write-once (fill only a blank). Dispatch: `engine` if given, otherwise EVERY engine that declares the key gets the write.
+Writes a DECLARED key's value; `ifEmpty` = write-once (fill only a blank). Dispatch: `engine` if given, otherwise EVERY engine that declares the key gets the write. A yaml key is a top level key; a nested key of the same name stays as it is. A yaml write replaces the key's whole value, the lines it runs on below the key included (a block scalar, list or map), and a value with lines below its key is not blank.
 
 - `key`: the attr key to write.
 - `value`: the new value.
@@ -521,7 +521,7 @@ updateVal('mtime', '2026-01-01', ': mtime :: 2026-01-01\n');  // null (no change
 renameKey(oldKey: string, newKey: string, content: string, opts?: MutateOpts): string
 ```
 
-Renames the key token, value preserved. With `engine`, only that engine; otherwise BOTH engines present.
+Renames the key token, value preserved. With `engine`, only that engine; otherwise BOTH engines present. A yaml key is a top level key; a nested key of the same name stays as it is.
 
 - `oldKey`: the key to rename.
 - `newKey`: the new key name.
@@ -564,17 +564,6 @@ setAttrs({ mtime: '2026-01-02', vtime: '2026-01-02' }, ': mtime :: 2026-01-01\n:
 setAttrs({ mtime: '2026-01-01' }, ': mtime :: 2026-01-01\n');   // null (no change)
 setAttrs({ mtime: '2026-01-01' }, 'body');                       // null (never injects)
 ```
-
-#### `splitFrontmatter()`
-
-```ts
-splitFrontmatter(content: string): { frontmatter: string, body: string } | null
-```
-
-Splits content into its leading YAML frontmatter block and the body that follows.
-
-- `content`: the document text.
-- returns: `{ frontmatter, body }`, or `null` when there is no closed `---` block.
 
 #### `splitAttrs()`
 

@@ -7,6 +7,7 @@
 import { customAlphabet, nanoid } from 'nanoid';
 
 import type * as trug from '@wikibonsai/trug-config';
+import * as twine from '@wikibonsai/twine-utils';
 
 import { loadAttrs } from './load';
 import type { AttrLoadPayload } from './load';
@@ -75,25 +76,27 @@ export function checkID(
  * frontmatter, else prepend a new attr block in `engine`'s syntax
  */
 export function injectId(content: string, id: string, engine: trug.AttrEngine): string {
+  // a function replacer writes the id literally (`$&` and friends are not expanded)
+  const writeId = (_line: string, keyToken: string): string => `${keyToken} ${id}`;
   // caml blank `: id ::` (incl. prefix-less + pretty key-padding) -> fill in place
   const camlBlank: RegExp = new RegExp(`^(:? ?${ID_ATTR}[ \\t]*::)[ \\t]*$`, 'm');
   if (camlBlank.test(content)) {
-    return content.replace(camlBlank, `$1 ${id}`);
+    return content.replace(camlBlank, writeId);
   }
   // a new line joins the note with the note's own line break (a CRLF note stays CRLF)
   const eol: string = content.match(/\r?\n/)?.[0] ?? '\n';
-  // leading YAML frontmatter -> fill a blank `id:`, else insert one after the opening `---`
-  if (content.startsWith('---')) {
-    const endIdx: number = content.indexOf('\n---', 3);
-    if (endIdx !== -1) {
-      const fm: string = content.slice(0, endIdx);
-      const yamlBlank: RegExp = new RegExp(`^([ \\t]*${ID_ATTR}[ \\t]*:)[ \\t]*$`, 'm');
-      if (yamlBlank.test(fm)) {
-        return fm.replace(yamlBlank, `$1 ${id}`) + content.slice(endIdx);
-      }
-      const openEnd: number = 3 + eol.length; // after the opening `---` and its line break
-      return content.slice(0, openEnd) + `${ID_ATTR}: ${id}${eol}` + content.slice(openEnd);
+  // a closed leading frontmatter -> fill a blank `id:`, else insert one below the opening fence
+  const fm: twine.FrontmatterMatch = twine.getFrontmatter(content);
+  if (fm.fence === 'closed') {
+    // only a top level `id:`; an indented one belongs to a nested map
+    const yamlBlank: RegExp = new RegExp(`^(${ID_ATTR}[ \\t]*:)[ \\t]*$`, 'm');
+    const textEnd: number = fm.start + fm.text.length;
+    if (yamlBlank.test(fm.text)) {
+      return content.slice(0, fm.start)
+           + fm.text.replace(yamlBlank, writeId)
+           + content.slice(textEnd);
     }
+    return content.slice(0, fm.start) + `${ID_ATTR}: ${id}${eol}` + content.slice(fm.start);
   }
   // no attr block -> create one in the configured engine
   if (engine === 'yaml') return `---${eol}${ID_ATTR}: ${id}${eol}---${eol}${eol}` + content;

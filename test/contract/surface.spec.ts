@@ -45,7 +45,6 @@ const MUTATE: Record<string, string> = {
   renameKey: 'function',
   initAttrs: 'function',
   setAttrs: 'function',
-  splitFrontmatter: 'function',
   splitAttrs: 'function',
   blankAttrs: 'function',
 };

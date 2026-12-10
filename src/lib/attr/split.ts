@@ -1,8 +1,7 @@
 /** the attr block that opens a doc: YAML frontmatter, then a CAML attr block */
 
 import * as caml from '@wikibonsai/caml';
-
-import { splitFrontmatter } from './yaml';
+import * as twine from '@wikibonsai/twine-utils';
 
 
 /**
@@ -40,7 +39,8 @@ function nextLineStart(raw: string, at: number): number {
  * an attrs-only doc is all prefix, so an outline edit cannot clobber its title
  */
 export function splitAttrs(raw: string): { prefix: string; body: string } {
-  let end: number = splitFrontmatter(raw)?.frontmatter.length ?? 0;
+  // a closed frontmatter block opens the prefix; `end` is 0 when there is none
+  let end: number = twine.getFrontmatter(raw).end;
   while (end < raw.length) {
     const lineEnd: number = nextLineStart(raw, end);
     if (raw.substring(end, lineEnd).trim() === '') {

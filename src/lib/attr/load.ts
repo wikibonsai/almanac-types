@@ -2,8 +2,9 @@ import * as yaml from 'js-yaml';
 
 import * as caml from '@wikibonsai/caml';
 import type * as trug from '@wikibonsai/trug-config';
+import * as twine from '@wikibonsai/twine-utils';
 
-import { frontmatterText, stripFrontmatter } from './yaml';
+import { frontmatterYaml, stripFrontmatter } from './yaml';
 
 
 /** one engine's load failure as data: the engine whose plane degraded to empty, and its message */
@@ -21,16 +22,28 @@ export interface AttrLoadPayload {
   caml: Record<string, unknown>;
   /** the frontmatter's attrs; only a top-level YAML map yields any */
   yaml: Record<string, unknown>;
-  /** each engine whose parse failed; empty when both planes load clean */
+  /**
+   * each engine whose block yields no attrs: a parse failure, an opening fence no line closes, or
+   * a yaml list; empty when both planes load clean
+   */
   errors: AttrLoadError[];
 }
 
+/** the yaml error for a note whose line 1 opens a frontmatter block that no later fence closes */
+const UNCLOSED_FENCE: string =
+  'line 1 opens a yaml block with "---" that never closes, so the note reads it as text';
+/** the yaml error for a closed block whose yaml is a list; attrs are a map */
+const LIST_BLOCK: string = 'the frontmatter is a list, not `key: value` attrs';
+
 /**
  * load a doc's attrs from BOTH engines, caml-first whatever the configured engine; never throws:
- * a malformed block degrades THAT plane to empty and its failure lands on `errors`
+ * a malformed block, or a frontmatter that is a yaml list, degrades THAT plane to empty and its
+ * failure lands on `errors`
  *
  * `content` drops the CAML attrs caml.load removes and a closed YAML frontmatter block with the
- * line breaks below it
+ * line breaks below it; a frontmatter block is what twine's getFrontmatter reads: an opening fence
+ * no line closes is text (`errors` says so), and a closed block whose yaml is one scalar is
+ * markdown, so both stay in `content`
  */
 export function loadAttrs(content: string): AttrLoadPayload {
   const errors: AttrLoadError[] = [];
@@ -47,10 +60,14 @@ export function loadAttrs(content: string): AttrLoadPayload {
   let yamlData: Record<string, unknown> = {};
   try {
     rest = stripFrontmatter(rest);
-    const inner: string | null = frontmatterText(content);
-    if (inner !== null) {
-      const parsed: unknown = yaml.load(inner);
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+    const fm: twine.FrontmatterMatch = twine.getFrontmatter(content);
+    if (fm.fence === 'unclosed') {
+      errors.push({ engine: 'yaml', message: UNCLOSED_FENCE });
+    } else if (fm.fence === 'closed') {
+      const parsed: unknown = yaml.load(frontmatterYaml(fm));
+      if (Array.isArray(parsed)) {
+        errors.push({ engine: 'yaml', message: LIST_BLOCK });
+      } else if (parsed && typeof parsed === 'object') {
         yamlData = parsed as Record<string, unknown>;
       }
     }

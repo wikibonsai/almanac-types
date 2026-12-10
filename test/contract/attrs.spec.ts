@@ -210,9 +210,7 @@ describe('contract: loading gives both engines, their merge, and the text withou
       expected: { data: {}, content: '', caml: {}, yaml: {}, errors: [] },
     }));
 
-    // bug: a closed block whose yaml is one scalar (`---\nTitle\n---`) is taken as frontmatter,
-    // though it is markdown: a rule over a setext heading
-    it.skip('a frontmatter whose yaml is a scalar is markdown, so the whole note is body', testLoad({
+    it('a frontmatter whose yaml is a scalar is markdown, so the whole note is body', testLoad({
       content: '---\n'
              + 'Title\n'
              + '---\n'
@@ -229,9 +227,7 @@ describe('contract: loading gives both engines, their merge, and the text withou
       },
     }));
 
-    // bug: any line 1 that starts with `---` (`----`, `---x`) opens a frontmatter block, and any
-    // `\n---` closes it
-    it.skip('four dashes on line 1 are no fence, so the note is body', testLoad({
+    it('four dashes on line 1 are no fence, so the note is body', testLoad({
       content: '----\n'
              + 'a: 1\n'
              + '---\n'
@@ -248,9 +244,7 @@ describe('contract: loading gives both engines, their merge, and the text withou
       },
     }));
 
-    // bug: any line 1 that starts with `---` (`----`, `---x`) opens a frontmatter block, and any
-    // `\n---` closes it
-    it.skip('three dashes followed by text on line 1 are no fence, so the note is body', testLoad({
+    it('three dashes followed by text on line 1 are no fence, so the note is body', testLoad({
       content: '---x\n'
              + 'a: 1\n'
              + '---\n'
@@ -271,9 +265,7 @@ describe('contract: loading gives both engines, their merge, and the text withou
 
   describe('error', () => {
 
-    // bug: an opening `---` that no fence closes reads as body with nothing on errors, so the
-    // writer never hears that the block never closes
-    it.skip('a frontmatter that never closes is body, loads no yaml attrs and says so', testLoad({
+    it('a frontmatter that never closes is body, loads no yaml attrs and says so', testLoad({
       content: '---\n'
              + 'a: 1\n'
              + 'body\n',
@@ -325,8 +317,7 @@ describe('contract: loading gives both engines, their merge, and the text withou
       assert.match(loaded.errors[0].message, /\(2:1\)\n\n 1 \| key: \[unclosed\n 2 \| \n-----\^$/);
     });
 
-    // bug: a frontmatter that is a yaml list loads no attrs and puts nothing on errors
-    it.skip('a frontmatter that is a list loads no yaml attrs and says so', testLoad({
+    it('a frontmatter that is a list loads no yaml attrs and says so', testLoad({
       content: '---\n'
              + '- a\n'
              + '- b\n'
@@ -551,9 +542,7 @@ describe('contract: a read takes the first engine that declares the key', () => 
       expected: '"a" b"',
     }));
 
-    // bug: a yaml read matches an indented key, so a nested key of the same name that comes first
-    // is read
-    it.skip('a yaml read skips a nested key of the same name', testGetVal({
+    it('a yaml read skips a nested key of the same name', testGetVal({
       content: NESTED,
       key: 'title',
       expected: 'Old',
@@ -958,9 +947,7 @@ describe('contract: a yaml set replaces the whole value of the top level key', (
 
   describe('happy path', () => {
 
-    // bug: a closed block whose yaml is one scalar (`---\nTitle\n---`) is taken as frontmatter,
-    // though it is markdown: a rule over a setext heading
-    it.skip('a set on a yaml block scalar replaces its whole value', testSetVal({
+    it('a set on a yaml block scalar replaces its whole value', testSetVal({
       key: 'title',
       value: 'New',
       content: '---\n'
@@ -976,8 +963,7 @@ describe('contract: a yaml set replaces the whole value of the top level key', (
               + '---\n',
     }));
 
-    // bug: a yaml set replaces only the key line, so the lines of the old value stay below it
-    it.skip('a set on an indented yaml list replaces its whole value', testSetVal({
+    it('a set on an indented yaml list replaces its whole value', testSetVal({
       key: 'tags',
       value: 'x',
       content: '---\n'
@@ -992,8 +978,7 @@ describe('contract: a yaml set replaces the whole value of the top level key', (
               + '---\n',
     }));
 
-    // bug: a yaml set replaces only the key line, so the lines of the old value stay below it
-    it.skip('a set on a yaml list with unindented items replaces its whole value', testSetVal({
+    it('a set on a yaml list with unindented items replaces its whole value', testSetVal({
       key: 'tags',
       value: 'x',
       content: '---\n'
@@ -1010,8 +995,7 @@ describe('contract: a yaml set replaces the whole value of the top level key', (
 
   describe('edge', () => {
 
-    // bug: a yaml set matches an indented key, so it writes a nested key of the same name
-    it.skip('a set on a yaml key leaves a nested key of the same name alone', testSetVal({
+    it('a set on a yaml key leaves a nested key of the same name alone', testSetVal({
       key: 'title',
       value: 'New',
       content: NESTED,
@@ -1042,9 +1026,7 @@ describe('contract: a yaml set replaces the whole value of the top level key', (
 
   describe('error', () => {
 
-    // bug: a write-once set reads `key:` with list items below it as blank, and writes over the key
-    // line
-    it.skip('a write-once set on a yaml list is null; a list is not blank', testSetVal({
+    it('a write-once set on a yaml list is null; a list is not blank', testSetVal({
       key: 'tags',
       value: 'x',
       content: '---\n'
@@ -1055,8 +1037,7 @@ describe('contract: a yaml set replaces the whole value of the top level key', (
       expected: null,
     }));
 
-    // bug: a yaml set matches an indented key, so it writes a nested key of the same name
-    it.skip('a write-once set skips a blank nested key; the filled top level key is null', testSetVal({
+    it('a write-once set skips a blank nested key; the filled top level key is null', testSetVal({
       key: 'ctime',
       value: 'now',
       content: '---\n'
@@ -1177,8 +1158,7 @@ describe('contract: renaming a key keeps its value', () => {
       expected: PLAIN,
     }));
 
-    // bug: a yaml set matches an indented key, so it writes a nested key of the same name
-    it.skip('a yaml rename leaves a nested key of the same name alone', testRename({
+    it('a yaml rename leaves a nested key of the same name alone', testRename({
       content: '---\n'
              + 'book:\n'
              + '  type: novel\n'
@@ -1283,9 +1263,7 @@ describe('contract: a note carries one durable id', () => {
 
   describe('edge', () => {
 
-    // bug: a closed block whose yaml is one scalar (`---\nTitle\n---`) is taken as frontmatter,
-    // though it is markdown: a rule over a setext heading
-    it.skip('a scalar frontmatter is markdown, not a block; a caml id line goes on top', testId({
+    it('a scalar frontmatter is markdown, not a block; a caml id line goes on top', testId({
       content: '---\n'
              + 'Title\n'
              + '---\n'
@@ -1298,9 +1276,7 @@ describe('contract: a note carries one durable id', () => {
                          + 'body\n', id: 'new', changed: true },
     }));
 
-    // bug: a closed block whose yaml is one scalar (`---\nTitle\n---`) is taken as frontmatter,
-    // though it is markdown: a rule over a setext heading
-    it.skip('a scalar frontmatter is markdown, not a block; a yaml block goes on top', testId({
+    it('a scalar frontmatter is markdown, not a block; a yaml block goes on top', testId({
       content: '---\n'
              + 'Title\n'
              + '---\n'
@@ -1865,9 +1841,7 @@ describe('contract: an id is written into the block the note uses', () => {
               + 'body\n',
     }));
 
-    // bug: a closed block whose yaml is one scalar (`---\nTitle\n---`) is taken as frontmatter,
-    // though it is markdown: a rule over a setext heading
-    it.skip(
+    it(
       'a frontmatter that is one scalar is markdown, not a block; a caml line goes on top',
       testInject({
         content: '---\n'
@@ -1883,9 +1857,7 @@ describe('contract: an id is written into the block the note uses', () => {
       }),
     );
 
-    // bug: a closed block whose yaml is one scalar (`---\nTitle\n---`) is taken as frontmatter,
-    // though it is markdown: a rule over a setext heading
-    it.skip(
+    it(
       'a frontmatter that is one scalar is markdown, not a block; a yaml block goes on top',
       testInject({
         content: '---\n'
@@ -1982,8 +1954,7 @@ describe('contract: an id is written into the block the note uses', () => {
               + 'body\r\n',
     }));
 
-    // bug: injectId fills a blank nested `id:` inside a map instead of adding a top level one
-    it.skip('a blank nested yaml id is left alone; the top level gains one', testInject({
+    it('a blank nested yaml id is left alone; the top level gains one', testInject({
       content: '---\n'
              + 'book:\n'
              + '  id:\n'
@@ -2002,18 +1973,14 @@ describe('contract: an id is written into the block the note uses', () => {
       expected: ': id :: new\n',
     }));
 
-    // bug: injectId fills a blank id through a replacement string, so `$&` in the id expands to the
-    // matched line
-    it.skip('an id holding $& fills a blank caml id as it is', testInject({
+    it('an id holding $& fills a blank caml id as it is', testInject({
       content: ': id ::\n',
       id: '$&',
       engine: 'caml',
       expected: ': id :: $&\n',
     }));
 
-    // bug: injectId fills a blank id through a replacement string, so `$&` in the id expands to the
-    // matched line
-    it.skip('an id holding $& fills a blank yaml id as it is', testInject({
+    it('an id holding $& fills a blank yaml id as it is', testInject({
       content: '---\n'
              + 'id:\n'
              + '---\n',
@@ -2111,9 +2078,7 @@ describe('contract: an attr block blanks to its line breaks', () => {
               + 'body\n',
     }));
 
-    // bug: any line 1 that starts with `---` (`----`, `---x`) opens a frontmatter block, and any
-    // `\n---` closes it
-    it.skip('four dashes on line 1 are no fence, so the note is body', testBlank({
+    it('four dashes on line 1 are no fence, so the note is body', testBlank({
       content: '----\n'
              + 'a: 1\n'
              + '---\n'

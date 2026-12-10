@@ -4,11 +4,12 @@ import * as yaml from 'js-yaml';
 
 import * as caml from '@wikibonsai/caml';
 import type * as trug from '@wikibonsai/trug-config';
+import * as twine from '@wikibonsai/twine-utils';
 
 import { dumpAttrs } from '../attr/dump';
 import type { AttrValue, CamlFormat } from '../attr/dump';
 import { splitAttrs } from '../attr/split';
-import { frontmatterText, splitFrontmatter } from '../attr/yaml';
+import { frontmatterYaml } from '../attr/yaml';
 import { addAffixes } from '../ontology/affix';
 import { fillPlaceholderData } from './placeholder';
 import type { DocOpts, PlaceholderData } from '../types';
@@ -71,12 +72,11 @@ function frontmatterAttrValue(key: string, value: unknown): AttrValue {
 }
 
 /** the ordered attrs of a template's yaml frontmatter block, each value as written */
-function frontmatterAttrs(frontmatter: string): [string, AttrValue][] {
-  const text: string | null = frontmatterText(frontmatter);
-  if (text === null) { return []; }
+function frontmatterAttrs(fm: twine.FrontmatterMatch): [string, AttrValue][] {
+  if (fm.fence !== 'closed') { return []; }
   let data: unknown;
   try {
-    data = yaml.load(text, { schema: yaml.FAILSAFE_SCHEMA });
+    data = yaml.load(frontmatterYaml(fm), { schema: yaml.FAILSAFE_SCHEMA });
   } catch (e: unknown) {
     throw new Error(`scaffold: the template frontmatter is not valid YAML: ${String(e)}`);
   }
@@ -110,9 +110,10 @@ function camlAttrs(block: string): [string, AttrValue][] {
  */
 function splitTemplateAttrs(template: string): TemplateSplit {
   const { prefix, body }: { prefix: string; body: string } = splitAttrs(template);
-  const frontmatter: string = splitFrontmatter(prefix)?.frontmatter ?? '';
+  // the frontmatter block opens the prefix; the caml attrs follow it (`end` is 0 with no block)
+  const fm: twine.FrontmatterMatch = twine.getFrontmatter(prefix);
   return {
-    attrs: [...frontmatterAttrs(frontmatter), ...camlAttrs(prefix.substring(frontmatter.length))],
+    attrs: [...frontmatterAttrs(fm), ...camlAttrs(prefix.substring(fm.end))],
     body,
   };
 }

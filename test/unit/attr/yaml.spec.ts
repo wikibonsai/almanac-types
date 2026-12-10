@@ -1,16 +1,11 @@
 import assert from 'node:assert/strict';
 
-import { frontmatterText, stripFrontmatter } from '../../../src/lib/attr/yaml';
+import { stripFrontmatter } from '../../../src/lib/attr/yaml';
 
 
 interface StripFrontmatterCase {
   content: string;
   expected: string;
-}
-
-interface FrontmatterTextCase {
-  content: string;
-  expected: string | null;
 }
 
 describe('yaml', () => {
@@ -58,52 +53,6 @@ describe('yaml', () => {
              + '\r\n'
              + 'body',
       expected: 'body',
-    }));
-
-  });
-
-  describe('frontmatterText', () => {
-
-    const testFrontmatterText = (cse: FrontmatterTextCase) => (): void => {
-      assert.strictEqual(frontmatterText(cse.content), cse.expected);
-    };
-
-    it('the yaml between the fences', testFrontmatterText({
-      content: '---\n'
-             + 'a: 1\n'
-             + 'b: 2\n'
-             + '---\n'
-             + '\n'
-             + 'body\n',
-      expected: 'a: 1\n'
-              + 'b: 2',
-    }));
-
-    it('null for caml attrs', testFrontmatterText({
-      content: ': a :: 1\n'
-             + '\n'
-             + 'body\n',
-      expected: null,
-    }));
-
-    it('null when the block never closes', testFrontmatterText({
-      content: '---\n'
-             + 'a: 1\n'
-             + 'body\n',
-      expected: null,
-    }));
-
-    it('null for a rule further down', testFrontmatterText({
-      content: 'body\n'
-             + '---\n'
-             + 'more\n'
-             + '---\n',
-      expected: null,
-    }));
-
-    it('null for an empty note', testFrontmatterText({
-      content: '',
-      expected: null,
     }));
 
   });

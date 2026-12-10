@@ -512,9 +512,7 @@ describe('contract: a template opens with caml or yaml attrs that merge into the
       expected: { filename: 'my-note', attrs: {}, body: '# Heading\n', content: '# Heading\n' },
     }));
 
-    // bug: a closed block whose yaml is one scalar (`---\nTitle\n---`) is taken as frontmatter,
-    // though it is markdown: a rule over a setext heading
-    it.skip('a template whose frontmatter is a scalar is markdown, so it is all body', testScaffold({
+    it('a template whose frontmatter is a scalar is markdown, so it is all body', testScaffold({
       docOpts: { attrs: ['title'] },
       name: 'my-note',
       template: '---\n'

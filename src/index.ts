@@ -94,10 +94,6 @@ export {
 export type { CheckIdResult } from './lib/attr/id';
 
 export {
-  splitFrontmatter,
-} from './lib/attr/yaml';
-
-export {
   blankAttrs,
   splitAttrs,
 } from './lib/attr/split';

@@ -19,41 +19,54 @@ export function yamlScalar(value: string): string {
   return ambiguous ? JSON.stringify(value) : value;
 }
 
-/** split content into its frontmatter block and body; null when no closed block */
-export function splitFrontmatter(content: string): { frontmatter: string, body: string } | null {
-  if (!content.startsWith('---')) { return null; }
-  const closingIdx: number = content.indexOf('\n---', 3);
-  if (closingIdx === -1) { return null; }
-  const fmEnd: number = closingIdx + 4;
-  return { frontmatter: content.substring(0, fmEnd), body: content.substring(fmEnd) };
-}
-
 /**
- * strip a leading YAML frontmatter block, returning the body with leading line breaks
- * (LF or CRLF) trimmed; unchanged when there's no closed block; CAML (unfenced) survives
+ * strip a leading YAML frontmatter block (a closed block as twine's getFrontmatter reads it),
+ * returning the body with leading line breaks (LF or CRLF) trimmed; unchanged when there's no
+ * closed block; CAML (unfenced) survives
  */
 export function stripFrontmatter(content: string): string {
-  const split: { frontmatter: string, body: string } | null = splitFrontmatter(content);
-  return split ? split.body.replace(/^(?:\r?\n)+/, '') : content;
+  const fm: twine.FrontmatterMatch = twine.getFrontmatter(content);
+  return (fm.fence === 'closed') ? content.slice(fm.end).replace(/^(?:\r?\n)+/, '') : content;
 }
 
 /**
- * the inner YAML text of a leading frontmatter block (between the fences), or null when none;
- * parse this, not the block, since the fences read as YAML document markers
+ * the yaml a closed frontmatter block holds, as a parser reads it: the block's lines without the
+ * line break that ends the last one, so a parse error names the line inside the block where it
+ * fails (js-yaml counts a final line break as one more line)
  */
-export function frontmatterText(content: string): string | null {
-  const split: { frontmatter: string, body: string } | null = splitFrontmatter(content);
-  if (split === null) { return null; }
-  return split.frontmatter.replace(/^---\r?\n/, '')
-                          .replace(/\r?\n---\r?\n?$/, '');
+export function frontmatterYaml(fm: twine.FrontmatterMatch): string {
+  return fm.text.replace(/\r?\n$/, '');
 }
 
 /**
- * a frontmatter `key:` line (single `:`; the `(?!:)` guard excludes caml's `::`),
- * capturing the rest of the line as the value; a CRLF line's `\r` stays outside the match
+ * a top level frontmatter `key:` line (single `:`; the `(?!:)` guard excludes caml's `::`),
+ * capturing the rest of the line as the value; a CRLF line's `\r` stays outside the match, and an
+ * indented `key:` belongs to a nested map, so it never matches
  */
 function yamlKeyLineRegex(key: string): RegExp {
-  return new RegExp(`^([^\\S\\n]*${twine.escapeRegex(key)}[^\\S\\n]*:)(?!:)([^\\r\\n]*)$`, 'm');
+  return new RegExp(`^(${twine.escapeRegex(key)}[^\\S\\n]*:)(?!:)([^\\r\\n]*)$`, 'm');
+}
+
+/**
+ * the offset where a top level key's value ends, from the end of its key line: past each line
+ * below it that is indented or a `- ` item (a block scalar, list or map), and the blank lines
+ * among them
+ */
+function valueEnd(frontmatter: string, lineEnd: number): number {
+  const nextLine: RegExp = /\r?\n([^\r\n]*)/y;
+  nextLine.lastIndex = lineEnd;
+  let end: number = lineEnd;
+  let line: RegExpExecArray | null = nextLine.exec(frontmatter);
+  while (line !== null) {
+    // a blank line is the value's only when more of the value follows it
+    if (line[1].trim() !== '') {
+      // the next key, or the closing fence, ends the value
+      if (!/^(?:[ \t]|-(?:[ \t]|$))/.test(line[1])) { break; }
+      end = nextLine.lastIndex;
+    }
+    line = nextLine.exec(frontmatter);
+  }
+  return end;
 }
 
 /**
@@ -61,9 +74,9 @@ function yamlKeyLineRegex(key: string): RegExp {
  * undefined when absent or no frontmatter; double-quoted scalars unquote
  */
 export function yamlGetVal(content: string, key: string): string | undefined {
-  const split: { frontmatter: string, body: string } | null = splitFrontmatter(content);
-  if (split === null) { return undefined; }
-  const match: RegExpMatchArray | null = split.frontmatter.match(yamlKeyLineRegex(key));
+  const fm: twine.FrontmatterMatch = twine.getFrontmatter(content);
+  if (fm.fence !== 'closed') { return undefined; }
+  const match: RegExpMatchArray | null = fm.text.match(yamlKeyLineRegex(key));
   if (match === null) { return undefined; }
   const raw: string = match[2].trim();
   if (raw.length >= 2 && raw.startsWith('"') && raw.endsWith('"')) {
@@ -78,8 +91,9 @@ export function yamlGetVal(content: string, key: string): string | undefined {
 }
 
 /**
- * set a DECLARED frontmatter key's value (only a blank one under `ifEmpty`), NEVER injecting a
- * new `key:` line; null when absent, no frontmatter, or (under `ifEmpty`) already filled
+ * set a DECLARED top level frontmatter key's whole value, the lines it runs on below its key line
+ * included (only a blank one under `ifEmpty`), NEVER injecting a new `key:` line; null when
+ * absent, no frontmatter, or (under `ifEmpty`) already filled
  */
 export function yamlSetVal(
   key: string,
@@ -87,28 +101,33 @@ export function yamlSetVal(
   content: string,
   opts?: { ifEmpty?: boolean },
 ): string | null {
-  const split: { frontmatter: string, body: string } | null = splitFrontmatter(content);
-  if (split === null) { return null; }
-  // `key:` followed by ONLY whitespace to end-of-line = a blank value; under
-  // `ifEmpty` a non-blank value must be preserved → no match → null.
-  const re: RegExp = opts?.ifEmpty
-                   ? new RegExp(`^([^\\S\\n]*${twine.escapeRegex(key)}[^\\S\\n]*:)(?!:)[^\\S\\r\\n]*$`, 'm')
-                   : yamlKeyLineRegex(key);
-  if (!re.test(split.frontmatter)) { return null; }
-  const safe: string = yamlScalar(value);
-  // a function replacer writes the value literally (`$&` and friends are not expanded)
-  const writeVal = (_line: string, keyToken: string): string => `${keyToken} ${safe}`;
-  return split.frontmatter.replace(re, writeVal) + split.body;
+  const fm: twine.FrontmatterMatch = twine.getFrontmatter(content);
+  if (fm.fence !== 'closed') { return null; }
+  const keyLine: RegExpExecArray | null = yamlKeyLineRegex(key).exec(fm.text);
+  if (keyLine === null) { return null; }
+  const lineEnd: number = keyLine.index + keyLine[0].length;
+  const end: number = valueEnd(fm.text, lineEnd);
+  // a blank value is ONLY whitespace after `key:`, with no lines below it; under `ifEmpty` a
+  // non-blank value must be preserved → null
+  const blank: boolean = (keyLine[2].trim() === '') && (end === lineEnd);
+  if (opts?.ifEmpty && !blank) { return null; }
+  // concatenation writes the value literally (`$&` and friends are not expanded)
+  return content.slice(0, fm.start)
+       + fm.text.slice(0, keyLine.index) + `${keyLine[1]} ${yamlScalar(value)}` + fm.text.slice(end)
+       + content.slice(fm.start + fm.text.length);
 }
 
-/** rename a frontmatter key token, value kept; content unchanged when absent or no frontmatter */
+/**
+ * rename a top level frontmatter key token, value kept, a nested key of the same name left
+ * alone; content unchanged when absent or no frontmatter
+ */
 export function yamlRenameKey(oldKey: string, newKey: string, content: string): string {
-  const split: { frontmatter: string, body: string } | null = splitFrontmatter(content);
-  if (split === null) { return content; }
-  const re: RegExp = new RegExp(`^([^\\S\\n]*)${twine.escapeRegex(oldKey)}([^\\S\\n]*:)(?!:)`, 'gm');
+  const fm: twine.FrontmatterMatch = twine.getFrontmatter(content);
+  if (fm.fence !== 'closed') { return content; }
+  const re: RegExp = new RegExp(`^${twine.escapeRegex(oldKey)}([^\\S\\n]*:)(?!:)`, 'gm');
   // a function replacer writes the key literally (`$&` and friends are not expanded)
-  const writeKey = (_m: string, indent: string, colon: string): string => indent + newKey + colon;
-  const updated: string = split.frontmatter.replace(re, writeKey);
-  if (updated === split.frontmatter) { return content; }
-  return updated + split.body;
+  const writeKey = (_m: string, colon: string): string => newKey + colon;
+  const updated: string = fm.text.replace(re, writeKey);
+  if (updated === fm.text) { return content; }
+  return content.slice(0, fm.start) + updated + content.slice(fm.start + fm.text.length);
 }
