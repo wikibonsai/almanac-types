@@ -1,9 +1,9 @@
-import type { DocOpts, DocOptsIndex } from '../types';
+import type { DocOpts, DocOptsIndex, IdFormat } from '../types';
 import { CONST } from '../const';
 import { convertPlaceholderToRegex } from '../gen/placeholder';
 
 
-/** what resolve reads beyond the filename: the file's place and attrs */
+/** what resolve reads beyond the filename: the file's place and attrs, and the id row's settings */
 export interface ResolveOpts {
   /** the file's URI/path, for path-based resolution with `wsDir` */
   uri?: string;
@@ -13,6 +13,8 @@ export interface ResolveOpts {
   attrs?: Record<string, any>;
   /** the attribute key to check; default `type` */
   attrKey?: string;
+  /** the id row's settings a `:id` prefix matches by (resolveIdFormat); absent, the default */
+  idFormat?: IdFormat;
 }
 
 /**
@@ -26,7 +28,7 @@ export function resolve(
   filename: string,
   resolveOpts: ResolveOpts = {},
 ): string {
-  const { uri, wsDir, attrs }: ResolveOpts = resolveOpts;
+  const { uri, wsDir, attrs, idFormat }: ResolveOpts = resolveOpts;
   const attrKey: string = resolveOpts.attrKey ?? 'type';
   if (!typeOpts || Object.keys(typeOpts).length === 0) {
     return CONST.DEFAULT.NODETYPE;
@@ -37,7 +39,7 @@ export function resolve(
     if (opts.prefix) {
       const prefix: string = opts.prefix;
       const filenameContainsPrefix: boolean = (filename.indexOf(prefix) === 0);
-      const placeholderRegex: RegExp = convertPlaceholderToRegex(prefix, 'prefix');
+      const placeholderRegex: RegExp = convertPlaceholderToRegex(prefix, 'prefix', idFormat);
       const filenameContainsPrefixWithPlaceholder: boolean = placeholderRegex.test(filename);
       if (filenameContainsPrefix || filenameContainsPrefixWithPlaceholder) {
         return type;

@@ -84,6 +84,7 @@ describe('contract: a filename resolves to one doctype', () => {
         wsDir: ('wsDir' in cse) ? cse.wsDir : '/vault',
         attrs: cse.attrs,
         attrKey: cse.attrKey,
+        idFormat: cse.idFormat,
       }),
       cse.expected,
     );
@@ -103,9 +104,7 @@ describe('contract: a filename resolves to one doctype', () => {
       expected: 'daily',
     }));
 
-    // bug: resolve builds the `:id` pattern without the id row's format, so a name that carries an
-    // id in that format falls back to doc
-    it.skip('by an id placeholder prefix in the id row\'s format', testResolve({
+    it('by an id placeholder prefix in the id row\'s format', testResolve({
       typeOpts: { note: { prefix: ':id-' } },
       filename: 'cab-dune',
       idFormat: { alphabet: 'abc', size: 3 },

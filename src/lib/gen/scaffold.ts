@@ -12,7 +12,7 @@ import { splitAttrs } from '../attr/split';
 import { frontmatterYaml } from '../attr/yaml';
 import { addAffixes } from '../ontology/affix';
 import { fillPlaceholderData } from './placeholder';
-import type { DocOpts, PlaceholderData } from '../types';
+import type { DocOpts, IdFormat, PlaceholderData } from '../types';
 
 
 /** scaffold's output: the new note's filename and parts; it writes no file */
@@ -31,6 +31,8 @@ export interface ScaffoldResult {
 export interface ScaffoldOpts {
   /** `{ id, date }` used to fill filename placeholders + the `id` attr */
   placeholder?: PlaceholderData;
+  /** the id row's settings a `:id` affix matches by (resolveIdFormat); absent, the default */
+  idFormat?: IdFormat;
   /** a template string; its opening yaml or caml attr block merges in */
   templateBody?: string;
   /** the `title` attr value (verbatim); absent, `name` un-slugified */
@@ -134,7 +136,7 @@ export function scaffold(
   const placeholder: PlaceholderData = scaffoldOpts.placeholder ?? {};
   const { templateBody, title }: ScaffoldOpts = scaffoldOpts;
   const filename: string = fillPlaceholderData(
-    addAffixes(name, docOpts.prefix, docOpts.suffix),
+    addAffixes(name, docOpts.prefix, docOpts.suffix, scaffoldOpts.idFormat),
     placeholder,
   );
   const keys: string[] = docOpts.attrs === undefined

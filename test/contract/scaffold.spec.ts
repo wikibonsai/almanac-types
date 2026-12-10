@@ -214,6 +214,25 @@ describe('contract: scaffold builds a new note from its doctype', () => {
       expected: { filename: 'bk.dune', attrs: {}, body: '', content: '' },
     }));
 
+    it('an id placeholder prefix fills from the placeholder id', testScaffold({
+      docOpts: { prefix: ':id-' },
+      name: 'dune',
+      placeholder: { id: 'bca' },
+      opts: { idFormat: { alphabet: 'abc', size: 3 } },
+      expected: { filename: 'bca-dune', attrs: {}, body: '', content: '' },
+    }));
+
+    it(
+      'a name that already carries an id prefix in the id row\'s format does not get it twice',
+      testScaffold({
+        docOpts: { prefix: ':id-' },
+        name: 'cab-dune',
+        placeholder: { id: 'bca' },
+        opts: { idFormat: { alphabet: 'abc', size: 3 } },
+        expected: { filename: 'cab-dune', attrs: {}, body: '', content: '' },
+      }),
+    );
+
     it('a doctype with nothing to say makes an empty note, with no attr block', testScaffold({
       docOpts: {},
       name: 'my-note',

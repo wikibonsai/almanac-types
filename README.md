@@ -261,7 +261,7 @@ Resolves a filename to its doctype, by precedence: `prefix` > `attr` (if set) > 
 
 - `typeOpts`: the doctype map (`docData.types`).
 - `filename`: the note's base name.
-- `resolveOpts`: `uri` is the file's uri and `wsDir` the workspace root it resolves against (both needed for the `path` step); `attrs` is the note's metadata (for the `attr` step), and `attrKey` the metadata key holding the doctype (default `'type'`).
+- `resolveOpts`: `uri` is the file's uri and `wsDir` the workspace root it resolves against (both needed for the `path` step); `attrs` is the note's metadata (for the `attr` step), and `attrKey` the metadata key holding the doctype (default `'type'`); `idFormat` is the id row's settings a `:id` prefix matches by (see `resolveIdFormat()`; absent, the default format).
 - returns: the resolved doctype name, or the default type when no match is found.
 
 ```ts
@@ -373,7 +373,7 @@ Generates a new note's skeleton from a doctype's `DocOpts`: content-*generation*
 
 - `docOpts`: the doctype's opts; pass the EFFECTIVE attrs (see `actualAttrs`).
 - `name`: the base name (affixes + placeholders applied to it).
-- `scaffoldOpts`: `placeholder` gives the placeholder data (`id`, `date`) for filename + attr fills; `templateBody` is template content whose opening attr block (YAML frontmatter, CAML attrs, or both) resolves against the schema and leaves the body (see [Attr Resolution](#attr-resolution)); `title` is an explicit title (otherwise derived from the name); `ensureId` forces an `id` line into the block (blank unless `placeholder.id`; the write layer stamps the durable id in place); `camlFormat` serializes the attr block through [caml](https://github.com/wikibonsai/caml)'s `dump` in the vault's style (absent means a simple unaligned hand-format); `attrs` merges caller attrs last (see [Attr Resolution](#attr-resolution)).
+- `scaffoldOpts`: `placeholder` gives the placeholder data (`id`, `date`) for filename + attr fills; `idFormat` is the id row's settings a `:id` affix matches by, so a name that already carries an id in that format does not gain the affix twice (see `resolveIdFormat()`; absent, the default format); `templateBody` is template content whose opening attr block (YAML frontmatter, CAML attrs, or both) resolves against the schema and leaves the body (see [Attr Resolution](#attr-resolution)); `title` is an explicit title (otherwise derived from the name); `ensureId` forces an `id` line into the block (blank unless `placeholder.id`; the write layer stamps the durable id in place); `camlFormat` serializes the attr block through [caml](https://github.com/wikibonsai/caml)'s `dump` in the vault's style (absent means a simple unaligned hand-format); `attrs` merges caller attrs last (see [Attr Resolution](#attr-resolution)).
 - returns: a `ScaffoldResult` (`filename`, resolved `attrs`, template `body` with the attr block stripped, and assembled `content`).
 - throws: when the template's frontmatter is not valid YAML (the parser's message included) or not a key map, when a template attr holds a YAML map, or when `scaffoldOpts.attrs` gives an `id`.
 
@@ -743,7 +743,7 @@ Attr-line WRITING is not almanac's job: [caml](https://github.com/wikibonsai/cam
 
 ### Affixes
 
-Inspect and manipulate type prefixes and suffixes. These handle both literal strings and placeholder-based patterns (like `:date.`).
+Inspect and manipulate type prefixes and suffixes. These handle both literal strings and placeholder-based patterns (like `:date.`). A `:id` placeholder matches by the id row's format: each function takes the row's settings as `idFormat` (see `resolveIdFormat()`), and matches the default format when none are given.
 
 #### `prefixes()`
 
@@ -770,19 +770,20 @@ Collects all suffixes from the doctype map.
 #### `hasAffix()`
 
 ```ts
-hasAffix(typeOpts: DocOptsIndex, filename: string): [string, string]
+hasAffix(typeOpts: DocOptsIndex, filename: string, idFormat?: IdFormat): [string, string]
 ```
 
 Splits a filename into its unaffixed base and the affix that matched.
 
 - `typeOpts`: the doctype map.
 - `filename`: the name to test.
+- `idFormat`: the id row's settings a `:id` placeholder matches by.
 - returns: `[unfixed, affixed]`, e.g. `['my-entry', 'e.']` for `'e.my-entry'`.
 
 #### `addAffixes()`
 
 ```ts
-addAffixes(filename: string, prefix: string | undefined, suffix: string | undefined): string
+addAffixes(filename: string, prefix: string | undefined, suffix: string | undefined, idFormat?: IdFormat): string
 ```
 
 Adds affixes to a filename (skipping any already present; placeholder affixes match by regex).
@@ -790,12 +791,13 @@ Adds affixes to a filename (skipping any already present; placeholder affixes ma
 - `filename`: the base name.
 - `prefix`: the prefix to apply, if any.
 - `suffix`: the suffix to apply, if any.
+- `idFormat`: the id row's settings a `:id` placeholder matches by.
 - returns: the affixed filename, e.g. `'e.my-entry'`.
 
 #### `stripAffixes()`
 
 ```ts
-stripAffixes(filename: string, prefix: string | undefined, suffix: string | undefined): string
+stripAffixes(filename: string, prefix: string | undefined, suffix: string | undefined, idFormat?: IdFormat): string
 ```
 
 Strips affixes from a filename using placeholder-aware regexes.
@@ -803,6 +805,7 @@ Strips affixes from a filename using placeholder-aware regexes.
 - `filename`: the affixed name.
 - `prefix`: the prefix to strip, if any.
 - `suffix`: the suffix to strip, if any.
+- `idFormat`: the id row's settings a `:id` placeholder matches by.
 - returns: the bare name, e.g. `'my-entry'`.
 
 ### Placeholders (API)
