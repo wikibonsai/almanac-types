@@ -69,6 +69,17 @@ interface RenameCase {
   expected: string;
 }
 
+interface MergeCase {
+  content: string;
+  opts?: almanac.MutateOpts;
+  expected: string;
+}
+
+interface MergeErrorCase {
+  content: string;
+  message: RegExp;
+}
+
 interface IdCase {
   content: string;
   engine: 'caml' | 'yaml';
@@ -1180,6 +1191,355 @@ describe('contract: renaming a key keeps its value', () => {
               + '---\n'
               + 'body\n',
     }));
+
+  });
+
+});
+
+describe('contract: merging a key onto a held key keeps both values', () => {
+
+  const testMerge = (cse: MergeCase) => (): void => {
+    assert.strictEqual(almanac.mergeKey('type', 'kind', cse.content, cse.opts), cse.expected);
+  };
+
+  const testMergeError = (cse: MergeErrorCase) => (): void => {
+    assert.throws(() => almanac.mergeKey('type', 'kind', cse.content), { message: cse.message });
+  };
+
+  // a key merged onto itself
+  const testMergeSame = (cse: MergeCase) => (): void => {
+    assert.strictEqual(almanac.mergeKey('type', 'type', cse.content, cse.opts), cse.expected);
+  };
+
+  describe('happy path', () => {
+
+    it('yaml: a scalar onto a scalar makes a block list, in document order', testMerge({
+      content: '---\n'
+             + 'kind: a\n'
+             + 'type: b\n'
+             + '---\n'
+             + 'body\n',
+      expected: '---\n'
+              + 'kind:\n'
+              + '  - a\n'
+              + '  - b\n'
+              + '---\n'
+              + 'body\n',
+    }));
+
+    it('yaml: a scalar onto a block list joins the list', testMerge({
+      content: '---\n'
+             + 'kind:\n'
+             + '  - a\n'
+             + '  - b\n'
+             + 'type: c\n'
+             + '---\n',
+      expected: '---\n'
+              + 'kind:\n'
+              + '  - a\n'
+              + '  - b\n'
+              + '  - c\n'
+              + '---\n',
+    }));
+
+    it('yaml: a block list onto a scalar takes the list syntax, the scalar first', testMerge({
+      content: '---\n'
+             + 'kind: a\n'
+             + 'type:\n'
+             + '  - b\n'
+             + '  - c\n'
+             + '---\n',
+      expected: '---\n'
+              + 'kind:\n'
+              + '  - a\n'
+              + '  - b\n'
+              + '  - c\n'
+              + '---\n',
+    }));
+
+    it('yaml: a block list onto a block list keeps the held list\'s indent', testMerge({
+      content: '---\n'
+             + 'kind:\n'
+             + '- a\n'
+             + 'type:\n'
+             + '  - b\n'
+             + '---\n',
+      expected: '---\n'
+              + 'kind:\n'
+              + '- a\n'
+              + '- b\n'
+              + '---\n',
+    }));
+
+    it('yaml: a flow list onto a flow list', testMerge({
+      content: '---\n'
+             + 'kind: [a, b]\n'
+             + 'type: [c]\n'
+             + '---\n',
+      expected: '---\n'
+              + 'kind: [a, b, c]\n'
+              + '---\n',
+    }));
+
+    it('yaml: a scalar onto a flow list joins the list', testMerge({
+      content: '---\n'
+             + 'kind: [a]\n'
+             + 'type: b\n'
+             + '---\n',
+      expected: '---\n'
+              + 'kind: [a, b]\n'
+              + '---\n',
+    }));
+
+    it('yaml: an old key above the held key contributes its value first', testMerge({
+      content: '---\n'
+             + 'type: a\n'
+             + 'kind: b\n'
+             + '---\n',
+      expected: '---\n'
+              + 'kind:\n'
+              + '  - a\n'
+              + '  - b\n'
+              + '---\n',
+    }));
+
+    it('yaml: every other line stays as written', testMerge({
+      content: '---\n'
+             + 'title: T\n'
+             + 'kind: a\n'
+             + '# a comment\n'
+             + 'other: x\n'
+             + 'type: b\n'
+             + 'last: y\n'
+             + '---\n'
+             + ': tags :: t\n'
+             + '\n'
+             + 'body\n',
+      expected: '---\n'
+              + 'title: T\n'
+              + 'kind:\n'
+              + '  - a\n'
+              + '  - b\n'
+              + '# a comment\n'
+              + 'other: x\n'
+              + 'last: y\n'
+              + '---\n'
+              + ': tags :: t\n'
+              + '\n'
+              + 'body\n',
+    }));
+
+    it('caml: the renamed line stays beside the held one', testMerge({
+      content: ': kind :: a\n'
+             + ': type :: b\n'
+             + '\n'
+             + 'body\n',
+      expected: ': kind :: a\n'
+              + ': kind :: b\n'
+              + '\n'
+              + 'body\n',
+    }));
+
+    it('in both engines', testMerge({
+      content: '---\n'
+             + 'kind: a\n'
+             + 'type: b\n'
+             + '---\n'
+             + ': kind :: a\n'
+             + ': type :: b\n'
+             + '\n'
+             + 'body\n',
+      expected: '---\n'
+              + 'kind:\n'
+              + '  - a\n'
+              + '  - b\n'
+              + '---\n'
+              + ': kind :: a\n'
+              + ': kind :: b\n'
+              + '\n'
+              + 'body\n',
+    }));
+
+  });
+
+  describe('edge', () => {
+
+    it('yaml: the same key is a no op', testMergeSame({
+      content: '---\n'
+             + 'type: a\n'
+             + '---\n'
+             + 'body\n',
+      expected: '---\n'
+              + 'type: a\n'
+              + '---\n'
+              + 'body\n',
+    }));
+
+    it('caml: the same key is a no op', testMergeSame({
+      content: CAML,
+      expected: CAML,
+    }));
+
+    it('the same key in both engines is a no op', testMergeSame({
+      content: BOTH,
+      expected: BOTH,
+    }));
+
+    it(
+      'yaml: a held key on the block\'s last line keeps the closing fence on its own line',
+      testMerge({
+        content: '---\n'
+               + 'type: b\n'
+               + 'kind: a\n'
+               + '---\n'
+               + 'body\n',
+        expected: '---\n'
+                + 'kind:\n'
+                + '  - b\n'
+                + '  - a\n'
+                + '---\n'
+                + 'body\n',
+      }),
+    );
+
+    it('a new key the text does not hold is a plain rename', testMerge({
+      content: BOTH,
+      expected: '---\n'
+              + 'kind: entry\n'
+              + '---\n'
+              + ': kind :: entry\n'
+              + '\n'
+              + 'body\n',
+    }));
+
+    it('an absent old key leaves the text as it was', testMerge({
+      content: PLAIN,
+      expected: PLAIN,
+    }));
+
+    it('engine caml leaves the yaml alone', testMerge({
+      content: '---\n'
+             + 'kind: a\n'
+             + 'type: b\n'
+             + '---\n'
+             + ': kind :: a\n'
+             + ': type :: b\n',
+      opts: { engine: 'caml' },
+      expected: '---\n'
+              + 'kind: a\n'
+              + 'type: b\n'
+              + '---\n'
+              + ': kind :: a\n'
+              + ': kind :: b\n',
+    }));
+
+    it('engine yaml leaves the caml alone', testMerge({
+      content: '---\n'
+             + 'kind: a\n'
+             + 'type: b\n'
+             + '---\n'
+             + ': kind :: a\n'
+             + ': type :: b\n',
+      opts: { engine: 'yaml' },
+      expected: '---\n'
+              + 'kind:\n'
+              + '  - a\n'
+              + '  - b\n'
+              + '---\n'
+              + ': kind :: a\n'
+              + ': type :: b\n',
+    }));
+
+    it('yaml: quoted items keep their quotes, commas inside them included', testMerge({
+      content: '---\n'
+             + 'kind: "a, b"\n'
+             + 'type: [c, "d, e"]\n'
+             + '---\n',
+      expected: '---\n'
+              + 'kind: ["a, b", c, "d, e"]\n'
+              + '---\n',
+    }));
+
+    it('yaml: a blank old key contributes nothing and its line goes', testMerge({
+      content: '---\n'
+             + 'kind: a\n'
+             + 'type:\n'
+             + '---\n',
+      expected: '---\n'
+              + 'kind: a\n'
+              + '---\n',
+    }));
+
+    it('yaml: a crlf note folds with crlf lines', testMerge({
+      content: '---\r\n'
+             + 'kind: a\r\n'
+             + 'type: b\r\n'
+             + '---\r\n'
+             + 'body\r\n',
+      expected: '---\r\n'
+              + 'kind:\r\n'
+              + '  - a\r\n'
+              + '  - b\r\n'
+              + '---\r\n'
+              + 'body\r\n',
+    }));
+
+  });
+
+  describe('error', () => {
+
+    it('yaml: a held key holding a mapping throws naming the key and the shape', testMergeError({
+      content: '---\n'
+             + 'kind:\n'
+             + '  x: 1\n'
+             + 'type: b\n'
+             + '---\n',
+      message: /^mergeKey: yaml "kind" holds a mapping, not a scalar or a list of scalars$/,
+    }));
+
+    it(
+      'yaml: an old key holding a block scalar throws naming the key and the shape',
+      testMergeError({
+        content: '---\n'
+               + 'kind: a\n'
+               + 'type: |\n'
+               + '  text\n'
+               + '---\n',
+        message: /^mergeKey: yaml "type" holds a block scalar, not a scalar or a list of scalars$/,
+      }),
+    );
+
+    it('yaml: a flow mapping throws naming the key and the shape', testMergeError({
+      content: '---\n'
+             + 'kind: { x: 1 }\n'
+             + 'type: b\n'
+             + '---\n',
+      message: /^mergeKey: yaml "kind" holds a mapping, not a scalar or a list of scalars$/,
+    }));
+
+    it(
+      'yaml: a list item that is not a scalar throws naming the key and the shape',
+      testMergeError({
+        content: '---\n'
+               + 'kind:\n'
+               + '  - x: 1\n'
+               + 'type: b\n'
+               + '---\n',
+        message: /^mergeKey: yaml "kind" holds a nested list item, not a scalar or a list of scalars$/,
+      }),
+    );
+
+    it(
+      'yaml: a scalar that runs over several lines throws naming the key and the shape',
+      testMergeError({
+        content: '---\n'
+               + 'kind: a\n'
+               + '  continued\n'
+               + 'type: b\n'
+               + '---\n',
+        message: /^mergeKey: yaml "kind" holds a multi-line scalar, not a scalar or a list of scalars$/,
+      }),
+    );
 
   });
 

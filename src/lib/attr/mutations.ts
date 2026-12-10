@@ -7,7 +7,7 @@
 import * as caml from '@wikibonsai/caml';
 import type * as trug from '@wikibonsai/trug-config';
 
-import { yamlGetVal, yamlSetVal, yamlRenameKey } from './yaml';
+import { yamlGetVal, yamlSetVal, yamlRenameKey, yamlMergeKey } from './yaml';
 
 
 // Writes take `content` last; reads take it first. Writes are format-preserving and
@@ -139,6 +139,29 @@ export function renameKey(
   if (opts?.engine === 'caml') { return caml.renameKey(oldKey, newKey, content); }
   if (opts?.engine === 'yaml') { return yamlRenameKey(oldKey, newKey, content); }
   return yamlRenameKey(oldKey, newKey, caml.renameKey(oldKey, newKey, content));
+}
+
+/**
+ * rename the `oldKey` token onto `newKey`, keeping both values where the text already holds
+ * `newKey`: caml keeps both attr lines (they load as one list); yaml folds the old value into the
+ * held key as a list in document order, scalars and lists of scalars only, and drops the old key's
+ * lines; a `newKey` the text does not hold is a plain rename, so one call covers every rename, and
+ * the same key leaves the text as written
+ *
+ * @throws Error when a yaml value is a mapping, a block scalar, a multi-line scalar or a list
+ * holding a nested item, naming the key and the shape
+ */
+export function mergeKey(
+  oldKey: string,
+  newKey: string,
+  content: string,
+  opts?: MutateOpts,
+): string {
+  // a key merged onto itself has nothing to move, in either engine
+  if (oldKey === newKey) { return content; }
+  if (opts?.engine === 'caml') { return caml.renameKey(oldKey, newKey, content); }
+  if (opts?.engine === 'yaml') { return yamlMergeKey(oldKey, newKey, content); }
+  return yamlMergeKey(oldKey, newKey, caml.renameKey(oldKey, newKey, content));
 }
 
 /**

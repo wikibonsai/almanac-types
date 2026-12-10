@@ -43,6 +43,7 @@ const MUTATE: Record<string, string> = {
   setVal: 'function',
   updateVal: 'function',
   renameKey: 'function',
+  mergeKey: 'function',
   initAttrs: 'function',
   setAttrs: 'function',
   splitAttrs: 'function',

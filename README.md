@@ -534,6 +534,27 @@ renameKey('type', 'kind', ': type :: entry\n');   // ': kind :: entry\n'
 renameKey('type', 'kind', bothDoc);               // renames caml AND yaml
 ```
 
+#### `mergeKey()`
+
+```ts
+mergeKey(oldKey: string, newKey: string, content: string, opts?: MutateOpts): string
+```
+
+Renames the key token onto a key the text may already hold, keeping both values (a rename that lands on a held key would otherwise write a duplicate yaml key, which makes the whole block unreadable). CAML keeps both attr lines, since caml loads repeated keys as one list. YAML folds the old key's value into the held key as a list, items in document order, and drops the old key's lines: a scalar and a scalar make a block list (`  - item` per line), a scalar joins an existing block or flow list in that list's syntax, and two lists join in the held key's syntax. Every other line stays as written. A `newKey` the text does not hold is a plain rename (`renameKey`), so one call covers every rename. With `engine`, only that engine; otherwise BOTH engines present.
+
+- `oldKey`: the key to rename.
+- `newKey`: the key to rename onto, held or not.
+- `content`: the document text.
+- `opts`: engine narrowing.
+- returns: the content (unchanged when `oldKey` is absent, or when `oldKey` and `newKey` are the same key).
+- throws: when a yaml value is a mapping, a block scalar, a multi-line scalar or a list holding a nested item, naming the key and the shape (`mergeKey: yaml "kind" holds a mapping, not a scalar or a list of scalars`).
+
+```ts
+mergeKey('type', 'kind', '---\nkind: a\ntype: b\n---\n');     // '---\nkind:\n  - a\n  - b\n---\n'
+mergeKey('type', 'kind', '---\nkind: [a]\ntype: b\n---\n');   // '---\nkind: [a, b]\n---\n'
+mergeKey('type', 'kind', ': kind :: a\n: type :: b\n');       // ': kind :: a\n: kind :: b\n'
+```
+
 #### `initAttrs()`
 
 ```ts

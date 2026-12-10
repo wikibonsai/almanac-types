@@ -74,6 +74,7 @@ export {
   setVal,
   updateVal,
   renameKey,
+  mergeKey,
   initAttrs,
   setAttrs,
 } from './lib/attr/mutations';
