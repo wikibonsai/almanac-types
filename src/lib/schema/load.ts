@@ -102,7 +102,8 @@ function parseAttrTypeString(content: string, ext: string): AttrTypeData {
   }
   if (ext === '.yaml' || ext === '.yml') {
     const data: any = yaml.load(content);
-    if (data !== undefined && data !== null) { return data as AttrTypeData; }
+    // only a map is attrtypes; a scalar or a list is the empty map
+    if (data && typeof data === 'object' && !Array.isArray(data)) { return data as AttrTypeData; }
   }
   return {};
 }

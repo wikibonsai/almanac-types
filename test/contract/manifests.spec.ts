@@ -212,15 +212,13 @@ describe('contract: an attrtype manifest loads the same from toml and yaml', () 
       expected: {},
     }));
 
-    // bug: loadAttrTypesFromString returns yaml that is not a map (a string, a list) as attrtypes
-    it.skip('text that is not a map is the empty map', testAttrTypes({
+    it('text that is not a map is the empty map', testAttrTypes({
       content: 'just text',
       ext: '.yaml',
       expected: {},
     }));
 
-    // bug: loadAttrTypesFromString returns yaml that is not a map (a string, a list) as attrtypes
-    it.skip('a yaml list is the empty map', testAttrTypes({
+    it('a yaml list is the empty map', testAttrTypes({
       content: '- antonym\n'
              + '- author\n',
       ext: '.yaml',
