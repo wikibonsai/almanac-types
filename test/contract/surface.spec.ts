@@ -54,6 +54,7 @@ const ID: Record<string, string> = {
   ID_ALPHABET: 'string',
   ID_SIZE: 'number',
   resolveIdFormat: 'function',
+  fitsIdFormat: 'function',
   checkID: 'function',
   injectId: 'function',
 };
@@ -80,6 +81,7 @@ const PLACEHOLDERS: Record<string, string> = {
 };
 const CHECK: Record<string, string> = {
   check: 'function',
+  validateInstanceAttrs: 'function',
 };
 
 describe('contract: the package exports these names', () => {

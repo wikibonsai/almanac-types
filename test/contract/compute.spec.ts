@@ -35,6 +35,12 @@ interface ResolveIdFormatErrorCase {
   message: string | RegExp;
 }
 
+interface FitsIdFormatCase {
+  text: string;
+  format: almanac.ResolvedIdFormat;
+  expected: boolean;
+}
+
 interface FormatCase {
   tz: string;
   format: string;
@@ -291,6 +297,58 @@ describe('contract: an id format resolves from the id row, with one default', ()
     it('a negative size throws naming the setting and its value', testResolveError({
       settings: { size: -1 },
       message: 'resolveIdFormat: id size -1 must be an integer above 0',
+    }));
+
+  });
+
+});
+
+describe('contract: an id fits a format by its text, size characters from the alphabet', () => {
+
+  const testFits = (cse: FitsIdFormatCase) => (): void => {
+    assert.strictEqual(almanac.fitsIdFormat(cse.text, cse.format), cse.expected);
+  };
+
+  describe('happy path', () => {
+
+    it('an id of the size in characters from the alphabet fits', testFits({
+      text: 'cab',
+      format: { alphabet: 'abc', size: 3 },
+      expected: true,
+    }));
+
+    it('an id is checked by its text, so a numeric looking id fits a digit alphabet', testFits({
+      text: '007',
+      format: { alphabet: '0123456789', size: 3 },
+      expected: true,
+    }));
+
+  });
+
+  describe('edge', () => {
+
+    it('a character outside the alphabet does not fit', testFits({
+      text: 'abd',
+      format: { alphabet: 'abc', size: 3 },
+      expected: false,
+    }));
+
+    it('a shorter id does not fit', testFits({
+      text: 'ab',
+      format: { alphabet: 'abc', size: 3 },
+      expected: false,
+    }));
+
+    it('a longer id does not fit', testFits({
+      text: 'abca',
+      format: { alphabet: 'abc', size: 3 },
+      expected: false,
+    }));
+
+    it('an empty id does not fit', testFits({
+      text: '',
+      format: { alphabet: 'abc', size: 3 },
+      expected: false,
     }));
 
   });

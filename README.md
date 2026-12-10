@@ -620,6 +620,8 @@ The write side of the durable caudex node id: ensure a file carries ONE id in it
 - `ID_ALPHABET`: the id alphabet when the id row sets none (upper + lower alphanumerics).
 - `ID_SIZE`: the id length when the id row sets none (`21`).
 
+The id row of `t.attr.toml` (`id = { compute = "id", alphabet = "...", size = 21 }`) is the one place an id's format is set. `resolveIdFormat()` turns that row into the complete format every minting and matching function uses (`generateId`, `compute`'s `id`, the `:id` placeholder in `convertPlaceholderToRegex`, `resolve`, the affix functions and `scaffold`), and `fitsIdFormat()` is the one check that an id's text fits it.
+
 #### `resolveIdFormat()`
 
 ```ts
@@ -631,6 +633,14 @@ The complete id format (`{ alphabet, size }`) that an id row's settings resolve 
 - `settings`: `alphabet` and `size`, as the id row carries them.
 - returns: the `ResolvedIdFormat`.
 - throws: when a setting is one nanoid cannot mint from, naming the setting and its value: an `alphabet` that is not a string or is over 256 characters (`resolveIdFormat: id alphabet 5 must be a string of 1 to 256 characters`), or a `size` that is not an integer above 0 (`resolveIdFormat: id size "12" must be an integer above 0`).
+
+#### `fitsIdFormat()`
+
+```ts
+fitsIdFormat(text: string, format: ResolvedIdFormat): boolean
+```
+
+Whether an id's text fits a format: exactly `size` characters, each from `alphabet`. An id is its text as written, so `007` is checked as three characters. The per doc validator (`validateInstanceAttrs`) warns with rule `id-format` when a doc's id text does not fit its id row's format; nothing rewrites an id that does not fit.
 
 #### `checkID()`
 
@@ -875,7 +885,10 @@ Validates doctype and attrtype data for internal consistency. Returns a `CheckRe
 | Skip name | Level | Description |
 |-----------|-------|-------------|
 | `sync-pairs` | error | Sync targets must exist and sync back reciprocally |
+| `id-row` | error | The id row's `alphabet` and `size` must be a format nanoid can mint from (rule `id-setting`; the reason `resolveIdFormat()` throws with, as a finding) |
 | `doctype-attrs` | warning | Attrs in doctype definitions should exist in attrtype types |
+
+`check()` runs over the manifests alone; a doc's own attrs are checked by `validateInstanceAttrs()`.
 
 #### `check()`
 
@@ -886,7 +899,7 @@ check(docData?: DocTypeData, relData?: AttrTypeData, opts?: CheckOpts): CheckRes
 Runs all applicable sub-validators.
 
 - `docData`: the doctype data (enables the doctype-attr check).
-- `relData`: the attrtype data (enables the sync-pair check).
+- `relData`: the attrtype data (enables the sync-pair and id-row checks).
 - `opts`: `skip` lists validator names to omit.
 - returns: the merged `CheckResult`.
 
@@ -897,4 +910,30 @@ const result: CheckResult = check(docData, relData);
 //   warnings: [{ rule: 'attr-unknown', message: 'Doctype "book" references attr "isbn" which is not in attrtype types' }],
 // }
 const skipped: CheckResult = check(docData, relData, { skip: ['sync-pairs'] });
+```
+
+#### `validateInstanceAttrs()`
+
+```ts
+validateInstanceAttrs(schema: string[], attrData: AttrTypeData, noteAttrs: Record<string, unknown>): CheckResult
+```
+
+The per doc check: one doc's attrs against the attrs its doctype carries and the attrtype rows. Wiki targets are not resolved (shape only).
+
+- `schema`: the attrs the doc's doctype carries (`actualAttrs()`).
+- `attrData`: the attrtype data.
+- `noteAttrs`: the doc's attrs (`loadAttrs(content).data`).
+- returns: a `CheckResult`: an attr the schema names that the doc lacks is a warning (`attr-missing`); a value that does not match its row's `type` is an error (`attr-type-mismatch`); an `id` text that does not fit the id row's format is a warning (`id-format`, see `fitsIdFormat()`). An attr outside the schema, or with no attrtype row, is not checked.
+- throws: what `resolveIdFormat()` throws when the id row's settings are not an id format; `check()` reports that row as an `id-setting` error.
+
+```ts
+const result: CheckResult = validateInstanceAttrs(
+  ['title', 'id'],
+  { title: { type: 'string' }, id: { compute: 'id', alphabet: 'abc', size: 3 } },
+  { title: 'Dune', id: 'abd' },
+);
+// result = {
+//   errors:   [],
+//   warnings: [{ rule: 'id-format', message: 'id "abd" does not fit the id format: 3 characters from "abc"' }],
+// }
 ```

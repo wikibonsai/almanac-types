@@ -9,6 +9,13 @@ interface CheckCase {
   expected: almanac.CheckResult;
 }
 
+interface InstanceCase {
+  schema: string[];
+  attrData: almanac.AttrTypeData;
+  noteAttrs: Record<string, unknown>;
+  expected: almanac.CheckResult;
+}
+
 /** an id row whose ids are three characters from `abc` */
 const ID_ROW: almanac.AttrTypeData = {
   id: { type: 'string', compute: 'id', alphabet: 'abc', size: 3 },
@@ -186,9 +193,7 @@ describe('contract: check reports what is wrong with the manifests', () => {
       },
     }));
 
-    // bug: check() never reads the id row, so a junk id setting finds nothing and only throws
-    // later, where an id is minted or matched
-    it.skip(
+    it(
       'an id row with a size that is not an integer above 0 is an error naming the setting and its value',
       testCheck({
         attrData: { id: { type: 'string', compute: 'id', size: 0 } },
@@ -201,9 +206,7 @@ describe('contract: check reports what is wrong with the manifests', () => {
       }),
     );
 
-    // bug: check() never reads the id row, so a junk id setting finds nothing and only throws
-    // later, where an id is minted or matched
-    it.skip(
+    it(
       'an id row with an alphabet that is not text is an error naming the setting and its value',
       testCheck({
         attrData: { id: { type: 'string', compute: 'id', alphabet: 5 as unknown as string } },
@@ -349,6 +352,124 @@ describe('contract: check reports what is wrong with the manifests', () => {
         ],
       },
     }));
+
+  });
+
+});
+
+// the per doc check; check() runs over the manifests alone
+describe('contract: a doc\'s id text is checked against the id row\'s format', () => {
+
+  const testInstance = (cse: InstanceCase) => (): void => {
+    assert.deepStrictEqual(
+      almanac.validateInstanceAttrs(cse.schema, cse.attrData, cse.noteAttrs),
+      cse.expected,
+    );
+  };
+
+  describe('happy path', () => {
+
+    it('an id of the size in characters from the alphabet passes', testInstance({
+      schema: ['id'],
+      attrData: ID_ROW,
+      noteAttrs: { id: 'cab' },
+      expected: { errors: [], warnings: [] },
+    }));
+
+    it('an id is checked by its text, so a numeric looking id fits a digit alphabet', testInstance({
+      schema: ['id'],
+      attrData: { id: { type: 'string', alphabet: '0123456789', size: 3 } },
+      noteAttrs: { id: '007' },
+      expected: { errors: [], warnings: [] },
+    }));
+
+  });
+
+  describe('edge', () => {
+
+    it('with no id row the id text is not checked', testInstance({
+      schema: ['id'],
+      attrData: {},
+      noteAttrs: { id: 'zzzz' },
+      expected: { errors: [], warnings: [] },
+    }));
+
+    it('an id that is not text is reported by the type check, not the format check', testInstance({
+      schema: ['id'],
+      attrData: ID_ROW,
+      noteAttrs: { id: 7 },
+      expected: {
+        errors: [
+          { rule: 'attr-type-mismatch', message: 'attr "id" (7) does not match type "string"' },
+        ],
+        warnings: [],
+      },
+    }));
+
+  });
+
+  describe('warn', () => {
+
+    it('an id holding a character outside the alphabet warns', testInstance({
+      schema: ['id'],
+      attrData: ID_ROW,
+      noteAttrs: { id: 'abd' },
+      expected: {
+        errors: [],
+        warnings: [
+          {
+            rule: 'id-format',
+            message: 'id "abd" does not fit the id format: 3 characters from "abc"',
+          },
+        ],
+      },
+    }));
+
+    it('an id of the wrong length warns', testInstance({
+      schema: ['id'],
+      attrData: ID_ROW,
+      noteAttrs: { id: 'ab' },
+      expected: {
+        errors: [],
+        warnings: [
+          {
+            rule: 'id-format',
+            message: 'id "ab" does not fit the id format: 3 characters from "abc"',
+          },
+        ],
+      },
+    }));
+
+    it('an id row with no settings checks against the default format', testInstance({
+      schema: ['id'],
+      attrData: { id: { type: 'string', compute: 'id' } },
+      noteAttrs: { id: 'abc' },
+      expected: {
+        errors: [],
+        warnings: [
+          {
+            rule: 'id-format',
+            message: 'id "abc" does not fit the id format: 21 characters from'
+                   + ' "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"',
+          },
+        ],
+      },
+    }));
+
+  });
+
+  describe('error', () => {
+
+    it('an id row with an invalid size throws naming the setting and its value', () => {
+      assert.throws(
+        () => almanac.validateInstanceAttrs(
+          ['id'],
+          { id: { type: 'string', size: 0 } },
+          { id: 'abc' },
+        ),
+        { message: 'resolveIdFormat: id size 0 must be an integer above 0' },
+      );
+    });
 
   });
 

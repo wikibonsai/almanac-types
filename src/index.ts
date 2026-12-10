@@ -88,6 +88,7 @@ export {
   ID_ALPHABET,
   ID_SIZE,
   resolveIdFormat,
+  fitsIdFormat,
   generateId,
   checkID,
   injectId,
@@ -147,6 +148,7 @@ export type {
 
 export {
   check,
+  validateInstanceAttrs,
 } from './lib/schema/validate';
 
 export type {

@@ -1,6 +1,7 @@
 /** manifest validation: internal-consistency checks over doctype + attrtype data */
 
-import type { DocTypeData, AttrTypeData, AttrType } from '../types';
+import { ID_ATTR, fitsIdFormat, idFormatFault, resolveIdFormat } from '../attr/id';
+import type { DocTypeData, AttrTypeData, AttrType, ResolvedIdFormat } from '../types';
 
 /** one finding: the `rule` it breaks and a readable `message` */
 export interface CheckMessage {
@@ -54,6 +55,21 @@ export function validateSyncPairs(attrData: AttrTypeData): CheckResult {
 }
 
 /**
+ * error on an id row whose `alphabet` or `size` is not a format nanoid can mint from: the
+ * reason resolveIdFormat throws with (idFormatFault), as a finding the user can fix
+ */
+export function validateIdRow(attrData: AttrTypeData): CheckResult {
+  const result: CheckResult = empty();
+  const row: AttrType | undefined = attrData[ID_ATTR];
+  if (!row) return result;
+  const fault: string | undefined = idFormatFault(row);
+  if (fault !== undefined) {
+    result.errors.push({ rule: 'id-setting', message: fault });
+  }
+  return result;
+}
+
+/**
  * warn on each attr a doctype's `attrs` names that `attrData` does not define; a bare string
  * names one attr, as actualAttrs and scaffold read it
  */
@@ -86,7 +102,10 @@ export function validateDocTypeAttrs(docData: DocTypeData, attrData: AttrTypeDat
 
 /**
  * validate a note INSTANCE's attrs against its `actualAttrs` schema: a missing attr → warning, a
- * value not matching its declared `type` → error; wiki targets are NOT resolved (shape only)
+ * value not matching its declared `type` → error, an id text that does not fit the id row's
+ * format (resolveIdFormat) → warning; wiki targets are NOT resolved (shape only)
+ *
+ * @throws Error when the id row's settings are not an id format (resolveIdFormat)
  */
 export function validateInstanceAttrs(
   schema: string[],
@@ -104,7 +123,19 @@ export function validateInstanceAttrs(
       continue;
     }
     const def: AttrType | undefined = attrData[name];
-    if (!def || !def.type) continue;              // no declared type → nothing to check
+    if (!def) continue;                           // no attrtype row → nothing to check
+    // an id is checked by its text; a typed value is the type check's to report
+    if (name === ID_ATTR && typeof value === 'string') {
+      const format: ResolvedIdFormat = resolveIdFormat(def);
+      if (!fitsIdFormat(value, format)) {
+        result.warnings.push({
+          rule: 'id-format',
+          message: `id "${value}" does not fit the id format:`
+                 + ` ${format.size} characters from "${format.alphabet}"`,
+        });
+      }
+    }
+    if (!def.type) continue;                      // no declared type → nothing to check
     if (!matchesType(value, def.type)) {
       result.errors.push({
         rule: 'attr-type-mismatch',
@@ -147,6 +178,7 @@ export function check(
 
   if (relData) {
     if (!skip.has('sync-pairs'))     results.push(validateSyncPairs(relData));
+    if (!skip.has('id-row'))         results.push(validateIdRow(relData));
   }
 
   if (docData && relData) {

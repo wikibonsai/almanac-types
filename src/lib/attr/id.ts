@@ -90,6 +90,15 @@ export function resolveIdFormat(settings: IdFormat = {}): ResolvedIdFormat {
   };
 }
 
+/** whether an id's text fits a format: exactly `size` characters, each from `alphabet` */
+export function fitsIdFormat(text: string, format: ResolvedIdFormat): boolean {
+  if (text.length !== format.size) { return false; }
+  for (const char of text) {
+    if (!format.alphabet.includes(char)) { return false; }
+  }
+  return true;
+}
+
 /** mint a nanoid in the format `settings` resolve to (resolveIdFormat) */
 export function generateId(settings?: IdFormat): string {
   const format: ResolvedIdFormat = resolveIdFormat(settings);
