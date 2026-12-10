@@ -512,15 +512,13 @@ describe('contract: a read takes the first engine that declares the key', () => 
       expected: '',
     }));
 
-    // bug: getVal reads a blank caml key as the text "null", since caml loads a blank value as null
-    it.skip('a blank caml key is undefined', testGetVal({
+    it('a blank caml key is undefined', testGetVal({
       content: CAML,
       key: 'ctime',
       expected: undefined,
     }));
 
-    // bug: getVal reads a blank caml key as the text "null", since caml loads a blank value as null
-    it.skip('a blank caml key falls through to the yaml value', testGetVal({
+    it('a blank caml key falls through to the yaml value', testGetVal({
       content: '---\n'
              + 'ctime: 2026\n'
              + '---\n'
@@ -924,9 +922,7 @@ describe('contract: a write narrowed to one engine leaves the other alone', () =
         expected: null,
       }));
 
-      // bug: updateVal reads a blank caml key as the text "null", so a write of "null" counts as no
-      // change and the key stays blank
-      it.skip('a blank caml key fills, even with the text null', testUpdateVal({
+      it('a blank caml key fills, even with the text null', testUpdateVal({
         key: 'ctime',
         value: 'null',
         content: CAML,

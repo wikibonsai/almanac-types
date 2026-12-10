@@ -36,7 +36,8 @@ function camlValToString(value: null | boolean | number | bigint | Date | string
 /** read a caml key's value as string(s); undefined when absent or blank (`: key ::`) */
 function camlGetVal(content: string, key: string): string | string[] | undefined {
   const value: ReturnType<typeof caml.getVal> = caml.getVal(key, content);
-  if (value === undefined) { return undefined; }
+  // caml loads a blank value as null
+  if ((value === undefined) || (value === null)) { return undefined; }
   return Array.isArray(value) ? value.map(camlValToString) : camlValToString(value);
 }
 
@@ -95,10 +96,10 @@ function updateOneEngine(
   engine: trug.AttrEngine,
 ): string | null {
   const current: string | string[] | undefined = getVal(content, key, { engine });
-  if (current === undefined) { return null; } // absent
   if (!Array.isArray(current) && current === value) { return null; } // already equal
+  // setVal is null for an absent key; a blank one reads as undefined yet still fills
   const updated: string | null = setVal(key, value, content, { engine });
-  if (updated === null || updated === content) { return null; }      // no effective change
+  if (updated === null || updated === content) { return null; }      // absent, or no change
   return updated;
 }
 
