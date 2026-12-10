@@ -85,9 +85,9 @@ export interface PlaceholderData {
  * absent with ID_ALPHABET and ID_SIZE
  */
 export interface IdFormat {
-  /** the characters an id draws from; empty reads as absent */
+  /** the characters an id draws from: filename characters, at least 2 distinct; empty is absent */
   alphabet?: string;
-  /** the id's length */
+  /** the id's length, 1 to 128 */
   size?: number;
 }
 

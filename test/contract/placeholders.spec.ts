@@ -135,16 +135,6 @@ describe('contract: placeholders fill filenames and bodies, and match as pattern
         },
       }));
 
-      it('an id from an alphabet holding ], \\ and ^ matches those characters', testRegex({
-        str: ':id',
-        kind: 'prefix',
-        idFormat: { alphabet: ']\\^', size: 3 },
-        expected: {
-          ']\\^': true,
-          'abc': false,
-        },
-      }));
-
       it('the year, month, day, hour, minute and second each match their digits', testRegex({
         str: ':year:month:day:hour:minute:second',
         kind: 'prefix',
@@ -189,6 +179,16 @@ describe('contract: placeholders fill filenames and bodies, and match as pattern
         assert.throws(
           () => almanac.convertPlaceholderToRegex(':id', 'prefix', { size: 0 }),
           { message: 'resolveIdFormat: id size 0 must be an integer above 0' },
+        );
+      });
+
+      it('an id alphabet holding ], \\ or ^ throws, since a filename can\'t hold them', () => {
+        assert.throws(
+          () => almanac.convertPlaceholderToRegex(':id', 'prefix', { alphabet: ']\\^', size: 3 }),
+          {
+            message: 'resolveIdFormat: id alphabet "]\\\\^" contains "]", "\\\\", "^",'
+                   + ' invalid filename characters',
+          },
         );
       });
 

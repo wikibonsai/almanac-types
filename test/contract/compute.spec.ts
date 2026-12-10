@@ -112,20 +112,18 @@ describe('contract: compute gives a value to each attr the registry covers', () 
       expected: { ctime: STAMP, mtime: STAMP, vtime: STAMP },
     }));
 
-    it('a row\'s own keys steer its compute', testCompute({
-      attrTypes: { id: { compute: 'id', size: 4, alphabet: 'a' } },
-      ctx: {},
-      expected: { id: 'aaaa' },
+    it('a row\'s own keys steer its compute: nanoid\'s alphabet and size', testComputeShape({
+      attrTypes: { id: { compute: 'id', size: 4, alphabet: 'ab' } },
+      expected: { id: /^[ab]{4}$/ },
     }));
 
   });
 
   describe('edge', () => {
 
-    it('with no date, the timestamps are left out', testCompute({
-      attrTypes: { born: { compute: 'created' }, id: { compute: 'id', size: 2, alphabet: 'a' } },
-      ctx: {},
-      expected: { id: 'aa' },
+    it('with no date, the timestamps are left out', testComputeShape({
+      attrTypes: { born: { compute: 'created' }, id: { compute: 'id', size: 2, alphabet: 'ab' } },
+      expected: { id: /^[ab]{2}$/ },
     }));
 
     it('a compute nobody registered is left out', testCompute({
@@ -171,11 +169,31 @@ describe('contract: compute gives a value to each attr the registry covers', () 
       message: 'resolveIdFormat: id size "12" must be an integer above 0',
     }));
 
+    it(
+      'an id row whose nanoid alphabet holds characters a filename can\'t throws naming them',
+      testComputeError({
+        attrTypes: { id: { compute: 'id', alphabet: 'a/#|', size: 6 } },
+        ctx: {},
+        message: 'resolveIdFormat: id alphabet "a/#|" contains "/", "#", "|",'
+               + ' invalid filename characters',
+      }),
+    );
+
+    it(
+      'an id row whose nanoid size is over 128 throws naming the setting and its value',
+      testComputeError({
+        attrTypes: { id: { compute: 'id', size: 300 } },
+        ctx: {},
+        message: 'resolveIdFormat: id size 300 must be at most 128,'
+               + ' so an id and a name fit in one filename',
+      }),
+    );
+
   });
 
 });
 
-describe('contract: an id is minted from an alphabet at a size', () => {
+describe('contract: an id is minted by nanoid from an alphabet at a size', () => {
 
   const testGenerateId = (cse: GenerateIdCase) => (): void => {
     const id: string = almanac.generateId(cse.format);
@@ -192,8 +210,8 @@ describe('contract: an id is minted from an alphabet at a size', () => {
     }));
 
     it('a custom alphabet and size', testGenerateId({
-      format: { alphabet: 'x', size: 3 },
-      expected: 'xxx',
+      format: { alphabet: 'xy', size: 3 },
+      expected: /^[xy]{3}$/,
     }));
 
   });
@@ -205,22 +223,55 @@ describe('contract: an id is minted from an alphabet at a size', () => {
       expected: /^[A-Za-z0-9]{5}$/,
     }));
 
+    it('an alphabet of filename-safe punctuation mints those characters', testGenerateId({
+      format: { alphabet: '-_.()', size: 5 },
+      expected: /^[-_.()]{5}$/,
+    }));
+
+    it('a size of 128 mints 128 characters', testGenerateId({
+      format: { size: 128 },
+      expected: /^[A-Za-z0-9]{128}$/,
+    }));
+
   });
 
   describe('error', () => {
 
-    it('a size of 0 throws naming the setting and its value', () => {
-      assert.throws(
-        () => almanac.generateId({ size: 0 }),
-        { message: 'resolveIdFormat: id size 0 must be an integer above 0' },
-      );
-    });
+    const testGenerateIdError = (cse: ResolveIdFormatErrorCase) => (): void => {
+      assert.throws(() => almanac.generateId(cse.settings), { message: cse.message });
+    };
+
+    it('a size of 0 throws naming the setting and its value', testGenerateIdError({
+      settings: { size: 0 },
+      message: 'resolveIdFormat: id size 0 must be an integer above 0',
+    }));
+
+    it(
+      'an alphabet holding characters a filename can\'t hold throws naming them',
+      testGenerateIdError({
+        settings: { alphabet: 'a/#|', size: 6 },
+        message: 'resolveIdFormat: id alphabet "a/#|" contains "/", "#", "|",'
+               + ' invalid filename characters',
+      }),
+    );
+
+    it('a one character alphabet throws, since every id would be the same', testGenerateIdError({
+      settings: { alphabet: 'a', size: 4 },
+      message: 'resolveIdFormat: id alphabet "a" must hold at least 2 distinct characters,'
+             + ' or every id is the same',
+    }));
+
+    it('a size over 128 throws naming the setting and its value', testGenerateIdError({
+      settings: { size: 300 },
+      message: 'resolveIdFormat: id size 300 must be at most 128,'
+             + ' so an id and a name fit in one filename',
+    }));
 
   });
 
 });
 
-describe('contract: an id format resolves from the id row, with one default', () => {
+describe('contract: an id row resolves to one nanoid format (alphabet + size)', () => {
 
   const testResolve = (cse: ResolveIdFormatCase) => (): void => {
     assert.deepStrictEqual(almanac.resolveIdFormat(cse.settings), cse.expected);
@@ -262,8 +313,28 @@ describe('contract: an id format resolves from the id row, with one default', ()
     }));
 
     it('an alphabet of 256 characters is accepted', testResolve({
-      settings: { alphabet: 'x'.repeat(256) },
-      expected: { alphabet: 'x'.repeat(256), size: 21 },
+      settings: { alphabet: 'x'.repeat(255) + 'y' },
+      expected: { alphabet: 'x'.repeat(255) + 'y', size: 21 },
+    }));
+
+    it('an alphabet of exactly 2 distinct characters is accepted', testResolve({
+      settings: { alphabet: 'ab' },
+      expected: { alphabet: 'ab', size: 21 },
+    }));
+
+    it('a repeated character is accepted when another character differs', testResolve({
+      settings: { alphabet: 'aab' },
+      expected: { alphabet: 'aab', size: 21 },
+    }));
+
+    it('an alphabet of filename-safe punctuation is accepted', testResolve({
+      settings: { alphabet: '-_.()' },
+      expected: { alphabet: '-_.()', size: 21 },
+    }));
+
+    it('a size of 128 is accepted', testResolve({
+      settings: { size: 128 },
+      expected: { alphabet: DEFAULT_ALPHABET, size: 128 },
     }));
 
   });
@@ -297,6 +368,44 @@ describe('contract: an id format resolves from the id row, with one default', ()
     it('a negative size throws naming the setting and its value', testResolveError({
       settings: { size: -1 },
       message: 'resolveIdFormat: id size -1 must be an integer above 0',
+    }));
+
+    it(
+      'an alphabet holding characters a filename can\'t hold throws naming each once',
+      testResolveError({
+        settings: { alphabet: 'a/#|/' },
+        message: 'resolveIdFormat: id alphabet "a/#|/" contains "/", "#", "|",'
+               + ' invalid filename characters',
+      }),
+    );
+
+    it('an alphabet holding a path separator throws naming it', testResolveError({
+      settings: { alphabet: 'ab\\' },
+      message: 'resolveIdFormat: id alphabet "ab\\\\" contains "\\\\",'
+             + ' an invalid filename character',
+    }));
+
+    it('an alphabet of one character throws, since every id would be the same', testResolveError({
+      settings: { alphabet: 'a' },
+      message: 'resolveIdFormat: id alphabet "a" must hold at least 2 distinct characters,'
+             + ' or every id is the same',
+    }));
+
+    it('an alphabet repeating one character throws the same', testResolveError({
+      settings: { alphabet: 'aaa' },
+      message: 'resolveIdFormat: id alphabet "aaa" must hold at least 2 distinct characters,'
+             + ' or every id is the same',
+    }));
+
+    it('an alphabet of one repeated invalid character names the character', testResolveError({
+      settings: { alphabet: '//' },
+      message: 'resolveIdFormat: id alphabet "//" contains "/", an invalid filename character',
+    }));
+
+    it('a size of 129 throws naming the setting and its value', testResolveError({
+      settings: { size: 129 },
+      message: 'resolveIdFormat: id size 129 must be at most 128,'
+             + ' so an id and a name fit in one filename',
     }));
 
   });

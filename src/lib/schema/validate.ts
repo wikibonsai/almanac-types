@@ -59,8 +59,8 @@ export function validateSyncPairs(attrData: AttrTypeData): CheckResult {
 }
 
 /**
- * error on an id row whose `alphabet` or `size` is not a format nanoid can mint from: the
- * reason resolveIdFormat throws with (idFormatFault), as a finding the user can fix
+ * error on an id row whose `alphabet` or `size` is not an id format: the reason resolveIdFormat
+ * throws with (idFormatFault), as a finding the user can fix
  */
 export function validateIdRow(attrData: AttrTypeData): CheckResult {
   const result: CheckResult = empty();

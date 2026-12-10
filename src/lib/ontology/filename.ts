@@ -1,5 +1,6 @@
 /** doctype filename text: the characters a prefix, suffix or stem may hold */
 
+import { FILENAME_CHARS } from '../const';
 import { PLACEHOLDER_TOKENS } from '../gen/placeholder';
 import type { DocOpts } from '../types';
 
@@ -9,10 +10,6 @@ type FilenameField = 'prefix' | 'suffix' | 'stem';
 
 /** the doctype fields whose text goes into a filename, in the order DocOpts declares them */
 const FILENAME_FIELDS: readonly FilenameField[] = ['prefix', 'suffix', 'stem'];
-
-/** a run of filename characters: none is a line break, `!`, `#`, `:`, `^`, `|`, `[` or `]` */
-// copy of @wikibonsai/wikirefs RGX.VALID_CHARS.FILENAME: https://github.com/wikibonsai/wikirefs/blob/main/src/lib/var/regex.ts
-export const FILENAME_CHARS: RegExp = /[^\n\r!#:^|[\]]+/i;
 
 /**
  * why a doctype's filename text is not a filename: one reason per field (prefix, suffix, stem)

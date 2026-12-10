@@ -44,6 +44,14 @@ describe('contract: check reports what is wrong with the manifests', () => {
       expected: { errors: [], warnings: [] },
     }));
 
+    it(
+      'an id row whose nanoid alphabet is filename-safe punctuation at size 128 finds nothing',
+      testCheck({
+        attrData: { id: { type: 'string', compute: 'id', alphabet: '-_.()', size: 128 } },
+        expected: { errors: [], warnings: [] },
+      }),
+    );
+
   });
 
   describe('edge', () => {
@@ -215,6 +223,55 @@ describe('contract: check reports what is wrong with the manifests', () => {
             {
               rule: 'id-setting',
               message: 'id alphabet 5 must be a string of 1 to 256 characters',
+            },
+          ],
+          warnings: [],
+        },
+      }),
+    );
+
+    it(
+      'an id row whose nanoid alphabet holds characters a filename can\'t hold is an error naming them',
+      testCheck({
+        attrData: { id: { type: 'string', compute: 'id', alphabet: 'a/#|', size: 6 } },
+        expected: {
+          errors: [
+            {
+              rule: 'id-setting',
+              message: 'id alphabet "a/#|" contains "/", "#", "|", invalid filename characters',
+            },
+          ],
+          warnings: [],
+        },
+      }),
+    );
+
+    it(
+      'an id row whose nanoid alphabet has one distinct character is an error, since every id would be the same',
+      testCheck({
+        attrData: { id: { type: 'string', compute: 'id', alphabet: 'a', size: 4 } },
+        expected: {
+          errors: [
+            {
+              rule: 'id-setting',
+              message: 'id alphabet "a" must hold at least 2 distinct characters,'
+                     + ' or every id is the same',
+            },
+          ],
+          warnings: [],
+        },
+      }),
+    );
+
+    it(
+      'an id row with a nanoid size over 128 is an error naming the setting and its value',
+      testCheck({
+        attrData: { id: { type: 'string', compute: 'id', size: 300 } },
+        expected: {
+          errors: [
+            {
+              rule: 'id-setting',
+              message: 'id size 300 must be at most 128, so an id and a name fit in one filename',
             },
           ],
           warnings: [],

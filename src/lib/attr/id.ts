@@ -15,6 +15,7 @@ import * as twine from '@wikibonsai/twine-utils';
 import { loadAttrs } from './load';
 import type { AttrLoadError, AttrLoadPayload } from './load';
 import { frontmatterYaml } from './yaml';
+import { FILENAME_CHARS } from '../const';
 import type { IdFormat, ResolvedIdFormat } from '../types';
 
 
@@ -26,6 +27,12 @@ export const ID_ALPHABET: string = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqr
 export const ID_SIZE: number = 21;
 /** nanoid's customAlphabet mints evenly from at most this many characters */
 const MAX_ALPHABET: number = 256;
+/** an alphabet with fewer distinct characters mints one id over and over */
+const MIN_DISTINCT: number = 2;
+/** an id at most this long leaves a filename room for a name within the 255 byte filename limit */
+const MAX_SIZE: number = 128;
+/** the path separators; an id lands in a filename, which can't hold them either */
+const PATH_SEPARATORS: readonly string[] = ['/', '\\'];
 
 /** one engine's id as written: its value texts (none when blank or absent, several for a list) */
 interface IdTexts {
@@ -55,10 +62,22 @@ export interface CheckIdResult {
 /** why no id is written into a closed frontmatter that yields no attrs; the yaml reason follows */
 const NO_ATTRS: string = 'no id is written, because the frontmatter can\'t be read as attrs';
 
+/** the distinct characters of an alphabet a filename can't hold, in order of first appearance */
+function invalidFilenameChars(alphabet: string): string[] {
+  const invalid: string[] = [];
+  for (const char of alphabet) {
+    const valid: boolean = FILENAME_CHARS.test(char) && !PATH_SEPARATORS.includes(char);
+    if (!valid && !invalid.includes(char)) { invalid.push(char); }
+  }
+  return invalid;
+}
+
 /**
- * why an id row's settings are not a format nanoid can mint from, naming the setting and its
- * value, or undefined when they are; rows come from user toml, so an alphabet that is not text
- * or is over 256 characters and a size that is not an integer above 0 are possible
+ * why an id row's settings are not an id format, naming the setting and its value, or undefined
+ * when they are; rows come from user toml, and an id lands in a filename under a `:id` affix, so
+ * an alphabet that is not text, is over 256 characters, holds a character a filename can't (the
+ * path separators included) or holds fewer than 2 distinct characters, and a size that is not an
+ * integer above 0 or is over 128, are refused
  */
 export function idFormatFault(settings: IdFormat): string | undefined {
   const alphabet: unknown = settings.alphabet;
@@ -67,15 +86,34 @@ export function idFormatFault(settings: IdFormat): string | undefined {
     return `id alphabet ${JSON.stringify(alphabet)}`
          + ` must be a string of 1 to ${MAX_ALPHABET} characters`;
   }
+  // an empty alphabet reads as absent (resolveIdFormat)
+  if (typeof alphabet === 'string' && alphabet !== '') {
+    const invalid: string[] = invalidFilenameChars(alphabet);
+    if (invalid.length > 0) {
+      const shown: string = invalid.map((char: string): string => JSON.stringify(char))
+                                   .join(', ');
+      const noun: string = (invalid.length === 1)
+                         ? 'an invalid filename character'
+                         : 'invalid filename characters';
+      return `id alphabet ${JSON.stringify(alphabet)} contains ${shown}, ${noun}`;
+    }
+    if (new Set(alphabet).size < MIN_DISTINCT) {
+      return `id alphabet ${JSON.stringify(alphabet)}`
+           + ` must hold at least ${MIN_DISTINCT} distinct characters, or every id is the same`;
+    }
+  }
   if (size !== undefined && (typeof size !== 'number' || !Number.isInteger(size) || size <= 0)) {
     return `id size ${JSON.stringify(size)} must be an integer above 0`;
+  }
+  if (typeof size === 'number' && size > MAX_SIZE) {
+    return `id size ${size} must be at most ${MAX_SIZE}, so an id and a name fit in one filename`;
   }
   return undefined;
 }
 
 /**
  * the id format an id row's settings resolve to: an absent or empty `alphabet` is ID_ALPHABET
- * and an absent `size` is ID_SIZE; a setting nanoid cannot mint from (idFormatFault) throws, so
+ * and an absent `size` is ID_SIZE; a setting that is not an id format (idFormatFault) throws, so
  * nothing mints or matches by a junk format
  */
 export function resolveIdFormat(settings: IdFormat = {}): ResolvedIdFormat {

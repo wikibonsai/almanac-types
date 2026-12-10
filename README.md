@@ -102,7 +102,7 @@ Each value is an `AttrType` (the `name` is the map key, so it isn't a field):
 - **`target`**: (optional) constrains which doctype this attr can point to. String, e.g. `author` targets `person`.
 - **`color`**: (optional) display color. Hex string.
 - **`directional`**: (optional) whether the relation is directional. Boolean.
-- **`size`** / **`alphabet`**: (optional) compute params for `compute = "id"`: nanoid length (default `ID_SIZE`, 21) and custom alphabet (default `ID_ALPHABET`, upper and lower alphanumerics); `resolveIdFormat()` reads them and throws on a setting nanoid cannot mint from. The pattern generalizes: each compute-function's params are sibling keys on its row.
+- **`size`** / **`alphabet`**: (optional) compute params for `compute = "id"`: nanoid length (default `ID_SIZE`, 21; an integer from 1 to 128, so an id and a name fit in one filename) and custom alphabet (default `ID_ALPHABET`, upper and lower alphanumerics; 1 to 256 filename characters with no path separator, at least 2 of them distinct, since an id lands in a filename under a `:id` affix); `resolveIdFormat()` reads them and throws on a setting outside these bounds. The pattern generalizes: each compute-function's params are sibling keys on its row.
 
 ### Generated names (stem)
 
@@ -635,7 +635,7 @@ The complete id format (`{ alphabet, size }`) that an id row's settings resolve 
 
 - `settings`: `alphabet` and `size`, as the id row carries them.
 - returns: the `ResolvedIdFormat`.
-- throws: when a setting is one nanoid cannot mint from, naming the setting and its value: an `alphabet` that is not a string or is over 256 characters (`resolveIdFormat: id alphabet 5 must be a string of 1 to 256 characters`), or a `size` that is not an integer above 0 (`resolveIdFormat: id size "12" must be an integer above 0`).
+- throws: when a setting is not an id format, naming the setting and its value: an `alphabet` that is not a string or is over 256 characters (`resolveIdFormat: id alphabet 5 must be a string of 1 to 256 characters`), holds a character a filename can't hold, the path separators `/` and `\` included (`resolveIdFormat: id alphabet "a/#|" contains "/", "#", "|", invalid filename characters`), or holds fewer than 2 distinct characters (`resolveIdFormat: id alphabet "a" must hold at least 2 distinct characters, or every id is the same`); or a `size` that is not an integer above 0 (`resolveIdFormat: id size "12" must be an integer above 0`) or is over 128 (`resolveIdFormat: id size 300 must be at most 128, so an id and a name fit in one filename`).
 
 #### `fitsIdFormat()`
 
@@ -739,7 +739,7 @@ Generates a nanoid in the format the settings resolve to (see `resolveIdFormat()
 
 - `opts`: `alphabet` (absent or empty means `ID_ALPHABET`) and `size` (absent means `ID_SIZE`); the id attrtype row is accepted as is.
 - returns: the generated id string.
-- throws: what `resolveIdFormat()` throws for a setting nanoid cannot mint from.
+- throws: what `resolveIdFormat()` throws for a setting that is not an id format.
 
 #### `openAttrKey()`
 
@@ -792,7 +792,7 @@ Splits a filename into its unaffixed base and the affix that matched.
 - `filename`: the name to test.
 - `idFormat`: the id row's settings a `:id` placeholder matches by.
 - returns: `[unfixed, affixed]`, e.g. `['my-entry', 'e.']` for `'e.my-entry'`.
-- throws: what `resolveIdFormat()` throws for a setting nanoid cannot mint from.
+- throws: what `resolveIdFormat()` throws for a setting that is not an id format.
 
 #### `addAffixes()`
 
@@ -807,7 +807,7 @@ Adds affixes to a filename (skipping any already present; placeholder affixes ma
 - `suffix`: the suffix to apply, if any.
 - `idFormat`: the id row's settings a `:id` placeholder matches by.
 - returns: the affixed filename, e.g. `'e.my-entry'`.
-- throws: what `resolveIdFormat()` throws for a setting nanoid cannot mint from.
+- throws: what `resolveIdFormat()` throws for a setting that is not an id format.
 
 #### `stripAffixes()`
 
@@ -822,7 +822,7 @@ Strips affixes from a filename using placeholder-aware regexes.
 - `suffix`: the suffix to strip, if any.
 - `idFormat`: the id row's settings a `:id` placeholder matches by.
 - returns: the bare name, e.g. `'my-entry'`.
-- throws: what `resolveIdFormat()` throws for a setting nanoid cannot mint from.
+- throws: what `resolveIdFormat()` throws for a setting that is not an id format.
 
 ### Placeholders (API)
 
@@ -847,9 +847,9 @@ Converts a placeholder pattern into a matching regex (`:id`, `:zettel`, and the 
 
 - `str`: the affix pattern, e.g. `':date.'`.
 - `kind`: anchor at the start (`prefix`) or end (`suffix`).
-- `idFormat`: the `:id` pattern's `alphabet` and `size`, resolved through `resolveIdFormat()` (defaults `ID_ALPHABET` / `ID_SIZE`); each alphabet character matches as itself, `-`, `]`, `\` and `^` included.
+- `idFormat`: the `:id` pattern's `alphabet` and `size`, resolved through `resolveIdFormat()` (defaults `ID_ALPHABET` / `ID_SIZE`); each alphabet character matches as itself, `-` included.
 - returns: the compiled regex, e.g. `/^\d{4}-\d{2}-\d{2}\./`.
-- throws: what `resolveIdFormat()` throws for a setting nanoid cannot mint from.
+- throws: what `resolveIdFormat()` throws for a setting that is not an id format.
 
 #### `fillPlaceholderData()`
 
@@ -888,7 +888,7 @@ Validates doctype and attrtype data for internal consistency. Returns a `CheckRe
 | Skip name | Level | Description |
 |-----------|-------|-------------|
 | `sync-pairs` | error | Sync targets must exist and sync back reciprocally |
-| `id-row` | error | The id row's `alphabet` and `size` must be a format nanoid can mint from (rule `id-setting`; the reason `resolveIdFormat()` throws with, as a finding) |
+| `id-row` | error | The id row's `alphabet` and `size` must be an id format (rule `id-setting`; the reason `resolveIdFormat()` throws with, as a finding) |
 | `filename-char` | error | A doctype's `prefix`, `suffix` and `stem` hold only filename characters: no line break, `!`, `#`, `:`, `^`, `\|`, `[` or `]`; a placeholder token's `:` is the token marker (one finding per field, naming the first invalid character; the text `resolve()` and `scaffold()` throw on) |
 | `doctype-attrs` | warning | Attrs in doctype definitions should exist in attrtype types |
 

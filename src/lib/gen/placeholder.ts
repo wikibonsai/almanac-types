@@ -28,8 +28,8 @@ export function convertPlaceholderToRegex(
   idFormat?: IdFormat,
 ): RegExp {
   const format: ResolvedIdFormat = resolveIdFormat(idFormat);
-  // inside a character class, `\`, `]`, `^` and `-` are the characters that need escaping
-  const idClass: string = format.alphabet.replace(/[\\\]^-]/g, '\\$&');
+  // inside a character class, `-` is the one filename character that needs escaping
+  const idClass: string = format.alphabet.replace(/-/g, '\\$&');
   const idPattern: string = '[' + idClass + ']' + '{' + String(format.size) + '}';
   // the text around the tokens matches as written, regex characters included
   const literal: string = twine.escapeRegex(str);

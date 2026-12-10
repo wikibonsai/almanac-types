@@ -3,6 +3,11 @@
 import * as kernel from '@wikibonsai/kernel-contract';
 import type * as trug from '@wikibonsai/trug-config';
 
+
+/** a run of filename characters: none is a line break, `!`, `#`, `:`, `^`, `|`, `[` or `]` */
+// copy of @wikibonsai/wikirefs RGX.VALID_CHARS.FILENAME: https://github.com/wikibonsai/wikirefs/blob/main/src/lib/var/regex.ts
+export const FILENAME_CHARS: RegExp = /[^\n\r!#:^|[\]]+/i;
+
 /** package constants: manifest filenames, default paths, root doctype */
 export namespace CONST {
 
