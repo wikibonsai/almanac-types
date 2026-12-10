@@ -308,7 +308,7 @@ describe('contract: scaffold builds a new note from its doctype', () => {
     });
 
     it(
-      'a doctype prefix holding an invalid filename character throws before the filename is built',
+      'a doctype prefix with an invalid filename character throws before the filename is built',
       () => {
         assert.throws(
           () => almanac.scaffold({ prefix: '[' }, 'dune'),
@@ -320,7 +320,7 @@ describe('contract: scaffold builds a new note from its doctype', () => {
       },
     );
 
-    it('a doctype stem holding an invalid filename character throws', () => {
+    it('a doctype stem with an invalid filename character throws', () => {
       assert.throws(
         () => almanac.scaffold({ stem: 'log:' }, 'dune'),
         {
@@ -629,7 +629,7 @@ describe('contract: a template opens with caml or yaml attrs that merge into the
       message: 'scaffold: the template frontmatter is not a key map',
     }));
 
-    it('a yaml attr that holds a map throws', testTemplateError({
+    it('a yaml attr that is a map throws', testTemplateError({
       template: '---\n'
               + 'meta:\n'
               + '  x: 1\n'

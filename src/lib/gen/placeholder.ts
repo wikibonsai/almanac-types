@@ -6,7 +6,7 @@ import { resolveIdFormat } from '../attr/id';
 import type { IdFormat, PlaceholderData, ResolvedIdFormat } from '../types';
 
 
-/** the filename placeholder tokens; the `:` marks a token, so it is not text the filename holds */
+/** the filename placeholder tokens; the `:` marks a token, so it is not filename text */
 export const PLACEHOLDER_TOKENS: readonly string[] =
   [':id', ':zettel', ':date', ':year', ':month', ':day', ':hour', ':minute', ':second'];
 

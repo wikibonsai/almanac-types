@@ -124,7 +124,7 @@ describe('contract: placeholders fill filenames and bodies, and match as pattern
         },
       }));
 
-      it('an id from an alphabet holding - and _ matches those characters', testRegex({
+      it('an id from an alphabet containing - and _ matches those characters', testRegex({
         str: ':id',
         kind: 'prefix',
         idFormat: { alphabet: 'a-_', size: 3 },
@@ -182,7 +182,7 @@ describe('contract: placeholders fill filenames and bodies, and match as pattern
         );
       });
 
-      it('an id alphabet holding ], \\ or ^ throws, since a filename can\'t hold them', () => {
+      it('an alphabet containing ], \\ or ^ throws, since a filename can\'t contain them', () => {
         assert.throws(
           () => almanac.convertPlaceholderToRegex(':id', 'prefix', { alphabet: ']\\^', size: 3 }),
           {
@@ -285,13 +285,13 @@ describe('contract: placeholders fill filenames and bodies, and match as pattern
         expected: ':id\n',
       }));
 
-      it('a title holding dollar signs goes in as written', testFillBody({
+      it('a title containing dollar signs goes in as written', testFillBody({
         body: '# :title\n',
         title: '$& $1',
         expected: '# $& $1\n',
       }));
 
-      it('a title holding a placeholder token goes in as written', testFillBody({
+      it('a title containing a placeholder token goes in as written', testFillBody({
         body: '# :title\n',
         title: 'Plan B:second try',
         expected: '# Plan B:second try\n',

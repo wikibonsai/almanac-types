@@ -73,7 +73,7 @@ describe('contract: compute gives a value to each attr the registry covers', () 
     assert.deepStrictEqual(almanac.compute(cse.attrTypes, cse.ctx, cse.computes), cse.expected);
   };
 
-  // a minted id is random, so its shape is what holds
+  // a minted id is random, so only its shape is checked
   const testComputeShape = (cse: ComputeShapeCase) => (): void => {
     const values: Record<string, string> = almanac.compute(cse.attrTypes, {});
     const shapes: Record<string, RegExp | string> = {};
@@ -170,7 +170,7 @@ describe('contract: compute gives a value to each attr the registry covers', () 
     }));
 
     it(
-      'an id row whose nanoid alphabet holds characters a filename can\'t throws naming them',
+      'an id row whose nanoid alphabet contains characters a filename can\'t throws naming them',
       testComputeError({
         attrTypes: { id: { compute: 'id', alphabet: 'a/#|', size: 6 } },
         ctx: {},
@@ -247,7 +247,7 @@ describe('contract: an id is minted by nanoid from an alphabet at a size', () =>
     }));
 
     it(
-      'an alphabet holding characters a filename can\'t hold throws naming them',
+      'an alphabet containing characters a filename can\'t throws naming them',
       testGenerateIdError({
         settings: { alphabet: 'a/#|', size: 6 },
         message: 'resolveIdFormat: id alphabet "a/#|" contains "/", "#", "|",'
@@ -257,7 +257,7 @@ describe('contract: an id is minted by nanoid from an alphabet at a size', () =>
 
     it('a one character alphabet throws, since every id would be the same', testGenerateIdError({
       settings: { alphabet: 'a', size: 4 },
-      message: 'resolveIdFormat: id alphabet "a" must hold at least 2 distinct characters,'
+      message: 'resolveIdFormat: id alphabet "a" must have at least 2 distinct characters,'
              + ' or every id is the same',
     }));
 
@@ -371,7 +371,7 @@ describe('contract: an id row resolves to one nanoid format (alphabet + size)', 
     }));
 
     it(
-      'an alphabet holding characters a filename can\'t hold throws naming each once',
+      'an alphabet containing characters a filename can\'t throws naming each once',
       testResolveError({
         settings: { alphabet: 'a/#|/' },
         message: 'resolveIdFormat: id alphabet "a/#|/" contains "/", "#", "|",'
@@ -379,7 +379,7 @@ describe('contract: an id row resolves to one nanoid format (alphabet + size)', 
       }),
     );
 
-    it('an alphabet holding a path separator throws naming it', testResolveError({
+    it('an alphabet containing a path separator throws naming it', testResolveError({
       settings: { alphabet: 'ab\\' },
       message: 'resolveIdFormat: id alphabet "ab\\\\" contains "\\\\",'
              + ' an invalid filename character',
@@ -387,13 +387,13 @@ describe('contract: an id row resolves to one nanoid format (alphabet + size)', 
 
     it('an alphabet of one character throws, since every id would be the same', testResolveError({
       settings: { alphabet: 'a' },
-      message: 'resolveIdFormat: id alphabet "a" must hold at least 2 distinct characters,'
+      message: 'resolveIdFormat: id alphabet "a" must have at least 2 distinct characters,'
              + ' or every id is the same',
     }));
 
     it('an alphabet repeating one character throws the same', testResolveError({
       settings: { alphabet: 'aaa' },
-      message: 'resolveIdFormat: id alphabet "aaa" must hold at least 2 distinct characters,'
+      message: 'resolveIdFormat: id alphabet "aaa" must have at least 2 distinct characters,'
              + ' or every id is the same',
     }));
 

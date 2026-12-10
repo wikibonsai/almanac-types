@@ -1,4 +1,4 @@
-/** doctype filename text: the characters a prefix, suffix or stem may hold */
+/** doctype filename text: the characters a prefix, suffix or stem may contain */
 
 import { FILENAME_CHARS } from '../const';
 import { PLACEHOLDER_TOKENS } from '../gen/placeholder';
@@ -13,7 +13,7 @@ const FILENAME_FIELDS: readonly FilenameField[] = ['prefix', 'suffix', 'stem'];
 
 /**
  * why a doctype's filename text is not a filename: one reason per field (prefix, suffix, stem)
- * holding a character a filename can't, naming the field, its text and its first such character;
+ * with a character a filename can't, naming the field, its text and its first such character;
  * placeholder tokens are skipped, since their `:` marks the token; `type` names the doctype, and
  * without one the reason says `the doctype`
  */

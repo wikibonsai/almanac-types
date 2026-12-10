@@ -22,9 +22,9 @@ export interface ResolveOpts {
  * resolve a filename to a type name; precedence: prefix > attr > path (the longest path wins);
  * no doctypes or no match gives CONST.DEFAULT.NODETYPE
  *
- * `typeOpts` holds doctypes only, not kinds; `filename` comes without its extension
+ * `typeOpts` contains doctypes only, not kinds; `filename` comes without its extension
  *
- * @throws Error when a doctype's prefix, suffix or stem holds a character a filename can't
+ * @throws Error when a doctype's prefix, suffix or stem contains a character a filename can't
  * (filenameCharFaults), before any prefix is matched
  */
 export function resolve(

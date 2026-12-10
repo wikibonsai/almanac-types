@@ -31,7 +31,7 @@ const MAX_ALPHABET: number = 256;
 const MIN_DISTINCT: number = 2;
 /** an id at most this long leaves a filename room for a name within the 255 byte filename limit */
 const MAX_SIZE: number = 128;
-/** the path separators; an id lands in a filename, which can't hold them either */
+/** the path separators; an id lands in a filename, which can't contain them either */
 const PATH_SEPARATORS: readonly string[] = ['/', '\\'];
 
 /** one engine's id as written: its value texts (none when blank or absent, several for a list) */
@@ -62,7 +62,7 @@ export interface CheckIdResult {
 /** why no id is written into a closed frontmatter that yields no attrs; the yaml reason follows */
 const NO_ATTRS: string = 'no id is written, because the frontmatter can\'t be read as attrs';
 
-/** the distinct characters of an alphabet a filename can't hold, in order of first appearance */
+/** the distinct characters of an alphabet a filename can't contain, in order of first appearance */
 function invalidFilenameChars(alphabet: string): string[] {
   const invalid: string[] = [];
   for (const char of alphabet) {
@@ -75,8 +75,8 @@ function invalidFilenameChars(alphabet: string): string[] {
 /**
  * why an id row's settings are not an id format, naming the setting and its value, or undefined
  * when they are; rows come from user toml, and an id lands in a filename under a `:id` affix, so
- * an alphabet that is not text, is over 256 characters, holds a character a filename can't (the
- * path separators included) or holds fewer than 2 distinct characters, and a size that is not an
+ * an alphabet that is not text, is over 256 characters, contains a character a filename can't (the
+ * path separators included) or has fewer than 2 distinct characters, and a size that is not an
  * integer above 0 or is over 128, are refused
  */
 export function idFormatFault(settings: IdFormat): string | undefined {
@@ -99,7 +99,7 @@ export function idFormatFault(settings: IdFormat): string | undefined {
     }
     if (new Set(alphabet).size < MIN_DISTINCT) {
       return `id alphabet ${JSON.stringify(alphabet)}`
-           + ` must hold at least ${MIN_DISTINCT} distinct characters, or every id is the same`;
+           + ` must have at least ${MIN_DISTINCT} distinct characters, or every id is the same`;
     }
   }
   if (size !== undefined && (typeof size !== 'number' || !Number.isInteger(size) || size <= 0)) {
@@ -203,7 +203,7 @@ function yamlIdTexts(content: string, loaded: AttrLoadPayload): IdTexts {
 /**
  * ensure content carries ONE durable id: a present id comes back untouched, as written (`007`
  * stays `007`), else `genId` mints one and injectId writes it; conflicting caml and yaml ids and
- * an id that holds several values surface on `error`, never thrown
+ * an id with several values surface on `error`, never thrown
  *
  * a note that needs an id while its (closed) frontmatter can't be read as attrs, because it does
  * not parse or because it is a yaml list, is refused: nothing is written and the reason rides
@@ -245,7 +245,7 @@ export function checkID(
   }
   const shown: string = texts.map((text: string): string => `"${text}"`).join(', ');
   const error: string | undefined = (texts.length > 1)
-                                  ? `the id attr holds several values (${shown}), not one id`
+                                  ? `the id attr has several values (${shown}), not one id`
                                   : yamlRead.error;
   return (error === undefined)
        ? { content, id: texts[0], changed: false }

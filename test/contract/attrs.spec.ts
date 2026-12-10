@@ -190,7 +190,7 @@ describe('contract: loading gives both engines, their merge, and the text withou
       },
     }));
 
-    it('caml wins a key held in both', testLoad({
+    it('caml wins a key present in both', testLoad({
       content: '---\n'
              + 'type: fromyaml\n'
              + 'title: My Note\n'
@@ -686,7 +686,7 @@ describe('contract: writes change declared keys only, and keep the rest of the t
       },
     }));
 
-    it('a key held in both engines is written in both', testWrites({
+    it('a key present in both engines is written in both', testWrites({
       key: 'type',
       value: 'note',
       content: BOTH,
@@ -848,7 +848,7 @@ describe('contract: a write narrowed to one engine leaves the other alone', () =
                 + 'body\n',
       }));
 
-      it('a yaml value holding $& is written as it is', testSetVal({
+      it('a yaml value containing $& is written as it is', testSetVal({
         key: 'type',
         value: '$&',
         content: YAML,
@@ -1182,7 +1182,7 @@ describe('contract: renaming a key keeps its value', () => {
               + '---\n',
     }));
 
-    it('a new yaml key holding $& is written as it is', testRename({
+    it('a new yaml key containing $& is written as it is', testRename({
       content: YAML,
       newKey: '$&',
       expected: '---\n'
@@ -1196,7 +1196,7 @@ describe('contract: renaming a key keeps its value', () => {
 
 });
 
-describe('contract: merging a key onto a held key keeps both values', () => {
+describe('contract: merging a key onto an existing key keeps both values', () => {
 
   const testMerge = (cse: MergeCase) => (): void => {
     assert.strictEqual(almanac.mergeKey('type', 'kind', cse.content, cse.opts), cse.expected);
@@ -1257,7 +1257,7 @@ describe('contract: merging a key onto a held key keeps both values', () => {
               + '---\n',
     }));
 
-    it('yaml: a block list onto a block list keeps the held list\'s indent', testMerge({
+    it('yaml: a block list onto a block list keeps the existing list\'s indent', testMerge({
       content: '---\n'
              + 'kind:\n'
              + '- a\n'
@@ -1291,7 +1291,7 @@ describe('contract: merging a key onto a held key keeps both values', () => {
               + '---\n',
     }));
 
-    it('yaml: an old key above the held key contributes its value first', testMerge({
+    it('yaml: an old key above the existing key contributes its value first', testMerge({
       content: '---\n'
              + 'type: a\n'
              + 'kind: b\n'
@@ -1329,7 +1329,7 @@ describe('contract: merging a key onto a held key keeps both values', () => {
               + 'body\n',
     }));
 
-    it('caml: the renamed line stays beside the held one', testMerge({
+    it('caml: the renamed line stays beside the existing one', testMerge({
       content: ': kind :: a\n'
              + ': type :: b\n'
              + '\n'
@@ -1386,7 +1386,7 @@ describe('contract: merging a key onto a held key keeps both values', () => {
     }));
 
     it(
-      'yaml: a held key on the block\'s last line keeps the closing fence on its own line',
+      'yaml: an existing key on the block\'s last line keeps the closing fence on its own line',
       testMerge({
         content: '---\n'
                + 'type: b\n'
@@ -1402,7 +1402,7 @@ describe('contract: merging a key onto a held key keeps both values', () => {
       }),
     );
 
-    it('a new key the text does not hold is a plain rename', testMerge({
+    it('a new key the text does not have is a plain rename', testMerge({
       content: BOTH,
       expected: '---\n'
               + 'kind: entry\n'
@@ -1488,24 +1488,27 @@ describe('contract: merging a key onto a held key keeps both values', () => {
 
   describe('error', () => {
 
-    it('yaml: a held key holding a mapping throws naming the key and the shape', testMergeError({
-      content: '---\n'
-             + 'kind:\n'
-             + '  x: 1\n'
-             + 'type: b\n'
-             + '---\n',
-      message: /^mergeKey: yaml "kind" holds a mapping, not a scalar or a list of scalars$/,
-    }));
+    it(
+      'yaml: an existing key that is a mapping throws naming the key and the shape',
+      testMergeError({
+        content: '---\n'
+               + 'kind:\n'
+               + '  x: 1\n'
+               + 'type: b\n'
+               + '---\n',
+        message: /^mergeKey: yaml "kind" is a mapping, not a scalar or a list of scalars$/,
+      }),
+    );
 
     it(
-      'yaml: an old key holding a block scalar throws naming the key and the shape',
+      'yaml: an old key that is a block scalar throws naming the key and the shape',
       testMergeError({
         content: '---\n'
                + 'kind: a\n'
                + 'type: |\n'
                + '  text\n'
                + '---\n',
-        message: /^mergeKey: yaml "type" holds a block scalar, not a scalar or a list of scalars$/,
+        message: /^mergeKey: yaml "type" is a block scalar, not a scalar or a list of scalars$/,
       }),
     );
 
@@ -1514,7 +1517,7 @@ describe('contract: merging a key onto a held key keeps both values', () => {
              + 'kind: { x: 1 }\n'
              + 'type: b\n'
              + '---\n',
-      message: /^mergeKey: yaml "kind" holds a mapping, not a scalar or a list of scalars$/,
+      message: /^mergeKey: yaml "kind" is a mapping, not a scalar or a list of scalars$/,
     }));
 
     it(
@@ -1525,7 +1528,7 @@ describe('contract: merging a key onto a held key keeps both values', () => {
                + '  - x: 1\n'
                + 'type: b\n'
                + '---\n',
-        message: /^mergeKey: yaml "kind" holds a nested list item, not a scalar or a list of scalars$/,
+        message: /^mergeKey: yaml "kind" is a list with a nested item, not a scalar or a list of scalars$/,
       }),
     );
 
@@ -1537,7 +1540,7 @@ describe('contract: merging a key onto a held key keeps both values', () => {
                + '  continued\n'
                + 'type: b\n'
                + '---\n',
-        message: /^mergeKey: yaml "kind" holds a multi-line scalar, not a scalar or a list of scalars$/,
+        message: /^mergeKey: yaml "kind" is a multi-line scalar, not a scalar or a list of scalars$/,
       }),
     );
 
@@ -1990,7 +1993,7 @@ describe('contract: a note carries one durable id', () => {
     }));
 
     it(
-      'a caml id that holds a list is left alone and comes back as data, with its first value',
+      'a caml id given as a list is left alone and comes back as data, with its first value',
       testId({
         content: ': id :: a, b\n'
                + '\n'
@@ -2002,7 +2005,7 @@ describe('contract: a note carries one durable id', () => {
                  + 'body\n',
           id: 'a',
           changed: false,
-          error: 'the id attr holds several values ("a", "b"), not one id',
+          error: 'the id attr has several values ("a", "b"), not one id',
         },
       }),
     );
@@ -2020,12 +2023,12 @@ describe('contract: a note carries one durable id', () => {
                + 'body\n',
         id: 'a',
         changed: false,
-        error: 'the id attr holds several values ("a", "b"), not one id',
+        error: 'the id attr has several values ("a", "b"), not one id',
       },
     }));
 
     it(
-      'a yaml id that holds a list is left alone and comes back as data, with its first value',
+      'a yaml id given as a list is left alone and comes back as data, with its first value',
       testId({
         content: '---\n'
                + 'id:\n'
@@ -2043,7 +2046,7 @@ describe('contract: a note carries one durable id', () => {
                  + 'body\n',
           id: 'a',
           changed: false,
-          error: 'the id attr holds several values ("a", "b"), not one id',
+          error: 'the id attr has several values ("a", "b"), not one id',
         },
       }),
     );
@@ -2297,14 +2300,14 @@ describe('contract: an id is written into the block the note uses', () => {
       expected: ': id :: new\n',
     }));
 
-    it('an id holding $& fills a blank caml id as it is', testInject({
+    it('an id containing $& fills a blank caml id as it is', testInject({
       content: ': id ::\n',
       id: '$&',
       engine: 'caml',
       expected: ': id :: $&\n',
     }));
 
-    it('an id holding $& fills a blank yaml id as it is', testInject({
+    it('an id containing $& fills a blank yaml id as it is', testInject({
       content: '---\n'
              + 'id:\n'
              + '---\n',

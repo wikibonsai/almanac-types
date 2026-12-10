@@ -127,7 +127,7 @@ function splitTemplateAttrs(template: string): TemplateSplit {
  *
  * `name` is the new note's base name, caller-normalized
  *
- * @throws Error when the doctype's prefix, suffix or stem holds a character a filename can't
+ * @throws Error when the doctype's prefix, suffix or stem contains a character a filename can't
  * (filenameCharFaults), `scaffoldOpts.attrs` gives `id`, the template frontmatter is malformed,
  * or `scaffoldOpts.placeholder.date` is an invalid date
  */

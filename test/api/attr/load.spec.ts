@@ -62,7 +62,7 @@ describe('loadAttrs', () => {
     },
   }));
 
-  it('caml wins a key held in both engines; each plane keeps its own value (D7)', testPlanes({
+  it('caml wins a key present in both engines; each plane keeps its own value (D7)', testPlanes({
     content: '---\n'
            + 'type: fromyaml\n'
            + '---\n'
