@@ -27,22 +27,6 @@ const DOCTYPE_KEYS: Record<keyof DocOpts, true> = {
   pin: true,
 };
 
-function subtreeHasTruthyAttr(node: unknown): boolean {
-  if (node === null || typeof node !== 'object' || Array.isArray(node)) {
-    return false;
-  }
-  const o: Record<string, unknown> = node as Record<string, unknown>;
-  if (o.attr) {
-    return true;
-  }
-  for (const v of Object.values(o)) {
-    if (subtreeHasTruthyAttr(v)) {
-      return true;
-    }
-  }
-  return false;
-}
-
 /** a doctype section's keys DocOpts declares, as written; each other key is one warning */
 function keepDeclared(doctype: string, section: Record<string, unknown>): KeptSection {
   const opts: Record<string, unknown> = {};
@@ -73,8 +57,8 @@ function finalizeDocTypeData(raw: Record<string, unknown>): DocTypeData {
       const kept: KeptSection = keepDeclared(key, section);
       types[key] = kept.opts;
       warnings.push(...kept.warnings);
-      // resAttr reads the section as written, a dropped nested table included
-      if (subtreeHasTruthyAttr(section)) {
+      // resAttr reads only the keys the doctype kept
+      if (kept.opts.attr) {
         uses = true;
       }
     }

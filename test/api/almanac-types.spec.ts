@@ -176,7 +176,7 @@ describe('almanac-types', () => {
         assert.strictEqual(data.resAttr, true);
       });
 
-      it('sets resAttr for nested doctype tables', () => {
+      it('does not set resAttr for a nested doctype table\'s attr, and reports the table', () => {
         const content: string = '[book]\n'
                       + 'path = "/books/"\n'
                       + '\n'
@@ -184,7 +184,13 @@ describe('almanac-types', () => {
                       + 'path = "/books/scifi"\n'
                       + 'attr = true\n';
         const data: DocTypeData = loadDocTypesFromString('.toml', content);
-        assert.strictEqual(data.resAttr, true);
+        assert.strictEqual(data.resAttr, false);
+        assert.deepStrictEqual(data.warnings, [
+          {
+            rule: 'doctype-key',
+            message: 'doctype "book" drops key "scifi", which a doctype does not take',
+          },
+        ]);
       });
 
       it('parses the icon field', testIcon({
