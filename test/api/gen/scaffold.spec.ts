@@ -195,7 +195,8 @@ describe('scaffold', () => {
     it('attrs, no body → attrbox + trailing blank line', testContent({
       docOpts: { attrs: ['title'] },
       name: 'foo',
-      expected: ': title :: foo\n\n',
+      expected: ': title :: foo\n'
+              + '\n',
     }));
 
     it('blank attr values render as a bare `: key ::` (no trailing space)', testContent({
@@ -491,7 +492,8 @@ describe('scaffold', () => {
       name: 'foo',
       placeholder: {},
       opts: { camlFormat: { format: 'pad', prefix: false } },
-      expected: 'title :: foo\n\n',
+      expected: 'title :: foo\n'
+              + '\n',
     }));
 
   });

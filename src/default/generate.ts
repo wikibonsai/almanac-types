@@ -7,12 +7,20 @@
 import fs from 'fs';
 import path from 'path';
 
-/** escape raw file text for embedding in a TS template literal */
-function templateLiteral(text: string): string {
-  const escaped: string = text.replace(/\\/g, '\\\\')
-                              .replace(/`/g, '\\`')
-                              .replace(/\$\{/g, '\\${');
-  return '`' + escaped + '`';
+/** one line of file text as a quoted literal; double quotes only when they avoid an escape */
+function quotePiece(piece: string): string {
+  const quote: string = piece.includes('\'') && !piece.includes('"') ? '"' : '\'';
+  const escaped: string = piece.replaceAll('\\', '\\\\')
+                               .replaceAll(quote, '\\' + quote)
+                               .replaceAll('\n', '\\n');
+  return quote + escaped + quote;
+}
+
+/** file text as per-line concatenation, one piece per line break (a blank line is a piece) */
+function concatLiteral(text: string): string {
+  return text.split(/(?<=\n)/)
+             .map(quotePiece)
+             .join('\n+ ');
 }
 
 function main(): void {
@@ -34,10 +42,12 @@ function main(): void {
     '/* eslint-disable @stylistic/max-len -- embedded manifests, aligned comment columns */',
     '',
     '/** raw text of the default doctype manifest (t.doc.toml), embedded at build time */',
-    `export const DEFAULT_DOC_TOML: string = ${templateLiteral(docToml)};`,
+    'export const DEFAULT_DOC_TOML: string =',
+    `  ${concatLiteral(docToml)};`,
     '',
     '/** raw text of the default attrtype manifest (t.attr.toml), embedded at build time */',
-    `export const DEFAULT_ATTR_TOML: string = ${templateLiteral(attrToml)};`,
+    'export const DEFAULT_ATTR_TOML: string =',
+    `  ${concatLiteral(attrToml)};`,
     '',
     '/* eslint-enable @stylistic/max-len */',
     '',
