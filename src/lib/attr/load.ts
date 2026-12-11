@@ -1,3 +1,5 @@
+/** attr loading: a doc's attrs read from both engines, CAML attr lines and YAML frontmatter */
+
 import * as yaml from 'js-yaml';
 
 import * as caml from '@wikibonsai/caml';

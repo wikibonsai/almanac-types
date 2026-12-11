@@ -1,3 +1,5 @@
+/** package constants: FILENAME_CHARS and CONST (manifest files, default paths, root doctype) */
+
 /* eslint @typescript-eslint/no-namespace: 0 */
 
 import * as kernel from '@wikibonsai/kernel-contract';

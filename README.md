@@ -231,24 +231,36 @@ const attrData: AttrTypeData = loadAttrTypesFromString('.toml', tomlText);
 
 Constants for consumers that want almanac's defaults instead of wiring their own:
 
+- `CASES`: the canonical display-list of `Case` values (re-exported from [`@wikibonsai/twine-utils`](https://github.com/wikibonsai/twine-utils)).
+
+#### `CONST`
+
+The package constants: the manifest filenames, the default manifest paths and the root doctype.
+
 - `CONST.FILE`: the manifest filename a new vault writes, per type: `ATTRTYPE` (`'t.attr.toml'`) and `DOCTYPE` (`'t.doc.toml'`).
 - `CONST.FILES`: the manifests a vault may hold, in resolution order, each with its `format` and `ext`: `ATTRTYPE` (`t.attr.toml`, `t.attr.yaml`, `t.attr.yml`) and `DOCTYPE` (`t.doc.toml`, `t.doc.yaml`, `t.doc.yml`).
 - `CONST.DEFAULT.PATH`: the manifest paths: `ATTRTYPE` (`'./t.attr.toml'`) and `DOCTYPE` (`'./t.doc.toml'`).
 - `CONST.DEFAULT.NODETYPE`: the root doctype name (`'doc'`): the knowtree root and the `resolve()` fallback.
-- `CASES`: the canonical display-list of `Case` values (re-exported from [`@wikibonsai/twine-utils`](https://github.com/wikibonsai/twine-utils)).
 
 ### Default manifests
 
-The default type manifests are plain constants generated from `default/*.toml` at build time (`yarn gen:defaults`; `yarn verify:defaults` gates drift), so the toml files stay the single source and runtime code needs no fs:
+The default type manifests are plain constants generated from `default/*.toml` at build time (`yarn gen:defaults`; `yarn verify:defaults` gates drift), so the toml files stay the single source and runtime code needs no fs.
 
-```ts
-import * as almanac from '@wikibonsai/almanac-types';
+#### `DEFAULT_DOC_TOML`
 
-almanac.DEFAULT_DOC_TOML;    // raw t.doc.toml text, embedded at build time
-almanac.DEFAULT_ATTR_TOML;   // raw t.attr.toml text, embedded at build time
-almanac.DEFAULT_DOCTYPES;    // the parsed DocTypeData (via the live loader)
-almanac.DEFAULT_ATTRTYPES;   // the parsed AttrTypeData
-```
+The raw `t.doc.toml` text, embedded at build time.
+
+#### `DEFAULT_ATTR_TOML`
+
+The raw `t.attr.toml` text, embedded at build time.
+
+#### `DEFAULT_DOCTYPES`
+
+The parsed `DocTypeData`: `DEFAULT_DOC_TOML` read by the live loader, `loadDocTypesFromString()`.
+
+#### `DEFAULT_ATTRTYPES`
+
+The parsed `AttrTypeData`: `DEFAULT_ATTR_TOML` read as TOML.
 
 ### Resolve
 
@@ -307,7 +319,7 @@ isCreatable(state: Of<typeof TERM.CONCEPT.NODE.STATE>, doctype?: DocOpts): boole
 Whether a wikiref target can be CREATED (hover/click should offer "click to create" rather than open/preview): the one predicate every ref surface branches on for zombie/void behavior.
 
 - `state`: the node's `TERM.CONCEPT.NODE.STATE` (from `@wikibonsai/kernel-contract`).
-- `doctype`: accepted but ignored for now; the seam for later doctype-aware policy.
+- `doctype`: accepted and ignored; the result depends on `state` alone.
 - returns: `true` for `zombie` and `void` states, `false` for `live`.
 
 ### Motif
@@ -619,11 +631,19 @@ LINE-PRESERVING attr removal: blanks the lines `splitAttrs` puts in the prefix i
 
 The write side of the durable caudex node id: ensure a file carries ONE id in its attr block, so the node keeps the same id across rescans and sessions. (`loadAttrs` is the matching read side.) An id is the text written in the file: `checkID` reads it as written, so `007`, `2024-01-01` and `true` keep their text where `loadAttrs` would type them.
 
-- `ID_ATTR`: the attr key the durable id persists under (`'id'`).
-- `ID_ALPHABET`: the id alphabet when the id row sets none (upper + lower alphanumerics).
-- `ID_SIZE`: the id length when the id row sets none (`21`).
-
 The id row of `t.attr.toml` (`id = { compute = "id", alphabet = "...", size = 21 }`) is the one place an id's format is set. `resolveIdFormat()` turns that row into the complete format every minting and matching function uses (`generateId`, `compute`'s `id`, the `:id` placeholder in `convertPlaceholderToRegex`, `resolve`, the affix functions and `scaffold`), and `fitsIdFormat()` is the one check that an id's text fits it.
+
+#### `ID_ATTR`
+
+The attr key the durable id persists under (`'id'`).
+
+#### `ID_ALPHABET`
+
+The id alphabet when the id row sets none (upper + lower alphanumerics).
+
+#### `ID_SIZE`
+
+The id length when the id row sets none (`21`).
 
 #### `resolveIdFormat()`
 
