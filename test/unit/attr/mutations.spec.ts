@@ -390,8 +390,8 @@ describe('mutations', () => {
     // A well-formed note declares a key at most once PER engine (yaml mappings require
     // unique keys; caml reads a repeated `: key ::` as last-wins scalar, not a list). The
     // both-engines guarantee is CROSS-engine (caml + yaml), not intra-engine. These pin the
-    // defined behavior on the malformed duplicate-in-one-engine case: the FIRST occurrence
-    // is written (a full multi-occurrence rewrite would be a @wikibonsai/caml / yaml-writer change).
+    // defined behavior on the malformed duplicate-in-one-engine case: the FIRST occurrence is
+    // written (a full multi-occurrence rewrite would be a @wikibonsai/caml / yaml-writer change).
     describe('duplicate key within one engine (malformed input: defined, not relied upon)', () => {
 
       it('caml: writes the first `: key ::` line, leaves later duplicates', testSetVal({
@@ -559,35 +559,41 @@ describe('mutations', () => {
                 + 'body text',
       }));
 
-      it('default auto-detect updates the DIFFERING engine even when the other already matches', testUpdateVal({
-        // caml already 'note', yaml still 'yentry' → yaml must still update
-        key: 'type',
-        value: 'note',
-        content: '---\n'
-               + 'type: yentry\n'
-               + '---\n'
-               + ': type :: note\n'
-               + '\n'
-               + 'body text',
-        expected: '---\n'
-                + 'type: note\n'
-                + '---\n'
-                + ': type :: note\n'
-                + '\n'
-                + 'body text',
-      }));
+      it(
+        'default auto-detect updates the DIFFERING engine even when the other already matches',
+        testUpdateVal({
+          // caml already 'note', yaml still 'yentry' → yaml must still update
+          key: 'type',
+          value: 'note',
+          content: '---\n'
+                 + 'type: yentry\n'
+                 + '---\n'
+                 + ': type :: note\n'
+                 + '\n'
+                 + 'body text',
+          expected: '---\n'
+                  + 'type: note\n'
+                  + '---\n'
+                  + ': type :: note\n'
+                  + '\n'
+                  + 'body text',
+        }),
+      );
 
-      it('default auto-detect → null when both engines already match (save-loop-safe)', testUpdateVal({
-        key: 'type',
-        value: 'note',
-        content: '---\n'
-               + 'type: note\n'
-               + '---\n'
-               + ': type :: note\n'
-               + '\n'
-               + 'body text',
-        expected: null,
-      }));
+      it(
+        'default auto-detect → null when both engines already match (save-loop-safe)',
+        testUpdateVal({
+          key: 'type',
+          value: 'note',
+          content: '---\n'
+                 + 'type: note\n'
+                 + '---\n'
+                 + ': type :: note\n'
+                 + '\n'
+                 + 'body text',
+          expected: null,
+        }),
+      );
 
     });
 

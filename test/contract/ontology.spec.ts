@@ -73,6 +73,7 @@ interface MotifFacts {
   muted: boolean;
 }
 
+/* eslint-disable @stylistic/max-len */
 const TYPES: almanac.DocOptsIndex = {
   doc:   { color: '#31AF31', attrs: ['title', 'id'] },
   index: { prefix: 'i.', attrs: [] },
@@ -81,6 +82,7 @@ const TYPES: almanac.DocOptsIndex = {
   daily: { prefix: ':date.', path: '/daily/' },
   mood:  { attr: 'type', path: '/moods/', attrs: 'feeling' },
 };
+/* eslint-enable @stylistic/max-len */
 
 describe('contract: a filename resolves to one doctype', () => {
 

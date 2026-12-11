@@ -38,7 +38,8 @@ export function project(
   docTypeOpts: DocOptsIndex,
 ): Record<string, string[]> {
   const registered: string[] = Object.keys(docTypeOpts);
-  const indexPrefix: string = (docTypeOpts['index'] as { prefix?: string } | undefined)?.prefix || 'i.';
+  const indexOpts: DocOpts | undefined = docTypeOpts['index'];
+  const indexPrefix: string = indexOpts?.prefix || 'i.';
 
   // any candidate node filename -> its doctype (reverse map, for ancestor lookup)
   const nodeToDoctype: Record<string, string> = {};

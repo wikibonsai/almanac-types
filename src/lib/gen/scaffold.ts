@@ -182,7 +182,9 @@ export function scaffold(
   // caller attrs: the first occurrence of a key sets it, each repeat extends a list
   const given: Set<string> = new Set<string>();
   for (const [key, value] of scaffoldOpts.attrs ?? []) {
-    if (key === 'id') { throw new Error('scaffold: "id" is stamped at write time and can\'t be given'); }
+    if (key === 'id') {
+      throw new Error('scaffold: "id" is stamped at write time and can\'t be given');
+    }
     if (!given.has(key)) {
       given.add(key);
       attrs[key] = value;

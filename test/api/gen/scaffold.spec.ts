@@ -282,7 +282,10 @@ describe('scaffold', () => {
     }));
 
     it('quotes values that are not plain scalars (colon, wikilink)', () => {
-      const colon: ScaffoldResult = scaffold({ attrs: ['title'] }, 'x', { title: 'Note: Sub', engine: 'yaml' });
+      const colon: ScaffoldResult = scaffold({ attrs: ['title'] }, 'x', {
+        title: 'Note: Sub',
+        engine: 'yaml',
+      });
       assert.strictEqual(colon.content, '---\n'
                                       + 'title: "Note: Sub"\n'
                                       + '---\n'
@@ -470,22 +473,28 @@ describe('scaffold', () => {
     }));
 
     it('ensureId is a no-op when the schema already declares id', () => {
-      const res: ScaffoldResult = scaffold({ attrs: ['id', 'title'] }, 'foo', { placeholder: { id: 'X' }, ensureId: true });
+      const res: ScaffoldResult = scaffold({ attrs: ['id', 'title'] }, 'foo', {
+        placeholder: { id: 'X' },
+        ensureId: true,
+      });
       assert.deepStrictEqual(Object.keys(res.attrs), ['id', 'title']);
       assert.strictEqual(res.attrs['id'], 'X');
     });
 
-    it('camlFormat: content serializes via caml.dump (pretty aligns keys, lines trimmed)', testContent({
-      docOpts: { attrs: ['title', 'tldr'] },
-      name: 'foo',
-      placeholder: {},
-      template: 'body\n',
-      opts: { camlFormat: { format: 'pretty', prefix: true } },
-      expected: ': title :: foo\n'
-              + ': tldr  ::\n'
-              + '\n'
-              + 'body\n',
-    }));
+    it(
+      'camlFormat: content serializes via caml.dump (pretty aligns keys, lines trimmed)',
+      testContent({
+        docOpts: { attrs: ['title', 'tldr'] },
+        name: 'foo',
+        placeholder: {},
+        template: 'body\n',
+        opts: { camlFormat: { format: 'pretty', prefix: true } },
+        expected: ': title :: foo\n'
+                + ': tldr  ::\n'
+                + '\n'
+                + 'body\n',
+      }),
+    );
 
     it('camlFormat pad + no prefix', testContent({
       docOpts: { attrs: ['title'] },
@@ -549,7 +558,10 @@ describe('scaffold', () => {
       docOpts: {},
       name: 'foo',
       placeholder: {},
-      opts: { attrs: [['tags', 'x'], ['tags', 'y']], camlFormat: { format: 'pretty', prefix: true } },
+      opts: {
+        attrs: [['tags', 'x'], ['tags', 'y']],
+        camlFormat: { format: 'pretty', prefix: true },
+      },
       expected: ': tags ::\n'
               + '          - x\n'
               + '          - y\n'

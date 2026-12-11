@@ -42,7 +42,8 @@ export function hasAffix(
     }
   }
   for (const suffix of suffixes(typeOpts)) {
-    const hasLiteralSuffix: boolean = filename.indexOf(suffix) === (filename.length - suffix.length);
+    const suffixStart: number = filename.length - suffix.length;
+    const hasLiteralSuffix: boolean = filename.indexOf(suffix) === suffixStart;
     const placeholderRegex: RegExp = convertPlaceholderToRegex(suffix, 'suffix', idFormat);
     if (hasLiteralSuffix || placeholderRegex.test(filename)) {
       unfixedFilename = stripAffixes(filename, undefined, suffix, idFormat);

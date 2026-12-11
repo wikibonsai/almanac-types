@@ -51,7 +51,9 @@ export function validateSyncPairs(attrData: AttrTypeData): CheckResult {
     if (target.sync !== name) {
       result.errors.push({
         rule: 'sync-pair-broken',
-        message: `"${name}" syncs to "${attr.sync}" but "${attr.sync}" syncs to "${target.sync ?? '(nothing)'}" instead of "${name}"`,
+        message: `"${name}" syncs to "${attr.sync}" `
+               + `but "${attr.sync}" syncs to "${target.sync ?? '(nothing)'}" `
+               + `instead of "${name}"`,
       });
     }
   }

@@ -77,8 +77,12 @@ export function setVal(
   content: string,
   opts?: MutateOpts,
 ): string | null {
-  if (opts?.engine === 'caml') { return camlSetVal(key, value, content, opts.ifEmpty); }
-  if (opts?.engine === 'yaml') { return yamlSetVal(key, value, content, { ifEmpty: opts.ifEmpty }); }
+  if (opts?.engine === 'caml') {
+    return camlSetVal(key, value, content, opts.ifEmpty);
+  }
+  if (opts?.engine === 'yaml') {
+    return yamlSetVal(key, value, content, { ifEmpty: opts.ifEmpty });
+  }
   // no engine → write both engines that declare the key (mirrors renameKey): apply
   // caml, then yaml on the accumulated content. Each writer no-ops on an absent key.
   const afterCaml: string | null = camlSetVal(key, value, content, opts?.ifEmpty);

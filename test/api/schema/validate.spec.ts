@@ -49,7 +49,8 @@ describe('validate', () => {
         antonym: {},
       };
       const result: CheckResult = validateSyncPairs(attrData);
-      // hypernym→hyponym broken (hyponym syncs to antonym) + hyponym→antonym broken (antonym has no sync)
+      // hypernym→hyponym broken (hyponym syncs to antonym)
+      // + hyponym→antonym broken (antonym has no sync)
       assert.strictEqual(result.errors.length, 2);
       assert.strictEqual(result.errors[0].rule, 'sync-pair-broken');
       assert.strictEqual(result.errors[1].rule, 'sync-pair-broken');

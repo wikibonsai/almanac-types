@@ -17,7 +17,13 @@ import {
 
 import { DEFAULT_DOCTYPES, DEFAULT_ATTRTYPES } from '../../src/index';
 
-import type { DocOpts, DocOptsIndex, DocTypeData, AttrTypeData, PlaceholderData } from '../../src/index';
+import type {
+  DocOpts,
+  DocOptsIndex,
+  DocTypeData,
+  AttrTypeData,
+  PlaceholderData,
+} from '../../src/index';
 
 
 interface IconCase {
@@ -240,7 +246,8 @@ describe('almanac-types', () => {
       });
 
       it('parses folded-in overrides (target / color / directional)', () => {
-        const content: string = 'hypernym = { target = "entry", color = "#FF0000", directional = true }\n';
+        const content: string =
+          'hypernym = { target = "entry", color = "#FF0000", directional = true }\n';
         const data: AttrTypeData = loadAttrTypesFromString('.toml', content);
         assert.strictEqual(data.hypernym.target, 'entry');
         assert.strictEqual(data.hypernym.color, '#FF0000');

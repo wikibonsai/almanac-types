@@ -55,7 +55,8 @@ function main(): void {
     'export const DEFAULT_DOCTYPES: DocTypeData = loadDocTypesFromString(\'.toml\', DEFAULT_DOC_TOML);',
     '',
     '/** the default attrtype manifest, parsed */',
-    'export const DEFAULT_ATTRTYPES: AttrTypeData = toml.parse(DEFAULT_ATTR_TOML) as unknown as AttrTypeData;',
+    'export const DEFAULT_ATTRTYPES: AttrTypeData =',
+    '  toml.parse(DEFAULT_ATTR_TOML) as unknown as AttrTypeData;',
     '',
   ].join('\n');
 

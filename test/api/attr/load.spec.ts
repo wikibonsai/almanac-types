@@ -139,17 +139,20 @@ describe('loadAttrs', () => {
     assert.deepStrictEqual(r.errors.map((e) => e.engine), ['yaml']);
   });
 
-  it('failure: a non-string content fails BOTH engines as data, one entry per engine, never throws', () => {
-    // caml.load never throws on a string, so a non-string is the one input that reaches its catch
-    const r = loadAttrs(undefined as unknown as string);
-    assert.deepStrictEqual(r.caml, {});
-    assert.deepStrictEqual(r.yaml, {});
-    assert.deepStrictEqual(r.data, {});
-    assert.deepStrictEqual(r.errors.map((e) => e.engine), ['caml', 'yaml']);
-    for (const e of r.errors) {
-      assert.ok(e.message.length > 0, `${e.engine}: original error message is preserved`);
-    }
-  });
+  it(
+    'failure: a non-string content fails BOTH engines as data, one entry per engine, never throws',
+    () => {
+      // caml.load never throws on a string, so a non-string is the one input that reaches its catch
+      const r: AttrLoadPayload = loadAttrs(undefined as unknown as string);
+      assert.deepStrictEqual(r.caml, {});
+      assert.deepStrictEqual(r.yaml, {});
+      assert.deepStrictEqual(r.data, {});
+      assert.deepStrictEqual(r.errors.map((e) => e.engine), ['caml', 'yaml']);
+      for (const e of r.errors) {
+        assert.ok(e.message.length > 0, `${e.engine}: original error message is preserved`);
+      }
+    },
+  );
 
   it('failure: a content neither engine loads comes back as given', () => {
     const r = loadAttrs(undefined as unknown as string);

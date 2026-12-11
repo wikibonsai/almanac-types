@@ -104,7 +104,10 @@ describe('compute', () => {
   describe('twine.formatTitle', () => {
 
     it('strips the path + .md, then cases', () => {
-      assert.strictEqual(twine.formatTitle('/vault/tree/entries/my-note.md', 'Title Case'), 'My Note');
+      assert.strictEqual(
+        twine.formatTitle('/vault/tree/entries/my-note.md', 'Title Case'),
+        'My Note',
+      );
       assert.strictEqual(twine.formatTitle('deep_work-notes', 'kebab-case'), 'deep-work-notes');
     });
 
@@ -155,38 +158,41 @@ describe('compute', () => {
       expected: '05.01.2020',
     }));
 
-    describe('timezone offset (local, machine-dependent → asserted against the Date itself)', () => {
+    describe(
+      'timezone offset (local, machine-dependent → asserted against the Date itself)',
+      () => {
 
-      // derive the expected offset the same way the impl does, so this is deterministic
-      // regardless of the CI machine's TZ.
-      const off: number = -d.getTimezoneOffset();
-      const sign: string = (off >= 0) ? '+' : '-';
-      const hh: string = String(Math.floor(Math.abs(off) / 60)).padStart(2, '0');
-      const mm: string = String(Math.abs(off) % 60).padStart(2, '0');
+        // derive the expected offset the same way the impl does, so this is deterministic
+        // regardless of the CI machine's TZ.
+        const off: number = -d.getTimezoneOffset();
+        const sign: string = (off >= 0) ? '+' : '-';
+        const hh: string = String(Math.floor(Math.abs(off) / 60)).padStart(2, '0');
+        const mm: string = String(Math.abs(off) % 60).padStart(2, '0');
 
-      it('Z → ±HH:MM', () => {
-        assert.strictEqual(formatDateTime(d, 'Z'), `${sign}${hh}:${mm}`);
-        assert.match(formatDateTime(d, 'Z'), /^[+-]\d{2}:\d{2}$/);
-      });
+        it('Z → ±HH:MM', () => {
+          assert.strictEqual(formatDateTime(d, 'Z'), `${sign}${hh}:${mm}`);
+          assert.match(formatDateTime(d, 'Z'), /^[+-]\d{2}:\d{2}$/);
+        });
 
-      it('ZZ → ±HHMM (no colon)', () => {
-        assert.strictEqual(formatDateTime(d, 'ZZ'), `${sign}${hh}${mm}`);
-        assert.match(formatDateTime(d, 'ZZ'), /^[+-]\d{4}$/);
-      });
+        it('ZZ → ±HHMM (no colon)', () => {
+          assert.strictEqual(formatDateTime(d, 'ZZ'), `${sign}${hh}${mm}`);
+          assert.match(formatDateTime(d, 'ZZ'), /^[+-]\d{4}$/);
+        });
 
-      it('ZZ is Z without the colon (ZZ matched before Z)', testFormat({
-        date: d,
-        format: 'ZZ',
-        expected: formatDateTime(d, 'Z').replace(':', ''),
-      }));
+        it('ZZ is Z without the colon (ZZ matched before Z)', testFormat({
+          date: d,
+          format: 'ZZ',
+          expected: formatDateTime(d, 'Z').replace(':', ''),
+        }));
 
-      it('full RFC 3339 timestamp with offset', testFormat({
-        date: d,
-        format: 'YYYY-MM-DDTHH:mm:ssZ',
-        expected: `2020-01-05T09:03:07${sign}${hh}:${mm}`,
-      }));
+        it('full RFC 3339 timestamp with offset', testFormat({
+          date: d,
+          format: 'YYYY-MM-DDTHH:mm:ssZ',
+          expected: `2020-01-05T09:03:07${sign}${hh}:${mm}`,
+        }));
 
-    });
+      },
+    );
 
   });
 

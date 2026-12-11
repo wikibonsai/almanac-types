@@ -83,7 +83,10 @@ describe('validateInstanceAttrs against a doctype schema', () => {
       noteAttrs: { pdate: 'soon' },
       expected: {
         errors: [
-          { rule: 'attr-type-mismatch', message: 'attr "pdate" ("soon") does not match type "date"' },
+          {
+            rule: 'attr-type-mismatch',
+            message: 'attr "pdate" ("soon") does not match type "date"',
+          },
         ],
         warnings: [],
       },

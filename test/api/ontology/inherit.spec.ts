@@ -60,12 +60,15 @@ describe('inherit', () => {
       assert.ok(!project(parents, docTypeOpts)['scifi'].includes('genre'));   // the crux
     });
 
-    it('a doctype with no tree node → just itself (doc = root type, applied by actualAttrs)', testProject({
-      parents,
-      docTypeOpts,
-      doctype: 'doc',
-      expected: ['doc'],
-    }));
+    it(
+      'a doctype with no tree node → just itself (doc = root type, applied by actualAttrs)',
+      testProject({
+        parents,
+        docTypeOpts,
+        doctype: 'doc',
+        expected: ['doc'],
+      }),
+    );
 
     it('falls back to a bare-name node when i.<name> is absent', testProject({
       parents: { scifi: 'book', book: '' },
@@ -164,7 +167,11 @@ describe('inherit', () => {
     });
 
     it('warns on a missing expected attr', () => {
-      const r: CheckResult = validateInstanceAttrs(schema, attrData, { title: 'dune', author: 'herbert' });
+      const r: CheckResult = validateInstanceAttrs(
+        schema,
+        attrData,
+        { title: 'dune', author: 'herbert' },
+      );
       assert.strictEqual(r.warnings.length, 1);
       assert.match(r.warnings[0].message, /pdate/);
     });
@@ -178,7 +185,11 @@ describe('inherit', () => {
     });
 
     it('a union type accepts either member', () => {
-      const r: CheckResult = validateInstanceAttrs(['tag'], { tag: { type: 'string | wiki' } }, { tag: 'x' });
+      const r: CheckResult = validateInstanceAttrs(
+        ['tag'],
+        { tag: { type: 'string | wiki' } },
+        { tag: 'x' },
+      );
       assert.deepStrictEqual(r.errors, []);
     });
 
