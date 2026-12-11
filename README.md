@@ -229,9 +229,7 @@ const attrData: AttrTypeData = loadAttrTypesFromString('.toml', tomlText);
 
 ### Defaults
 
-Constants for consumers that want almanac's defaults instead of wiring their own:
-
-- `CASES`: the canonical display-list of `Case` values (re-exported from [`@wikibonsai/twine-utils`](https://github.com/wikibonsai/twine-utils)).
+Constants for consumers that want almanac's defaults instead of wiring their own.
 
 #### `CONST`
 
