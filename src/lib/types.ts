@@ -38,7 +38,10 @@ export interface DocTypeData {
   /** whether any doctype sets `attr` */
   resAttr?: boolean;
   types?: DocOptsIndex;
-  /** each key a doctype section held that DocOpts does not declare, which the loader dropped */
+  /**
+   * what the loader dropped and reported: each doctype key DocOpts does not declare, each top
+   * level key that holds no table, or the whole manifest when it is not a map
+   */
   warnings?: CheckMessage[];
 }
 

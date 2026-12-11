@@ -26,11 +26,24 @@ describe('load', () => {
       expected: { resAttr: false },
     }));
 
-    it('top-level scalars and lists are not doctypes', testDocTypes({
+    it('top-level scalars and lists are not doctypes; each is reported', testDocTypes({
       content: 'version: 1\n'
              + 'names: [a, b]\n'
              + 'entry: { prefix: e. }\n',
-      expected: { resAttr: false, types: { entry: { prefix: 'e.' } } },
+      expected: {
+        resAttr: false,
+        types: { entry: { prefix: 'e.' } },
+        warnings: [
+          {
+            rule: 'toplevel-key',
+            message: 'the manifest drops top level key "version", which belongs to no doctype',
+          },
+          {
+            rule: 'toplevel-key',
+            message: 'the manifest drops top level key "names", which belongs to no doctype',
+          },
+        ],
+      },
     }));
 
     it('a falsy attr does not set resAttr', testDocTypes({

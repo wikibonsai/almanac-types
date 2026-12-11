@@ -62,6 +62,8 @@ path = "/daily"
 
 `t.doc.toml` is flat: a doctype section holds only these keys. The loader drops any other key, a nested table (`[book.scifi]` under `[book]`) included, and reports each one in `warnings` (see [`loadDocTypesFromString()`](#loaddoctypesfromstring)). A dropped key does not count toward `resAttr`, so an `attr` inside a nested table turns nothing on.
 
+Each top level table is a doctype section. A top level key that holds no table, such as `icon = "🏷"` above `[entry]`, belongs to no doctype: the loader drops it and reports it in `warnings` (rule `toplevel-key`, naming the key). A yaml manifest that is not a map at all (a bare string or a list) holds no doctypes and gets one warning (rule `toplevel-map`).
+
 A `prefix`, `suffix` or `stem` goes into a filename, so it can't hold a character a filename can't: a line break, `!`, `#`, `:`, `^`, `|`, `[` or `]` (the same set [wikirefs](https://github.com/wikibonsai/wikirefs) refuses in a `[[filename]]`). The `:` of a placeholder token (`:date`, `:id`, ...) marks the token, so it is not text. `check()` reports each such field as an error (rule `filename-char`, naming the first invalid character), and `resolve()` and `scaffold()` throw on one before they match or build a filename.
 
 #### DocType Resolution
@@ -194,7 +196,7 @@ Parses a doctype manifest string directly. No filesystem dependency; safe for br
 
 - `ext`: which syntax to parse (`'.toml'`, `'.yaml'`, or `'.yml'`).
 - `content`: the manifest text.
-- returns: a `DocTypeData`, where `resAttr` says whether any doctype sets `attr` among the keys it keeps (i.e. whether metadata participates in resolution) and `types` is a `DocOptsIndex` of doctypes and their [properties](#doctype-properties). Each doctype keeps only the keys `DocOpts` declares, as written. `warnings` holds one `CheckMessage` per key the loader dropped (rule `doctype-key`, naming the doctype and the key); it is absent when every key is one a doctype takes.
+- returns: a `DocTypeData`, where `resAttr` says whether any doctype sets `attr` among the keys it keeps (i.e. whether metadata participates in resolution) and `types` is a `DocOptsIndex` of doctypes and their [properties](#doctype-properties). Each doctype keeps only the keys `DocOpts` declares, as written. `warnings` holds one `CheckMessage` per key the loader dropped: rule `doctype-key` names the doctype and a key it does not take, and rule `toplevel-key` names a top level key that holds no table. A manifest that is not a map gets one `toplevel-map` warning instead. `warnings` is absent when the loader drops nothing.
 
 ```ts
 const docData: DocTypeData = loadDocTypesFromString('.toml', tomlText);
@@ -210,6 +212,12 @@ const typo: DocTypeData = loadDocTypesFromString('.toml', '[book]\nprefx = "bk."
 //   resAttr: false,
 //   types: { book: {} },
 //   warnings: [{ rule: 'doctype-key', message: 'doctype "book" drops key "prefx", which a doctype does not take' }],
+// }
+const stray: DocTypeData = loadDocTypesFromString('.toml', 'icon = "🏷"\n[entry]\nprefix = "e."\n');
+// stray = {
+//   resAttr: false,
+//   types: { entry: { prefix: 'e.' } },
+//   warnings: [{ rule: 'toplevel-key', message: 'the manifest drops top level key "icon", which belongs to no doctype' }],
 // }
 ```
 

@@ -45,22 +45,43 @@ function keepDeclared(doctype: string, section: Record<string, unknown>): KeptSe
   return { opts: opts as DocOpts, warnings };
 }
 
-function finalizeDocTypeData(raw: Record<string, unknown>): DocTypeData {
+/** a plain map: a parsed date, list or scalar is not one */
+function isMap(val: unknown): val is Record<string, unknown> {
+  return Object.prototype.toString.call(val) === '[object Object]';
+}
+
+function finalizeDocTypeData(raw: unknown): DocTypeData {
+  if (!isMap(raw)) {
+    return {
+      resAttr: false,
+      warnings: [
+        {
+          rule: 'toplevel-map',
+          message: 'the manifest is not a map of doctypes, so it holds none',
+        },
+      ],
+    };
+  }
   const result: DocTypeData = {};
   const types: DocOptsIndex = {};
   const warnings: CheckMessage[] = [];
   let uses: boolean = false;
   for (const [key, val] of Object.entries(raw)) {
-    // every object section is a doctype; non-object top-level keys are ignored
-    if (val && typeof val === 'object' && !Array.isArray(val)) {
-      const section: Record<string, unknown> = val as Record<string, unknown>;
-      const kept: KeptSection = keepDeclared(key, section);
+    // a map is a doctype section; any other top level value belongs to no doctype
+    if (isMap(val)) {
+      const kept: KeptSection = keepDeclared(key, val);
       types[key] = kept.opts;
       warnings.push(...kept.warnings);
       // resAttr reads only the keys the doctype kept
       if (kept.opts.attr) {
         uses = true;
       }
+    } else {
+      warnings.push({
+        rule: 'toplevel-key',
+        message: `the manifest drops top level key ${JSON.stringify(key)}, `
+               + 'which belongs to no doctype',
+      });
     }
   }
   if (Object.keys(types).length > 0) {
@@ -78,7 +99,8 @@ function finalizeDocTypeData(raw: Record<string, unknown>): DocTypeData {
 /**
  * parse a doctype manifest string by `ext` (`.toml`, `.yaml`, `.yml`; any other gives no
  * doctypes); no filesystem dependency, so safe for browser/bundled environments; a doctype keeps
- * the keys DocOpts declares, and each other key is dropped and reported in `warnings`
+ * the keys DocOpts declares, and each other key is dropped and reported in `warnings`, as is each
+ * top level key that holds no table and a manifest that is not a map
  *
  * @throws TomlError or YAMLException when `content` does not parse
  */
@@ -90,13 +112,13 @@ function parseDocTypeString(ext: string, content: string): DocTypeData {
   if (ext === '.toml') {
     const data: any = toml.parse(content);
     if (data !== undefined && data !== null) {
-      return finalizeDocTypeData(data as Record<string, unknown>);
+      return finalizeDocTypeData(data);
     }
   }
   if (ext === '.yaml' || ext === '.yml') {
     const data: any = yaml.load(content);
     if (data !== undefined && data !== null) {
-      return finalizeDocTypeData(data as Record<string, unknown>);
+      return finalizeDocTypeData(data);
     }
   }
   return finalizeDocTypeData({});

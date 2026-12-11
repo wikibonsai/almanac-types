@@ -121,17 +121,48 @@ describe('contract: a doctype manifest loads the same from toml and yaml', () =>
       expected: { resAttr: false },
     }));
 
-    it('text that is not a map is the empty manifest', testDocTypes({
+    it('text that is not a map is the empty manifest, reported once', testDocTypes({
       content: 'just text',
       ext: '.yaml',
-      expected: { resAttr: false },
+      expected: {
+        resAttr: false,
+        warnings: [
+          {
+            rule: 'toplevel-map',
+            message: 'the manifest is not a map of doctypes, so it holds none',
+          },
+        ],
+      },
     }));
 
-    it('a yaml list is the empty manifest', testDocTypes({
+    it('a yaml list is the empty manifest, reported once', testDocTypes({
       content: '- entry\n'
              + '- book\n',
       ext: '.yaml',
-      expected: { resAttr: false },
+      expected: {
+        resAttr: false,
+        warnings: [
+          {
+            rule: 'toplevel-map',
+            message: 'the manifest is not a map of doctypes, so it holds none',
+          },
+        ],
+      },
+    }));
+
+    it('a yaml list of maps is reported once, and no item becomes a doctype', testDocTypes({
+      content: '- prefix: e.\n'
+             + '- path: /books/\n',
+      ext: '.yaml',
+      expected: {
+        resAttr: false,
+        warnings: [
+          {
+            rule: 'toplevel-map',
+            message: 'the manifest is not a map of doctypes, so it holds none',
+          },
+        ],
+      },
     }));
 
     it('an unknown extension is the empty manifest', testDocTypes({
@@ -140,13 +171,40 @@ describe('contract: a doctype manifest loads the same from toml and yaml', () =>
       expected: { resAttr: false },
     }));
 
-    it('a top level key that is not a table is not a doctype', testDocTypes({
+    it('a top level key that is not a table is dropped and reported', testDocTypes({
       content: 'version = 1\n'
              + '\n'
              + '[entry]\n'
              + 'prefix = "e."\n',
       ext: '.toml',
-      expected: { resAttr: false, types: { entry: { prefix: 'e.' } } },
+      expected: {
+        resAttr: false,
+        types: { entry: { prefix: 'e.' } },
+        warnings: [
+          {
+            rule: 'toplevel-key',
+            message: 'the manifest drops top level key "version", which belongs to no doctype',
+          },
+        ],
+      },
+    }));
+
+    it('a top level date is dropped and reported, not taken as a doctype', testDocTypes({
+      content: 'updated = 2026-01-01\n'
+             + '\n'
+             + '[entry]\n'
+             + 'prefix = "e."\n',
+      ext: '.toml',
+      expected: {
+        resAttr: false,
+        types: { entry: { prefix: 'e.' } },
+        warnings: [
+          {
+            rule: 'toplevel-key',
+            message: 'the manifest drops top level key "updated", which belongs to no doctype',
+          },
+        ],
+      },
     }));
 
     it('a lone emoji is dropped and reported, and fills no icon', testDocTypes({
