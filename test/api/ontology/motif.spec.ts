@@ -55,7 +55,7 @@ describe('motif', () => {
     expected: {
       classes: ['wb-type--doc', 'wb-type--book'],   // base fallback + specific
       color: '#4477CC',
-      icon: { emoji: '📚' },
+      icon: { text: '📚' },
       muted: false,
     },
   }));

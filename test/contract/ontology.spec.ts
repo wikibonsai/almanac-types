@@ -489,7 +489,7 @@ describe('contract: a node looks the same wherever it is drawn', () => {
       expected: {
         classes: ['wb-type--doc', 'wb-type--book'],
         color: '#4477CC',
-        icon: { emoji: '📚' },
+        icon: { text: '📚' },
         muted: false,
       },
     }));
@@ -528,7 +528,7 @@ describe('contract: a node looks the same wherever it is drawn', () => {
       expected: {
         classes: ['wb-type--doc', 'wb-type--book'],
         color: '#4477CC',
-        icon: { emoji: '📚' },
+        icon: { text: '📚' },
         muted: false,
       },
     }));

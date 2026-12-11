@@ -6,7 +6,7 @@ import type { DocOpts, DocOptsIndex, AttrType, AttrTypeData } from '../types';
 import { CONST } from '../const';
 
 /** the doctype's display symbol */
-export type Icon = { emoji: string } | { url: string };
+export type Icon = { text: string } | { url: string };
 
 /** a node's resolved presentation: cascade classes + config-declared color/icon + zombie flag */
 export interface Motif {
@@ -51,7 +51,7 @@ export function resolveMotif(
   return {
     classes,
     color: cfg?.color,
-    icon: cfg?.icon ? { emoji: cfg.icon } : undefined,
+    icon: cfg?.icon ? { text: cfg.icon } : undefined,
     muted: false,
   };
 }
