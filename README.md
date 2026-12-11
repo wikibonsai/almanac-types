@@ -52,7 +52,7 @@ path = "/daily"
 - **`attr`**: whether to use metadata in doctype resolution. When set to `true`, the metadata resolution step is included for that doctype. If you omit `attr` on every doctype, frontmatter `type` is ignored for resolution entirely.
 - **`attrs`**: the doctype's attr schema, an array of attribute names (e.g. `['title', 'author']`; a bare string is a single name). Prefix a name with `!` to EXCLUDE an inherited attr. Template-declared attrs resolve against this schema at scaffold time; see [Attr Resolution](#attr-resolution) below.
 - **`color`**: display color. Hex string, e.g. `"#FF0000"`.
-- **`icon`**: display symbol. String, e.g. `"🏷"` (an emoji today, eventually custom svg).
+- **`icon`**: display symbol. String, e.g. `"🏷"`.
 - **`template`**: template file reference (stem; the consumer resolves `<templateDir>/<templatePrefix><template>.md`). Templates are body-first, but MAY open with an attr block, which resolves against the schema instead of doubling up (see [Attr Resolution](#attr-resolution) below).
 - **`root`**: root path override. String.
 - **`suffix`**: filename suffix. String.
