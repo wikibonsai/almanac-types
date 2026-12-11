@@ -150,19 +150,37 @@ describe('contract: a doctype manifest loads the same from toml and yaml', () =>
       expected: { resAttr: false, types: { entry: { prefix: 'e.' } } },
     }));
 
-    it('a lone emoji fills the icon', testDocTypes({
+    it('a lone emoji is dropped and reported, and fills no icon', testDocTypes({
       content: '[entry]\n'
              + 'emoji = "🏷"\n',
       ext: '.toml',
-      expected: { resAttr: false, types: { entry: { emoji: '🏷', icon: '🏷' } } },
+      expected: {
+        resAttr: false,
+        types: { entry: {} },
+        warnings: [
+          {
+            rule: 'doctype-key',
+            message: 'doctype "entry" drops key "emoji", which a doctype does not take',
+          },
+        ],
+      },
     }));
 
-    it('an icon goes before an emoji', testDocTypes({
+    it('an emoji beside an icon is dropped and reported; the icon stays', testDocTypes({
       content: '[entry]\n'
              + 'emoji = "🏷"\n'
              + 'icon  = "📚"\n',
       ext: '.toml',
-      expected: { resAttr: false, types: { entry: { emoji: '🏷', icon: '📚' } } },
+      expected: {
+        resAttr: false,
+        types: { entry: { icon: '📚' } },
+        warnings: [
+          {
+            rule: 'doctype-key',
+            message: 'doctype "entry" drops key "emoji", which a doctype does not take',
+          },
+        ],
+      },
     }));
 
   });

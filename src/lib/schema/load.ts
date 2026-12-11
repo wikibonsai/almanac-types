@@ -22,7 +22,6 @@ const DOCTYPE_KEYS: Record<keyof DocOpts, true> = {
   color: true,
   template: true,
   icon: true,
-  emoji: true,
   root: true,
   attrs: true,
   pin: true,
@@ -71,13 +70,6 @@ function finalizeDocTypeData(raw: Record<string, unknown>): DocTypeData {
     // every object section is a doctype; non-object top-level keys are ignored
     if (val && typeof val === 'object' && !Array.isArray(val)) {
       const section: Record<string, unknown> = val as Record<string, unknown>;
-      // `emoji` → `icon` legacy alias (no warning; silently accepted)
-      // The field holds the doctype's display symbol; renamed since it will
-      // eventually hold custom svg icons, not just emoji. `icon` wins when
-      // both are present; a lone `emoji` still populates `icon`.
-      if (section.emoji !== undefined && section.icon === undefined) {
-        section.icon = section.emoji;
-      }
       const kept: KeptSection = keepDeclared(key, section);
       types[key] = kept.opts;
       warnings.push(...kept.warnings);

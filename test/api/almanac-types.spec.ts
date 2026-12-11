@@ -18,6 +18,7 @@ import {
 import { DEFAULT_DOCTYPES, DEFAULT_ATTRTYPES } from '../../src/index';
 
 import type {
+  CheckMessage,
   DocOpts,
   DocOptsIndex,
   DocTypeData,
@@ -28,7 +29,8 @@ import type {
 
 interface IconCase {
   content: string;
-  expected: string;
+  expected: string | undefined;
+  warnings?: CheckMessage[];
 }
 
 interface ResolveCase {
@@ -146,6 +148,7 @@ describe('almanac-types', () => {
       const testIcon = (cse: IconCase) => (): void => {
         const data: DocTypeData = loadDocTypesFromString('.toml', cse.content);
         assert.strictEqual(data.types!.entry?.icon, cse.expected);
+        assert.deepStrictEqual(data.warnings, cse.warnings);
       };
 
       it('parses type definitions', () => {
@@ -190,17 +193,29 @@ describe('almanac-types', () => {
         expected: '🏷',
       }));
 
-      it('accepts legacy "emoji" key as an "icon" alias', testIcon({
+      it('drops and reports an "emoji" key, which fills no icon', testIcon({
         content: '[entry]\n'
                + 'emoji = "🏷"\n',
-        expected: '🏷',
+        expected: undefined,
+        warnings: [
+          {
+            rule: 'doctype-key',
+            message: 'doctype "entry" drops key "emoji", which a doctype does not take',
+          },
+        ],
       }));
 
-      it('"icon" wins when both "icon" and legacy "emoji" are present', testIcon({
+      it('keeps "icon" and drops and reports an "emoji" key beside it', testIcon({
         content: '[entry]\n'
                + 'icon = "🌱"\n'
                + 'emoji = "🏷"\n',
         expected: '🌱',
+        warnings: [
+          {
+            rule: 'doctype-key',
+            message: 'doctype "entry" drops key "emoji", which a doctype does not take',
+          },
+        ],
       }));
 
     });

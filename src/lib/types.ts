@@ -19,8 +19,6 @@ export interface DocOpts {
   template?: string;
   /** the doctype's display symbol: an emoji */
   icon?: string;
-  /** @deprecated Use `icon` instead */
-  emoji?: string;
   root?: string;
   attrs?: string[] | string;
   /** this doctype's knowtree node, in place of project()'s `indexPrefix + name`, then bare name */
