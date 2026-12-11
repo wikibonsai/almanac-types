@@ -4,9 +4,6 @@ import assert from 'node:assert/strict';
 import { checkID, loadAttrs, ID_ATTR } from '../../../src/index';
 import type { CheckIdResult } from '../../../src/index';
 
-/** read the id back the way the read-side does (loadAttrs), so these stay thresh-free */
-const readId = (content: string): unknown => loadAttrs(content).data[ID_ATTR];
-
 /** the result plus the id its content reads back as */
 interface CheckIdFacts extends CheckIdResult {
   readBack: unknown;
@@ -19,6 +16,9 @@ interface CheckIdCase {
   /** the facts the case pins */
   expected: Record<string, unknown>;
 }
+
+/** read the id back the way the read-side does (loadAttrs), so these stay thresh-free */
+const readId = (content: string): unknown => loadAttrs(content).data[ID_ATTR];
 
 describe('checkID', () => {
 
