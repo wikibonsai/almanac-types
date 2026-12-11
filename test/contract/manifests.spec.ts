@@ -68,9 +68,8 @@ const ATTR_DATA: almanac.AttrTypeData = {
 describe('contract: a doctype manifest loads the same from toml and yaml', () => {
 
   const testDocTypes = (cse: DocTypesCase) => (): void => {
-    // toml tables carry no prototype, so compare them as plain data
     const data: almanac.DocTypeData = almanac.loadDocTypesFromString(cse.ext, cse.content);
-    assert.deepStrictEqual(JSON.parse(JSON.stringify(data)), cse.expected);
+    assert.deepStrictEqual(data, cse.expected);
   };
 
   describe('happy path', () => {
