@@ -1,4 +1,4 @@
-/** shared almanac types: the doctype/attrtype manifest shapes, placeholder data + id format */
+/** shared almanac types: doctype/attrtype manifest shapes, placeholder data, id format, findings */
 
 import type * as twine from '@wikibonsai/twine-utils';
 
@@ -40,6 +40,8 @@ export interface DocTypeData {
   /** whether any doctype sets `attr` */
   resAttr?: boolean;
   types?: DocOptsIndex;
+  /** each key a doctype section held that DocOpts does not declare, which the loader dropped */
+  warnings?: CheckMessage[];
 }
 
 // attrtypes
@@ -95,4 +97,12 @@ export interface IdFormat {
 export interface ResolvedIdFormat {
   alphabet: string;
   size: number;
+}
+
+// findings
+
+/** one finding: the `rule` it breaks and a readable `message` */
+export interface CheckMessage {
+  rule: string;
+  message: string;
 }

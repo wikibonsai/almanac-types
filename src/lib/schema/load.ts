@@ -3,8 +3,30 @@
 import toml from '@iarna/toml';
 import * as yaml from 'js-yaml';
 
-import type { DocOpts, DocOptsIndex, DocTypeData, AttrTypeData } from '../types';
+import type { CheckMessage, DocOpts, DocOptsIndex, DocTypeData, AttrTypeData } from '../types';
 
+
+/** a doctype section kept to the keys DocOpts declares, with a warning per key it dropped */
+interface KeptSection {
+  opts: DocOpts;
+  warnings: CheckMessage[];
+}
+
+/** the keys a doctype takes: every DocOpts field, which the type holds this map to */
+const DOCTYPE_KEYS: Record<keyof DocOpts, true> = {
+  path: true,
+  attr: true,
+  prefix: true,
+  suffix: true,
+  stem: true,
+  color: true,
+  template: true,
+  icon: true,
+  emoji: true,
+  root: true,
+  attrs: true,
+  pin: true,
+};
 
 function subtreeHasTruthyAttr(node: unknown): boolean {
   if (node === null || typeof node !== 'object' || Array.isArray(node)) {
@@ -22,36 +44,56 @@ function subtreeHasTruthyAttr(node: unknown): boolean {
   return false;
 }
 
+/** a doctype section's keys DocOpts declares, as written; each other key is one warning */
+function keepDeclared(doctype: string, section: Record<string, unknown>): KeptSection {
+  const opts: Record<string, unknown> = {};
+  const warnings: CheckMessage[] = [];
+  for (const [key, val] of Object.entries(section)) {
+    if (Object.prototype.hasOwnProperty.call(DOCTYPE_KEYS, key)) {
+      opts[key] = val;
+    } else {
+      warnings.push({
+        rule: 'doctype-key',
+        message: `doctype ${JSON.stringify(doctype)} drops key ${JSON.stringify(key)}, `
+               + 'which a doctype does not take',
+      });
+    }
+  }
+  return { opts: opts as DocOpts, warnings };
+}
+
 function finalizeDocTypeData(raw: Record<string, unknown>): DocTypeData {
   const result: DocTypeData = {};
   const types: DocOptsIndex = {};
+  const warnings: CheckMessage[] = [];
+  let uses: boolean = false;
   for (const [key, val] of Object.entries(raw)) {
     // every object section is a doctype; non-object top-level keys are ignored
     if (val && typeof val === 'object' && !Array.isArray(val)) {
-      const opts: DocOpts = val as DocOpts;
+      const section: Record<string, unknown> = val as Record<string, unknown>;
       // `emoji` → `icon` legacy alias (no warning; silently accepted)
       // The field holds the doctype's display symbol; renamed since it will
       // eventually hold custom svg icons, not just emoji. `icon` wins when
       // both are present; a lone `emoji` still populates `icon`.
-      if (opts.emoji !== undefined && opts.icon === undefined) {
-        opts.icon = opts.emoji;
+      if (section.emoji !== undefined && section.icon === undefined) {
+        section.icon = section.emoji;
       }
-      types[key] = opts;
+      const kept: KeptSection = keepDeclared(key, section);
+      types[key] = kept.opts;
+      warnings.push(...kept.warnings);
+      // resAttr reads the section as written, a dropped nested table included
+      if (subtreeHasTruthyAttr(section)) {
+        uses = true;
+      }
     }
   }
   if (Object.keys(types).length > 0) {
     result.types = types;
   }
-  let uses: boolean = false;
-  if (result.types) {
-    for (const val of Object.values(result.types)) {
-      if (subtreeHasTruthyAttr(val)) {
-        uses = true;
-        break;
-      }
-    }
-  }
   result.resAttr = uses;
+  if (warnings.length > 0) {
+    result.warnings = warnings;
+  }
   return result;
 }
 
@@ -59,7 +101,8 @@ function finalizeDocTypeData(raw: Record<string, unknown>): DocTypeData {
 
 /**
  * parse a doctype manifest string by `ext` (`.toml`, `.yaml`, `.yml`; any other gives no
- * doctypes); no filesystem dependency, so safe for browser/bundled environments
+ * doctypes); no filesystem dependency, so safe for browser/bundled environments; a doctype keeps
+ * the keys DocOpts declares, and each other key is dropped and reported in `warnings`
  *
  * @throws TomlError or YAMLException when `content` does not parse
  */

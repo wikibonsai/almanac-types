@@ -169,6 +169,162 @@ describe('contract: a doctype manifest loads the same from toml and yaml', () =>
 
 });
 
+describe('contract: a doctype keeps the keys a doctype takes and reports the rest', () => {
+
+  const testDocKeys = (cse: DocTypesCase) => (): void => {
+    const data: almanac.DocTypeData = almanac.loadDocTypesFromString(cse.ext, cse.content);
+    assert.deepStrictEqual(data, cse.expected);
+  };
+
+  describe('happy path', () => {
+
+    it('every key a doctype takes passes through as written, with no warnings', testDocKeys({
+      content: '[entry]\n'
+             + 'path     = "/entries/"\n'
+             + 'attr     = true\n'
+             + 'prefix   = "e."\n'
+             + 'suffix   = "-e"\n'
+             + 'stem     = ":zettel"\n'
+             + 'color    = "#31AF31"\n'
+             + 'template = "entry"\n'
+             + 'icon     = "🏷"\n'
+             + 'root     = "/"\n'
+             + 'attrs    = ["hypernym", "synonym"]\n'
+             + 'pin      = "i.entry"\n',
+      ext: '.toml',
+      expected: {
+        resAttr: true,
+        types: {
+          entry: {
+            path: '/entries/',
+            attr: true as unknown as string,
+            prefix: 'e.',
+            suffix: '-e',
+            stem: ':zettel',
+            color: '#31AF31',
+            template: 'entry',
+            icon: '🏷',
+            root: '/',
+            attrs: ['hypernym', 'synonym'],
+            pin: 'i.entry',
+          },
+        },
+      },
+    }));
+
+  });
+
+  describe('edge', () => {
+
+    it('each key a doctype does not take is dropped and reported, doctype by doctype', testDocKeys({
+      content: '[entry]\n'
+             + 'prefix = "e."\n'
+             + 'colour = "#31AF31"\n'
+             + 'alias  = "word"\n'
+             + '\n'
+             + '[book]\n'
+             + 'path = "/books/"\n'
+             + 'sort = "title"\n',
+      ext: '.toml',
+      expected: {
+        resAttr: false,
+        types: { entry: { prefix: 'e.' }, book: { path: '/books/' } },
+        warnings: [
+          {
+            rule: 'doctype-key',
+            message: 'doctype "entry" drops key "colour", which a doctype does not take',
+          },
+          {
+            rule: 'doctype-key',
+            message: 'doctype "entry" drops key "alias", which a doctype does not take',
+          },
+          {
+            rule: 'doctype-key',
+            message: 'doctype "book" drops key "sort", which a doctype does not take',
+          },
+        ],
+      },
+    }));
+
+    it('a key holding a nested table is dropped whole and reported once', testDocKeys({
+      content: '[book]\n'
+             + 'path = "/books/"\n'
+             + '\n'
+             + '[book.scifi]\n'
+             + 'path = "/books/scifi/"\n'
+             + 'icon = "🚀"\n',
+      ext: '.toml',
+      expected: {
+        resAttr: false,
+        types: { book: { path: '/books/' } },
+        warnings: [
+          {
+            rule: 'doctype-key',
+            message: 'doctype "book" drops key "scifi", which a doctype does not take',
+          },
+        ],
+      },
+    }));
+
+    it('a yaml manifest drops and reports the same way', testDocKeys({
+      content: 'entry:\n'
+             + '  prefix: e.\n'
+             + '  colour: "#31AF31"\n',
+      ext: '.yaml',
+      expected: {
+        resAttr: false,
+        types: { entry: { prefix: 'e.' } },
+        warnings: [
+          {
+            rule: 'doctype-key',
+            message: 'doctype "entry" drops key "colour", which a doctype does not take',
+          },
+        ],
+      },
+    }));
+
+  });
+
+  describe('error', () => {
+
+    it('a misspelled key is reported, and the setting it meant does not apply', testDocKeys({
+      content: '[entry]\n'
+             + 'prefx = "e."\n',
+      ext: '.toml',
+      expected: {
+        resAttr: false,
+        types: { entry: {} },
+        warnings: [
+          {
+            rule: 'doctype-key',
+            message: 'doctype "entry" drops key "prefx", which a doctype does not take',
+          },
+        ],
+      },
+    }));
+
+    it('a __proto__ key is dropped and reported like any other', testDocKeys({
+      content: 'entry:\n'
+             + '  __proto__:\n'
+             + '    color: "#FF0000"\n'
+             + '  prefix: e.\n',
+      ext: '.yaml',
+      expected: {
+        resAttr: false,
+        types: { entry: { prefix: 'e.' } },
+        warnings: [
+          {
+            rule: 'doctype-key',
+            message: 'doctype "entry" drops key "__proto__", which a doctype does not take',
+          },
+        ],
+      },
+    }));
+
+  });
+
+});
+
 describe('contract: an attrtype manifest loads the same from toml and yaml', () => {
 
   const testAttrTypes = (cse: AttrTypesCase) => (): void => {
@@ -291,6 +447,10 @@ describe('contract: the default manifests come raw and parsed', () => {
         almanac.DEFAULT_ATTRTYPES,
         almanac.loadAttrTypesFromString('.toml', almanac.DEFAULT_ATTR_TOML),
       );
+    });
+
+    it('the default doctypes set only keys a doctype takes: no warnings', () => {
+      assert.strictEqual(almanac.DEFAULT_DOCTYPES.warnings, undefined);
     });
 
     it('the defaults agree with each other: no errors and no warnings', () => {

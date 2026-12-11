@@ -144,6 +144,7 @@ export type {
   PlaceholderData,
   IdFormat,
   ResolvedIdFormat,
+  CheckMessage,
 } from './lib/types';
 
 export {
@@ -153,7 +154,6 @@ export {
 
 export type {
   CheckResult,
-  CheckMessage,
   CheckOpts,
 } from './lib/schema/validate';
 

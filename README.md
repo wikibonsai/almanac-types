@@ -60,6 +60,8 @@ path = "/daily"
 - **`prefix`**: filename prefix. String, e.g. `"e."`, `"bk."`, or placeholder `":date."`.
 - **`stem`**: filename GENERATOR for nameless creates (daily notes, zettel logs): the base name is `prefix + fill(stem) + suffix`. Literal (`"readme"`) or a placeholder pattern (`":date"`, `":zettel"`). A typed name overrides it. See Affixes / Placeholders.
 
+A doctype takes only these keys. The loader drops any other key, a nested table included, and reports each one in `warnings` (see [`loadDocTypesFromString()`](#loaddoctypesfromstring)).
+
 A `prefix`, `suffix` or `stem` goes into a filename, so it can't hold a character a filename can't: a line break, `!`, `#`, `:`, `^`, `|`, `[` or `]` (the same set [wikirefs](https://github.com/wikibonsai/wikirefs) refuses in a `[[filename]]`). The `:` of a placeholder token (`:date`, `:id`, ...) marks the token, so it is not text. `check()` reports each such field as an error (rule `filename-char`, naming the first invalid character), and `resolve()` and `scaffold()` throw on one before they match or build a filename.
 
 #### DocType Resolution
@@ -192,7 +194,7 @@ Parses a doctype manifest string directly. No filesystem dependency; safe for br
 
 - `ext`: which syntax to parse (`'.toml'`, `'.yaml'`, or `'.yml'`).
 - `content`: the manifest text.
-- returns: a `DocTypeData`, where `resAttr` says whether any doctype sets `attr` (i.e. whether metadata participates in resolution) and `types` is a `DocOptsIndex` of doctypes and their [properties](#doctype-properties).
+- returns: a `DocTypeData`, where `resAttr` says whether any doctype sets `attr` (i.e. whether metadata participates in resolution) and `types` is a `DocOptsIndex` of doctypes and their [properties](#doctype-properties). Each doctype keeps only the keys `DocOpts` declares, as written. `warnings` holds one `CheckMessage` per key the loader dropped (rule `doctype-key`, naming the doctype and the key); it is absent when every key is one a doctype takes.
 
 ```ts
 const docData: DocTypeData = loadDocTypesFromString('.toml', tomlText);
@@ -202,6 +204,12 @@ const docData: DocTypeData = loadDocTypesFromString('.toml', tomlText);
 //     entry: { path: '/bonsai/entries/', icon: '🏷', attrs: ['hypernym', 'synonym'] },
 //     book:  { path: '/books/', prefix: 'bk.', attrs: ['title', 'author'] },
 //   },
+// }
+const typo: DocTypeData = loadDocTypesFromString('.toml', '[book]\nprefx = "bk."\n');
+// typo = {
+//   resAttr: false,
+//   types: { book: {} },
+//   warnings: [{ rule: 'doctype-key', message: 'doctype "book" drops key "prefx", which a doctype does not take' }],
 // }
 ```
 

@@ -2,13 +2,7 @@
 
 import { ID_ATTR, fitsIdFormat, idFormatFault, resolveIdFormat } from '../attr/id';
 import { filenameCharFaults } from '../ontology/filename';
-import type { DocTypeData, AttrTypeData, AttrType, ResolvedIdFormat } from '../types';
-
-/** one finding: the `rule` it breaks and a readable `message` */
-export interface CheckMessage {
-  rule: string;
-  message: string;
-}
+import type { CheckMessage, DocTypeData, AttrTypeData, AttrType, ResolvedIdFormat } from '../types';
 
 /** check's findings, split by severity */
 export interface CheckResult {
